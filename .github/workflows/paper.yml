@@ -1,0 +1,30 @@
+name: Build paper PDF
+
+on:
+  push:
+    paths: ["paper/**", ".github/workflows/paper.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile LaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: paper
+      - name: Fail if the PDF is missing or has undefined references
+        run: |
+          test -s paper/main.pdf
+          if grep -E "Citation .* undefined|Reference .* undefined" paper/main.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          retention-days: 90

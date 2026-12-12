@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Knowing When to Abstain: Hourly Pollution Source Calls\\from Routine Monitors, Checked Against Four Measured Source Apportionments in Delhi}
+\author{Shaurya Vardhan Shandilya\\Delhi Public School, R.K. Puram, New Delhi, India}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Measured source apportionment (positive matrix factorization on X-ray fluorescence or PTR-ToF-MS data) tells
+a city which sources are elevated hour by hour, but only at the few sites with a research instrument. Delhi has
+54 regulatory stations that report PM$_{2.5}$, PM$_{10}$, CO, NO$_2$, SO$_2$, NO and O$_3$ every hour and
+no source information. We ask whether those routine measurements can say when biomass burning or traffic is
+elevated, if the model is allowed to answer ``unsure''. We pair CPCB hourly data with four published
+apportionments (Rai et al.\ 2020, Wang et al.\ 2020 at two sites, and ASAP-Delhi), train only on the first,
+and score every method on held-out weeks and on the three keys it never saw. A logistic model with a 0.95
+confidence cutoff is right on 88--100\% of its burning calls (AUC 0.79--0.97) while calling 22--42\% of hours,
+and on 97--99\% of its traffic calls within 2.5\,km of the training site. A single diagnostic ratio, the usual
+low-cost approach, scores AUC 0.36--0.63. Traffic calls do not transfer to a site 6--10\,km away: there, higher
+confidence brings lower precision. Code, the hour-by-hour pairing and every table are public.
+\end{abstract}
+
+\section{Introduction}
+Delhi's winter PM$_{2.5}$ routinely exceeds the national standard several times over, and the public and
+agency question is ``what is causing it right now?''. Receptor models answer it well. Positive matrix
+factorization (PMF) \citep{paatero1994} on hourly elemental \citep{rai2020}, aerosol mass spectrometer
+\citep{gani2019} or volatile organic compound \citep{wang2020} measurements resolves burning, traffic, dust and
+industrial factors, but each campaign covers one site for a few weeks. Low-cost alternatives exist: diagnostic
+ratios of co-measured gases, machine learning on low-cost particle sensors \citep{kumar2024rt,kumar2024aex}, and
+models that split street-level concentrations into emission and non-emission parts \citep{hk2020}. What is
+missing is a test of whether the routine regulatory network can reproduce \emph{measured} source factors, and a
+way to stop it from answering when it cannot.
+
+We borrow that second piece from machine learning. Selective classification \citep{chow1970,elyaniv2010,geifman2017}
+lets a classifier abstain below a confidence threshold and reports two numbers instead of one: precision on the
+cases it answers, and coverage, the share it answers. For a public-facing source map, a wrong ``this is
+burning'' costs more than an honest ``unsure''. Our contributions are:
+\begin{enumerate}
+\item a benchmark that pairs CPCB hourly chemistry with four published PMF answer keys, hour by hour;
+\item one comparison table of a diagnostic-ratio baseline and three learned models, trained on one key and
+      scored on the other three, with and without abstention;
+\item evidence of where the method breaks: a site 6--10\,km away for traffic, and a rule-based predecessor that
+      failed a blind test.
+\end{enumerate}
+
+\section{Data}
+\textbf{Answer keys.} (i) Rai et al.\ \citep{rai2020,rai_data}: hourly PMF factors from an Xact XRF at IIT Delhi,
+winters 2018 and 2019; we use the solid-fuel-combustion factors (SFC1+SFC2) as biomass burning and the
+non-exhaust factor as traffic. (ii) Wang et al.\ \citep{wang2020,wang_data}: PMF on PTR-ToF-MS VOCs at IIT Delhi and at
+MRIU, Faridabad, January to March 2018 (traffic = Traffic1+2, burning = SFC1+2). (iii) ASAP-Delhi
+\citep{asap_data}: high-resolution PMF at IIT Delhi, January to February 2018, biomass burning factor.
+For every key and source we express each hour as a ratio to that source's median and label it \emph{elevated}
+($\geq 1.5\times$) or \emph{not} ($\leq 1.0\times$); the ambiguous band in between is dropped.
+
+\textbf{Inputs.} CPCB hourly data at the three stations within 2.5\,km of IIT Delhi (Sri Aurobindo Marg 1.5\,km,
+R.K.\ Puram 2.1\,km, Sirifort 2.3\,km), and for MRIU the two nearest stations (Dr.\ Karni Singh Shooting Range
+5.9\,km, Okhla Phase-2 9.8\,km). Each station's hour is turned into increments over its own same-hour median of
+the previous seven days; the features are log ratios of the gas increments to the PM$_{2.5}$ increment
+($\Delta$NO$_2$/$\Delta$PM, $\Delta$CO/$\Delta$PM, $\Delta$SO$_2$/$\Delta$PM), the same ratios on levels, the
+fine fraction and its increment, the NO share of NO$_x$, and log levels of O$_3$, PM$_{2.5}$ and coarse PM
+(12 features). Features are the median over the nearby stations.
+
+\section{Method and protocol}
+Every model is trained on Rai 2020 only. Rai itself is scored by blocked weekly cross-validation: each test
+week is predicted by a model that never saw that week or the weeks either side of it. The other three keys are
+predicted by a model fit on all Rai hours. We compare: a \emph{ratio rule} (one diagnostic ratio per source,
+CO/PM for burning and NO$_2$/PM for traffic, sign and split learned on the training rows); \emph{logistic
+regression} (balanced class weights, standardized, mean-imputed); a \emph{random forest} (300 trees, minimum leaf
+5); and \emph{gradient boosting} (scikit-learn histogram boosting). For the learned models the call is abstained
+unless $\max(p, 1-p) \geq 0.95$, the cutoff used in production. Precision and coverage are class-balanced, so a
+model cannot score well by always saying ``not elevated''. The protocol and the default hyperparameters were
+fixed before any benchmark number was computed.
+
+\section{Results}
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{4}{c}{AUC (all hours)} & \multicolumn{3}{c}{Precision / coverage at 0.95 (\%)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+Source & Answer key & Ratio & Logit & RF & GB & Logit & RF & GB \\
+\midrule
+Burning & Rai IITD (held-out) & 0.60 & 0.91 & 0.93 & 0.92 & 97.5 / 40 & 98.9 / 17 & 90.8 / 70 \\
+        & Wang IITD          & 0.60 & 0.95 & 0.94 & 0.91 & 100 / 32  & 99.4 / 23 & 84.6 / 76 \\
+        & ASAP IITD          & 0.53 & 0.79 & 0.79 & 0.81 & 88.4 / 22 & 94.9 / 13 & 80.6 / 68 \\
+        & Wang MRIU          & 0.63 & 0.97 & 0.97 & 0.96 & 99.3 / 42 & 100 / 24  & 94.0 / 82 \\
+\midrule
+Traffic & Rai IITD (held-out) & 0.36 & 0.86 & 0.85 & 0.84 & 97.0 / 25 & 95.7 / 10 & 85.3 / 66 \\
+        & Wang IITD          & 0.37 & 0.90 & 0.91 & 0.89 & 99.1 / 14 & 98.8 / 11 & 88.1 / 77 \\
+        & Wang MRIU          & 0.61 & 0.79 & 0.81 & 0.80 & 80.5 / 41 & 95.1 / 6  & 78.9 / 74 \\
+\bottomrule
+\end{tabular}
+\caption{Every method on every answer key. Trained on Rai 2020 only; Rai is scored on held-out weeks, the
+other keys were never used in training. Hours (elevated): burning 803 (256), 841 (330), 327 (121), 407 (58);
+traffic 901 (360), 889 (386), 443 (119). Logit = logistic regression, RF = random forest, GB = gradient boosting.}
+\label{tab:bench}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_coverage.pdf}
+\caption{Precision against coverage for the abstaining logistic model as the confidence cutoff moves from 0.50
+(every hour called) to 0.99. Dots mark the production cutoff of 0.95.}
+\label{fig:cov}
+\end{figure}
+
+Table~\ref{tab:bench} has the full comparison. Four results stand out.
+
+\textbf{Learned chemistry beats a single ratio by a wide margin.} The ratio rule never exceeds AUC 0.63, and
+NO$_2$/PM for traffic ranks hours the wrong way round at IIT Delhi (0.36, 0.37). All three learned models reach
+0.79--0.97 on burning and 0.79--0.91 on traffic, with little to choose between them on AUC.
+
+\textbf{Abstention buys precision, and the models differ in how honestly they abstain.} At the 0.95 cutoff the
+logistic model is right on 97--100\% of burning calls at the IIT Delhi keys and at MRIU, calling 32--42\% of
+hours. Gradient boosting calls 68--82\% of hours but at much lower precision: its probabilities are
+overconfident, so its 0.95 does not mean 95\%. The random forest is the opposite, precise but rarely confident.
+Figure~\ref{fig:cov} shows the full trade-off: for burning, precision rises steadily as coverage is given up, on
+all four keys.
+
+\textbf{Burning transfers across instruments and sites.} The model never saw VOC-based or high-resolution PMF
+factors, nor Faridabad, yet its burning calls hold at Wang IITD (100\%), Wang MRIU (99.3\%) and, more weakly,
+ASAP (88.4\%), where waste burning is partly assigned to a chloride factor rather than to biomass burning.
+
+\textbf{Traffic does not transfer to Faridabad.} At MRIU, 6--10\,km from its input stations, traffic precision
+\emph{falls} as the cutoff rises (Figure~\ref{fig:cov}, right): confident traffic calls there are the least
+reliable. The deployed system therefore names traffic only within 5\,km of IIT Delhi and names burning elsewhere.
+
+\textbf{Further checks.} Trained on the 2018 keys and tested on Rai's 2019 winter, the logistic burning model
+at 0.95 is right on 97.1\% of calls at 25\% coverage, and traffic on 92.5\% at 29\%. During the 2020 COVID-19
+lockdown (25 March to 14 April, against the same dates in 2019), the share of hours called traffic-elevated fell
+at 29 of 39 Delhi stations. A rule-based predecessor built on ratio fingerprints failed a blind test against witnesses it
+did not use (satellite fires, clock, land use, neighbouring stations): stations less than 3\,km apart agreed on
+the source 34\% of the time, against 37\% for distant pairs. That failure is why the system was rebuilt on measured answer keys.
+
+\section{Limitations}
+About 45\% of the Wang IITD hours (439 of 983) and 42\% of the ASAP hours (138 of 327) also appear in Rai's
+training winter; on those hours the test is of label transfer across instruments, not of unseen air. MRIU and the
+2019 winter are the cleaner hold-outs. All keys are winter campaigns in south Delhi and Faridabad; nothing here
+shows the method works in summer, in other cities or for dust and industry. The elevated/not labels are relative
+to each campaign's median, so the system says \emph{when} a source is up, not its share of PM$_{2.5}$. The
+production cutoffs were chosen after about 16 settings were tried on Rai weeks; the benchmark itself used fixed
+defaults.
+
+\section{Conclusion}
+Routine regulatory monitors cannot replace a research instrument, but with a model that is allowed to abstain
+they can tell a city, hour by hour and with stated reliability, when burning is elevated around most of its
+stations, and when traffic is elevated near the one site where that has been measured. More answer keys, at more
+sites and seasons, are the bottleneck; the pairing code makes each new campaign a one-line addition.
+
+\paragraph{Code and data.} \url{https://github.com/shauryalowkeygotaura/vayuvani}; the table is produced by
+\texttt{python -m attribution.validation.benchmark} and the figure by \texttt{python paper/make\_figure.py}.
+All answer keys are public on Zenodo \citep{rai_data,wang_data,asap_data}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

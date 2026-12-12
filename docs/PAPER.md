@@ -1,6 +1,6 @@
 # Paper plan: hourly source calls from routine monitors, with abstention
 
-Status (2026-12-12): benchmark table built (`attribution/validation/BENCHMARK_REPORT.md`). No draft yet.
+Status (2026-12-12): benchmark table built (`attribution/validation/BENCHMARK_REPORT.md`). 4-page draft in `paper/main.tex` (PDF built by the `Build paper PDF` workflow), figure from `paper/make_figure.py`, references in `paper/refs.bib` (each resolved via Crossref or Zenodo; two Crossref mismatches fixed by hand).
 
 ## The claim (one sentence)
 Routine regulatory monitors (CPCB hourly PM, CO, NO2, SO2), with no XRF or VOC instrument, can say when
@@ -30,8 +30,8 @@ says how often it speaks (coverage).
   confidence): a finding for the paper, not a tuning target.
 
 ## Threats to validity (write these in, do not hide them)
-- Wang IITD and ASAP share the site and the hours with Rai: they test **label transfer** across instruments,
-  not new air. MRIU (different site) and Rai 2019 (different year) are the cleaner hold-outs.
+- Wang IITD and ASAP share the site and part of the hours with Rai (439 of 983 and 138 of 327 hours): on those
+  hours they test **label transfer** across instruments, not new air. MRIU (different site) and Rai 2019 (different year) are the cleaner hold-outs.
 - All keys are winter, south Delhi / Faridabad. Nothing says it works in summer or in other cities.
 - Factor definitions differ between keys (ASAP waste burning sits in a chloride factor).
 - About 16 settings were tried on Rai weeks for the shipped cutoffs (`NCR_REPORT.md`); the benchmark itself
@@ -54,6 +54,10 @@ says how often it speaks (coverage).
 - Climate Change AI workshop: the NeurIPS 2026 edition has passed (https://www.climatechange.ai/events/neurips2026).
   No 2027 call is published yet: watch https://www.climatechange.ai/events. No date until it is official.
 - Student science fairs (IRIS / ISEF track) use the same work; dates come from the organiser only.
+
+## Found while drafting
+- At MRIU (6-10 km from its input stations) traffic precision falls as the cutoff rises: confidence does not
+  transfer there. Supports the engine's rule of naming traffic only within 5 km of IIT Delhi.
 
 ## Next steps
 1. Read the closest prior paper and 5 cited-by papers; fill Related work.
