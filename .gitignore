@@ -10,3 +10,6 @@ public/evidence/
 .venv/
 supabase/.temp/
 attribution/validation/*.csv
+paper/fig_coverage.csv
+paper/fig_coverage.png
+paper/build/
