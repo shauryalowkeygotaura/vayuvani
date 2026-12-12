@@ -44,6 +44,9 @@ says how often it speaks (coverage).
 - Closest prior work found: "Real-Time Source Apportionment of Particulate Matter from Low-Cost Particle
   Sensors Using Machine Learning" (Aerosol Science and Engineering, 2024). No code link found for it or for
   any of the 25 related low-cost-sensor papers in the scan: our public repo is a difference.
+- Closest prior work (IIT Kanpur, Tripathi group): Chakraborty et al. 2025, "A Framework for Dynamic Hyper-local
+  Source Apportionment using Low-cost Sensors for Real-time Policy Action", EGUsphere preprint,
+  doi 10.5194/egusphere-2025-5677. Read in full before submission: how it is validated is the key contrast.
 - Selective classification: El-Yaniv and Wiener 2010 (JMLR); Geifman and El-Yaniv 2017 (NeurIPS).
 - TODO: CSE / SAFAR / DSS source-share reports for the policy framing.
 
