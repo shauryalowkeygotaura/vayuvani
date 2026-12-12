@@ -100,3 +100,16 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - `validation/ncr.py`: pooled answer keys and 3h episodes. Burning model is now `pooled-v2` with a 0.85 cutoff for spikes of 3h or more. 2018->2019 test: 99.2% right, 69% coverage (was 40%). Traffic unchanged.
 - `validation/lockdown.py`: traffic calls fell at 29/39 NCR stations in the 2020 lockdown.
 - Next: NCR-wide answer keys (Gani email, DPCC RTI); stubble/dust event labels.
+
+## 2026-12-12: paper benchmark (from an IG reel on getting student research cited)
+- `attribution/validation/benchmark.py` + `BENCHMARK_REPORT.md`: ratio rule vs logit / RF / HGB, trained on Rai 2020 only, scored on held-out Rai weeks + Wang IITD, ASAP, Wang MRIU (unseen). Burning logit AUC 0.91/0.95/0.79/0.97; traffic 0.86/0.90/0.79. Single-ratio rule 0.36-0.63. HGB: most coverage, worst 0.95 precision (calibration).
+- Caveat written into `docs/PAPER.md`: Wang IITD and ASAP share hours with Rai (label transfer, not new air); MRIU + Rai 2019 are the clean hold-outs.
+- `docs/PAPER.md`: claim, contributions, threats, related work, arXiv endorsement (personal endorser needed since 2026-01-21 policy; Dr Gani is the natural one), CCAI 2027 call not published yet.
+- 148 tests pass. PR #11 (files uploaded via gh API; local `paper-benchmark` commit 1361f7e is the same content, git push hung).
+- Next: read the closest prior paper (Aerosol Sci. Eng. 2024, real-time SA from low-cost sensors), draft 4 pages, send to Dr Gani with the outreach email.
+
+## 2026-12-12 (later): paper draft
+- `paper/main.tex` (4 pages + refs), `paper/refs.bib` (13 refs resolved via Crossref/Zenodo; Crossref mis-matched Geifman 2017 and El-Yaniv 2010, fixed by hand), `paper/make_figure.py` -> `fig_coverage.pdf`. PDF built by `.github/workflows/paper.yml` (green), copy in vault `Deliverables/vayuvani-paper-draft-2026-12-12.pdf`.
+- New finding: at MRIU traffic precision falls as the cutoff rises (confidence does not transfer 6-10 km away). Overlap with Rai training: Wang IITD 439/983 h, ASAP 138/327 h (stated in Limitations).
+- PR #11 and #12 merged.
+- Dr Gani already replied 25 Nov (Notes/todos.md): end of semester, asked to email again in early March 2027 in the SAME thread. The new-thread Gmail draft was deleted; send the paper then, as the reply, with the MRIU/away-from-IITD results as the new thing.
