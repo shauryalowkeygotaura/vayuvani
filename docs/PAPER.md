@@ -1,0 +1,62 @@
+# Paper plan: hourly source calls from routine monitors, with abstention
+
+Status (2026-12-12): benchmark table built (`attribution/validation/BENCHMARK_REPORT.md`). No draft yet.
+
+## The claim (one sentence)
+Routine regulatory monitors (CPCB hourly PM, CO, NO2, SO2), with no XRF or VOC instrument, can say when
+biomass burning or traffic is elevated, if the model is allowed to say "unsure": trained on one measured
+source-apportionment dataset, it holds up on three it never saw.
+
+## Why it is new (the cross-field part)
+Source apportionment (PMF on Xact XRF / PTR-MS) is accurate but needs a lab instrument at one site.
+Selective classification (a model that abstains below a confidence cutoff) comes from ML reliability work.
+Applying it here turns 54 cheap stations into a source sensor that is right when it speaks, and
+says how often it speaks (coverage).
+
+## Contributions
+1. A benchmark: 4 published answer keys (Rai 2020 Xact, Wang 2020 PTR-MS at IITD and MRIU, ASAP-Delhi PMF)
+   paired hour-by-hour with CPCB data at the nearest stations. Code + pairing public.
+2. The comparison table: ratio rule vs logistic regression vs random forest vs gradient boosting,
+   AUC / balanced accuracy / selective precision and coverage, trained on Rai only.
+3. Evidence beyond the table: Rai 2019 temporal hold-out (`NCR_REPORT.md`), 2020 lockdown direction check
+   (`LOCKDOWN_REPORT.md`), and the honest negative: the first rule-based engine failed a blind test (`BLIND_REPORT.md`).
+
+## Headline numbers (from BENCHMARK_REPORT.md, all out-of-sample)
+- Burning, logistic regression: AUC 0.91 (Rai held-out weeks), 0.95 (Wang IITD), 0.79 (ASAP), 0.97 (MRIU).
+  At 0.95 confidence: 97.5% / 100% / 88.4% / 99.3% precision at 40% / 32% / 22% / 42% coverage.
+- Traffic, logistic regression: AUC 0.86 / 0.90 / 0.79 (Rai / Wang IITD / MRIU); selective 97.0% / 99.1% / 80.5%.
+- The classic single-ratio rule: AUC 0.53 to 0.63, and NO2/PM for traffic points the wrong way at IITD (0.36).
+- Gradient boosting has the highest coverage but its 0.95 calls are much less precise (poorly calibrated
+  confidence): a finding for the paper, not a tuning target.
+
+## Threats to validity (write these in, do not hide them)
+- Wang IITD and ASAP share the site and the hours with Rai: they test **label transfer** across instruments,
+  not new air. MRIU (different site) and Rai 2019 (different year) are the cleaner hold-outs.
+- All keys are winter, south Delhi / Faridabad. Nothing says it works in summer or in other cities.
+- Factor definitions differ between keys (ASAP waste burning sits in a chloride factor).
+- About 16 settings were tried on Rai weeks for the shipped cutoffs (`NCR_REPORT.md`); the benchmark itself
+  used fixed defaults and a protocol written before running.
+- Only burning and traffic are validated. Dust and industry are not claimed.
+
+## Related work to read and cite (verify every reference before it goes in)
+- Answer keys: Rai et al. 2020 (Sci. Total Environ. 742, 140332); Wang et al. 2020 (Zenodo 3931977);
+  ASAP-Delhi (Zenodo 19713313); Gani et al. 2019 (ACP 19, 6843-6859).
+- Closest prior work found: "Real-Time Source Apportionment of Particulate Matter from Low-Cost Particle
+  Sensors Using Machine Learning" (Aerosol Science and Engineering, 2024). No code link found for it or for
+  any of the 25 related low-cost-sensor papers in the scan: our public repo is a difference.
+- Selective classification: El-Yaniv and Wiener 2010 (JMLR); Geifman and El-Yaniv 2017 (NeurIPS).
+- TODO: CSE / SAFAR / DSS source-share reports for the policy framing.
+
+## Where to submit
+- **arXiv first** (physics.ao-ph, cross-list cs.LG). New authors need a personal endorsement from an
+  established author in that domain (policy updated 2026-01-21: https://blog.arxiv.org/2026/01/21/attention-authors-updated-endorsement-policy/,
+  https://info.arxiv.org/help/endorsement.html). Natural endorser and co-author: Dr Shahzad Gani (IIT Delhi CAS).
+- Climate Change AI workshop: the NeurIPS 2026 edition has passed (https://www.climatechange.ai/events/neurips2026).
+  No 2027 call is published yet: watch https://www.climatechange.ai/events. No date until it is official.
+- Student science fairs (IRIS / ISEF track) use the same work; dates come from the organiser only.
+
+## Next steps
+1. Read the closest prior paper and 5 cited-by papers; fill Related work.
+2. Draft 4 pages (CCAI workshop length): intro, data pairing, method, the table, threats.
+3. Send the draft to Dr Gani with the outreach email: ask for feedback and, if he thinks it is ready, arXiv endorsement.
+4. Post to arXiv with the repo link and the exact commit that produced the table.
