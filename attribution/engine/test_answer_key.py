@@ -37,7 +37,7 @@ def test_confident_call_named_only_if_validated():
     assert "dust" not in ak["calls"]                   # p(dust) ~ 0 here, and never validated anyway
     assert ak["validated_area"] and ak["n_stations"] == 2
     en, hi = A.text(ak)
-    assert "burning elevated" in en and "95%" in en and hi
+    assert "burning elevated" in en and "9 in 10" in en and hi
 
 
 def test_unsure_below_threshold_and_scope_text():
