@@ -94,3 +94,11 @@ says how often it speaks (coverage).
 2. Draft 4 pages (CCAI workshop length): intro, data pairing, method, the table, threats.
 3. Send the draft to Dr Gani with the outreach email: ask for feedback and, if he thinks it is ready, arXiv endorsement.
 4. Post to arXiv with the repo link and the exact commit that produced the table.
+
+## Benzene/toluene and dominance (2026-12-14, `attribution/validation/BTX_REPORT.md`)
+
+- Protocol frozen and committed before the run (`btx.py` docstring).
+- Availability: only R K Puram has BTX near IIT Delhi in winter 2018, Sirifort and Sri Aurobindo Marg in 2019. DL018 and DL026 report identical 2018 benzene (one stream is a copy), so MRIU has no usable BTX. Toluene levels jump about 10x between winters, so features are anomalies against each station's trailing week.
+- Result: BTX does not add burning signal by the pre-set rule (needed +0.05 AUC and >= 0.70 on Rai and one more key). Absolute, Rai, UP 1.5: Full 0.93, Full + BTX 0.94. Share stays near chance with BTX.
+- Dominance (target C) is untestable with Rai as the training key: burning is never Rai's largest factor. In Wang's VOC solution burning is largest on 464 of 1041 hours, in ASAP's on 61 of 424, so a dominance test needs a protocol that trains on a key where it happens.
+- Paper framing: this is a measurement limit of the routine network for burning, not a modelling gap.
