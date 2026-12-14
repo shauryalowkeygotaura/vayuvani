@@ -199,3 +199,25 @@ IIT Delhi therefore name burning only, and say it was 18 of 20 at a second site.
 The burning model is now trained on every answer key (Rai Xact, Wang VOC at IIT Delhi and MRIU, ASAP). When a spike lasts 3 or more hours, it is called at P >= 0.85 instead of 0.95. Trained on 2018 and tested on 2019, those calls were right 99.2% of the time and covered 69% of clear episodes (the old model covered 40%). Traffic stays on Rai only at 0.95, because pooling it fell below 95% on 2019. Reports: `attribution/validation/NCR_REPORT.md`.
 
 During the 2020 lockdown (25 Mar to 14 Apr), the live model's traffic calls fell at 29 of 39 NCR stations. The median share of hours called traffic dropped from 5.6% in 2019 to 0%. That shows the direction is right across NCR, but it is not a precision number (`LOCKDOWN_REPORT.md`).
+
+## Deployment gate for source calls (2026-12-14)
+
+Two levels. A call moves up only when every condition of the next level passes, with the numbers fixed in writing before the evaluation that tests them.
+
+**Level 1: elevated factor indicator (live now).** The card says a measured source factor is above its usual level, nothing more.
+- Supported by target A (absolute factor elevation), `attribution/validation/STRESS_REPORT.md`.
+- Wording names a *factor*, not particles or a cause (the keys are an elemental PM10 factor, a VOC factor and a PM2.5 factor).
+- Burning cards say out loud that this is common on polluted winter hours and does not show burning is the main source (`answer_key.CARD_EN`), because PM2.5 alone predicts the burning factor as well as the full model (`SIGNAL_REPORT.md`).
+- Never names a facility or polluter. Complaint auto-send stays off.
+
+**Level 2: source attribution or dominance (not met).** Required before any card may say a source is the main one or caused a spike:
+- target B (share of the instrument's own PMF total) or C (largest factor) shows useful performance;
+- beats the PM2.5-only and gas-only baselines on identical hours;
+- passes one evaluation on data never used for any choice (the 2019 winter no longer qualifies, see `docs/PAPER.md`);
+- reports coverage, false positives and episode-level intervals;
+- states the sites, periods and instrument definitions it holds for.
+
+**Status (2026-12-14):**
+- Burning: B near chance on every key (`SIGNAL_REPORT.md`). Adding benzene/toluene does not change that by the frozen rule (`BTX_REPORT.md`). C is untestable with Rai as the training key: in Rai's elemental solution burning is never the largest factor (dust and Cl-Br-Se always outweigh it). Level 2 not met.
+- Traffic-related: B holds near IIT Delhi (Rai 27/28, Wang 23/24) but traffic fails at MRIU, and there is no independent evaluation yet. Level 2 not met.
+- Path: independent reference data (DPCC supersite via RTI, Birmingham on the ASAP chloride factor, Tripathi's group). More modelling on the current keys cannot meet Level 2.

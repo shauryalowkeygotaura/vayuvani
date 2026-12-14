@@ -37,7 +37,9 @@ def test_confident_call_named_only_if_validated():
     assert "dust" not in ak["calls"]                   # p(dust) ~ 0 here, and never validated anyway
     assert ak["validated_area"] and ak["n_stations"] == 2
     en, hi = A.text(ak)
-    assert "burning elevated" in en and "9 in 10" in en and hi
+    assert "smoke-related factor above its usual level" in en and "9 in 10" in en and hi
+    assert "does not show that burning is the main source" in en      # Level 1: never a cause claim
+    assert "elevated" not in en and "particles" not in en
 
 
 def test_unsure_below_threshold_and_scope_text():
