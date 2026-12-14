@@ -16,6 +16,16 @@ An independent critique (Shaurya pasted it 2026-12-14) asked for counts, baselin
 
 Fixed now: card wording changed from "95%+" to "about 9 in 10" (`answer_key.text`). Still to do before any submission: rewrite `paper/main.tex` around elevated-call counts with intervals, the PM-only baseline, and the narrower claim; episode-level CV; label threshold sensitivity (1.25x, 2x); spatial radius sensitivity.
 
+## Burning signal or dirty air? (protocol frozen in commit bdb394f before the run; `SIGNAL_REPORT.md`)
+All planned comparisons are reported. LR trained on Rai only, cutoff 0.95, thresholds 1.25 / 1.5 / 2.0x.
+
+- **Burning, absolute labels:** PM2.5 alone matches the full model's AUC (0.91 vs 0.91 Rai, 0.91 vs 0.95 Wang IITD, 0.78 vs 0.79 ASAP, 0.96 vs 0.97 MRIU). Gas-only is weaker and transfers badly (MRIU 19/46 calls right).
+- **Burning, share labels** (factor's fraction of its own PMF solution): every model is near or below chance (AUC 0.16 to 0.66) and makes almost no confident calls. PM2.5 is *inversely* related to burning share at Wang IITD (AUC 0.20): on the dirtiest hours, burning's fraction falls. **Kaun cannot tell when burning is a bigger part of the mix.**
+- **Burning, matched PM:** almost every confident burning call sits in the top PM2.5 tercile. Inside it, the full model beats PM-only on Rai (AUC 0.73 vs 0.65) and Wang IITD (0.90 vs 0.74), ties on ASAP (0.70) and is close at MRIU (0.91 vs 0.88). There is some chemistry signal at equal PM, but it is modest.
+- **Traffic is the opposite.** Gas-only equals the full model (AUC 0.87 vs 0.86 Rai, 0.91 vs 0.90 Wang IITD), and PM-only cannot call traffic at all. The signal survives share labels (full model AUC 0.78 Rai with 27/28 calls right, 0.89 Wang IITD with 23/24) and the top PM tercile (gas-only 0.89). It still fails at MRIU (absolute 75/127; share 14/44).
+- **So the source-specific result is traffic near IIT Delhi, carried by NO2, CO, SO2 and O3.** The burning call is mostly "burning mass is up, as on most polluted winter hours".
+- ASAP share of CPCB PM2.5 (the secondary, unit-compatible check) agrees: AUC 0.45 to 0.62, no usable calls.
+
 ## The claim (one sentence)
 Routine regulatory monitors (CPCB hourly PM, CO, NO2, SO2), with no XRF or VOC instrument, can say when
 biomass burning or traffic is elevated, if the model is allowed to say "unsure": trained on one measured
