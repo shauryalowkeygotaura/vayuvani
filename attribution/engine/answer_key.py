@@ -45,6 +45,17 @@ FEATURES = ("l_dno2_dpm", "l_dco_dpm", "l_dso2_dpm", "d_fine", "fine", "l_no2_pm
             "l_o3", "no_frac", "l_pm25", "l_coarse")
 LABEL_EN = {"biomass_burning": "burning", "traffic": "traffic", "dust": "dust", "industry": "industrial emissions"}
 LABEL_HI = {"biomass_burning": "जलाना", "traffic": "वाहन", "dust": "धूल", "industry": "उद्योग"}
+# Level 1 of the deployment gate (docs/KAUN.md): a card may say a measured FACTOR is above its usual
+# level, never that a source caused the pollution. The burning factor rises on most polluted winter
+# hours (SIGNAL_REPORT.md: PM2.5 alone predicts it as well as the full model; share labels are near
+# chance), so its sentence says that out loud. "Factor", not "particles": the answer keys are an
+# elemental PM10 factor, a VOC factor and a PM2.5 factor.
+CARD_EN = {"biomass_burning": "smoke-related factor above its usual level (this is common on polluted winter hours "
+                              "and does not show that burning is the main source)",
+           "traffic": "traffic-related factor above its usual level"}
+CARD_HI = {"biomass_burning": "धुएँ से जुड़ा कारक सामान्य से ऊपर (प्रदूषित सर्दियों के घंटों में ऐसा अक्सर होता है; "
+                              "इससे यह साबित नहीं होता कि जलाना मुख्य स्रोत है)",
+           "traffic": "वाहनों से जुड़ा कारक सामान्य से ऊपर"}
 
 
 def _col(x: pd.DataFrame, c: str) -> pd.Series:
@@ -170,8 +181,10 @@ def text(ak: Optional[dict]) -> tuple[str, str]:
     scope_hi = ("IIT दिल्ली के पास जाँचा गया" if ak["validated_area"]
                 else "इस स्टेशन पर जाँचा नहीं गया; दूसरी जगह जलाने की पहचान 20 में 18 बार सही रही")
     if ak["calls"]:
-        en = f"Measured-source check (in tests about 9 in 10 calls like this were right, {scope_en}): {', '.join(LABEL_EN[c] for c in ak['calls'])} elevated."
-        hi = f"मापे गए स्रोतों से जाँच (जाँच में ऐसे लगभग 10 में 9 अनुमान सही रहे, {scope_hi}): {', '.join(LABEL_HI[c] for c in ak['calls'])} बढ़ा हुआ।"
+        en_parts = "; ".join(CARD_EN.get(c, f"{LABEL_EN[c]} factor above its usual level") for c in ak["calls"])
+        hi_parts = "; ".join(CARD_HI.get(c, f"{LABEL_HI[c]} से जुड़ा कारक सामान्य से ऊपर") for c in ak["calls"])
+        en = f"Measured-source check (in tests about 9 in 10 calls like this were right, {scope_en}): {en_parts}."
+        hi = f"मापे गए स्रोतों से जाँच (जाँच में ऐसे लगभग 10 में 9 अनुमान सही रहे, {scope_hi}): {hi_parts}।"
     else:
         en = f"Measured-source check: unsure, no source reaches 95% ({scope_en})."
         hi = f"मापे गए स्रोतों से जाँच: निश्चित नहीं, कोई स्रोत 95% तक नहीं पहुँचा ({scope_hi})।"
