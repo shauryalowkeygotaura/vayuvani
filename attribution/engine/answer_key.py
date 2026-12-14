@@ -2,6 +2,10 @@
 The answer-key check: a model trained on sources MEASURED in Delhi, used to say
 "this source is up" only when it is at least 95% sure, and "unsure" otherwise.
 
+Card wording: "about 9 in 10" is the precision of ELEVATED calls alone (STRESS_REPORT.md: burning
+81/90 on Rai held-out weeks, 18/20 at MRIU; traffic 84/86 on Rai). The older 95%+ figures below are
+class-balanced precision that also counts the easy "not elevated" calls, which cards never show.
+
 Training (attribution/validation/delhi_rai.py): hourly PMF source factors from an
 Xact XRF at IIT Delhi (Rai et al. 2020, https://zenodo.org/records/3907250),
 winters 2018 and 2019, against CPCB hourly chemistry at the three stations within
@@ -166,8 +170,8 @@ def text(ak: Optional[dict]) -> tuple[str, str]:
     scope_hi = ("IIT दिल्ली के पास जाँचा गया" if ak["validated_area"]
                 else "इस स्टेशन पर जाँचा नहीं गया; दूसरी जगह जलाने की पहचान 20 में 18 बार सही रही")
     if ak["calls"]:
-        en = f"Measured-source check (calls like this were right 95%+ of the time in tests, {scope_en}): {', '.join(LABEL_EN[c] for c in ak['calls'])} elevated."
-        hi = f"मापे गए स्रोतों से जाँच (ऐसे अनुमान जाँच में 95%+ बार सही रहे, {scope_hi}): {', '.join(LABEL_HI[c] for c in ak['calls'])} बढ़ा हुआ।"
+        en = f"Measured-source check (in tests about 9 in 10 calls like this were right, {scope_en}): {', '.join(LABEL_EN[c] for c in ak['calls'])} elevated."
+        hi = f"मापे गए स्रोतों से जाँच (जाँच में ऐसे लगभग 10 में 9 अनुमान सही रहे, {scope_hi}): {', '.join(LABEL_HI[c] for c in ak['calls'])} बढ़ा हुआ।"
     else:
         en = f"Measured-source check: unsure, no source reaches 95% ({scope_en})."
         hi = f"मापे गए स्रोतों से जाँच: निश्चित नहीं, कोई स्रोत 95% तक नहीं पहुँचा ({scope_hi})।"
