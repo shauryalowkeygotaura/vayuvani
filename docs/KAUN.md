@@ -121,7 +121,7 @@ python -m attribution.run demo
 Each high-confidence local spike becomes a `complaint_queue` row (status `pending`) with an evidence pack.
 Approve with Actions -> "Kaun approve complaint" -> id + your name (works from the GitHub mobile app).
 Approval renders an outbox file (artifact); delivery stays manual until agency contacts are verified.
-There is no code path from `pending` to sent.
+Sending without approval exists only behind `KAUN_AUTO_SEND=1` plus a verified contact (`reporting/digest.py`); the variable is not set, so today every complaint waits for approval.
 
 ## Exit codes
 
@@ -161,6 +161,8 @@ The checkpoint lives in `.kaun_state/checkpoint.json`, carried between runs by `
   ([The Week](https://www.theweek.in/news/india/2025/10/21/delhi-wakes-up-to-toxic-air-after-diwali-night-aqi-in-very-poor-category.html)).
 
 ## Measured-source check (answer key, 2026-11-20)
+
+> **Correction 2026-12-14:** the precision figures in this section are class-balanced (they include "not elevated" calls). Precision of the "elevated" calls that cards show is about 9 in 10 for burning (Rai 81/90, MRIU 18/20), and PM2.5 alone nearly matches the model for burning. See `attribution/validation/STRESS_REPORT.md` and `docs/PAPER.md`.
 
 Every Delhi-NCR card now carries one extra sentence from `attribution/engine/answer_key.py`:
 "Measured-source check (95%+ sure): burning elevated", or "unsure, no source reaches 95%".
