@@ -2,6 +2,20 @@
 
 Status (2026-12-12): benchmark table built (`attribution/validation/BENCHMARK_REPORT.md`). 4-page draft in `paper/main.tex` (PDF built by the `Build paper PDF` workflow), figure from `paper/make_figure.py`, references in `paper/refs.bib` (each resolved via Crossref or Zenodo; two Crossref mismatches fixed by hand).
 
+## Outside critique and stress tests (2026-12-14): read this first
+An independent critique (Shaurya pasted it 2026-12-14) asked for counts, baselines and leakage checks. `attribution/validation/stress.py` -> `STRESS_REPORT.md` answers them. What changed:
+
+1. **The headline numbers were class-balanced.** 97.5% / 100% / 88.4% / 99.3% mixed "elevated" calls with the easy "not elevated" calls. Counting only elevated calls, what a card shows, burning (Rai-trained LR, 0.95) is: Rai held-out 81/90 (90%, CI 82-95%, 29 episodes), Wang IITD 79/79 (17 episodes), ASAP 36/45 (80%), MRIU 18/20 (90%, CI 70-97%, 5 episodes). Traffic: Rai 84/86 (98%), Wang IITD 84/84, MRIU 75/127 (59%).
+2. **For burning, PM2.5 alone nearly matches the full model.** PM2.5-only LR has AUC 0.91 on Rai (full model 0.91) and elevated calls 45/51 (88%). Its edge is coverage (the full model makes 90 calls on Rai vs 51), not precision. The burning label tracks "it is a polluted hour" a lot. Chemistry without PM levels still reaches AUC 0.84-0.91, so there is some source signal, but the claim must be stated as "predicting elevated burning factors", not "identifying burning".
+3. **Traffic is where chemistry matters.** PM-only makes almost no traffic calls (AUC 0.70-0.78), while chemistry without PM reaches AUC 0.81-0.88. But traffic fails at MRIU (75/127).
+4. **Without Rai's hours:** Wang IITD burning 49/49, traffic 46/46. ASAP burning drops to 21/30 (70%), and 3/9 on days Rai never covers.
+5. **Train on 2018, test on Rai 2019 (now in code):** pooled burning at 0.95 gives 66/66 in 10 episodes. Rai-2018-only makes no confident burning call at all. The shipped 0.85 episode rule was chosen on weeks that include 2019, so its 2019 "confirmation" is not independent.
+6. **Isotonic-calibrated boosting matches or beats LR** on several keys (Rai burning 52/54, Rai traffic 67/67), so "LR wins on calibration" is withdrawn.
+7. **Shipped model `pooled-v2` was refit on all keys including Rai 2019,** after the 2019 test, so any further 2019 claim is in-sample.
+8. **Label mapping:** Rai traffic = the "Non-exhaust" factor (brake, tyre and road elements), not exhaust. Rai is PM10 elements (Xact). Wang = Traffic1+Traffic2 and SFC1+SFC2 (VOC). ASAP = "Biomass burning" only. A harmonisation table is still to write.
+
+Fixed now: card wording changed from "95%+" to "about 9 in 10" (`answer_key.text`). Still to do before any submission: rewrite `paper/main.tex` around elevated-call counts with intervals, the PM-only baseline, and the narrower claim; episode-level CV; label threshold sensitivity (1.25x, 2x); spatial radius sensitivity.
+
 ## The claim (one sentence)
 Routine regulatory monitors (CPCB hourly PM, CO, NO2, SO2), with no XRF or VOC instrument, can say when
 biomass burning or traffic is elevated, if the model is allowed to say "unsure": trained on one measured
@@ -44,9 +58,12 @@ says how often it speaks (coverage).
 - Closest prior work found: "Real-Time Source Apportionment of Particulate Matter from Low-Cost Particle
   Sensors Using Machine Learning" (Aerosol Science and Engineering, 2024). No code link found for it or for
   any of the 25 related low-cost-sensor papers in the scan: our public repo is a difference.
-- Closest prior work (IIT Kanpur, Tripathi group): Chakraborty et al. 2025, "A Framework for Dynamic Hyper-local
-  Source Apportionment using Low-cost Sensors for Real-time Policy Action", EGUsphere preprint,
-  doi 10.5194/egusphere-2025-5677. Read in full before submission: how it is validated is the key contrast.
+- Closest prior work (IIT Kanpur, Tripathi group): Chakraborty et al. 2026, "A framework for dynamic hyper-local
+  source apportionment using low-cost sensors for real-time policy action", **published** in Atmospheric
+  Measurement Techniques 19, 8077-8122 (3 Dec 2026), doi 10.5194/amt-19-8077-2026 (was the EGUsphere preprint).
+  Supervised ML trained on PMF contributions, spatial and temporal transfer, several algorithms: the broad
+  "real-time ML source apportionment" claim is taken. Our distinct angle is routine regulatory monitors +
+  abstention + several independent instruments. Read in full before any rewrite.
 - Selective classification: El-Yaniv and Wiener 2010 (JMLR); Geifman and El-Yaniv 2017 (NeurIPS).
 - TODO: CSE / SAFAR / DSS source-share reports for the policy framing.
 
