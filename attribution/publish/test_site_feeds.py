@@ -65,6 +65,12 @@ def test_board_takes_only_routable_medium_or_high():
     assert b["cards"][0]["agency"] == "MCD"
 
 
+def test_other_states_do_not_go_to_delhi_agencies():
+    for name, agency in (("Sector 30, Faridabad - HSPCB", "HSPCB"), ("Sector - 62, Noida, UP - IMD", "UPPCB"),
+                         ("Loni, Ghaziabad - UPPCB", "UPPCB"), ("Dwarka, Delhi - DPCC", "MCD"), ("ITO, Delhi - CPCB", "MCD")):
+        assert board.build([rec(station_name=name)], [], grid(), NOW)["cards"][0]["agency"] == agency, name
+
+
 def test_status_repeated_quiet_open():
     def status(recs, obs):
         return {c["id"]: c["status"] for c in board.build(recs, [], obs, NOW)["cards"]}
@@ -101,6 +107,8 @@ def test_share_pages_escape_and_whitelist_ids(tmp_path):
     assert share.write([*cards, {**cards[0], "id": "../../evil"}], root=str(tmp_path)) == 1
     page = (tmp_path / "r" / f"{1:016x}.html").read_text(encoding="utf-8")
     assert "<script>" not in page and "og:image" in page
+    # docs/KAUN.md deployment gate: no card may say a source is the main one or caused a spike.
+    assert "unverified guess" in page and "Likely" not in page
     assert (tmp_path / "r" / f"{1:016x}.png").read_bytes()[:4] == b"\x89PNG"
     assert len(list((tmp_path / "r").iterdir())) == 2
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kaun? Who is polluting Delhi's air</title>
-<meta name="description" content="Delhi's air by the hour: how bad it is, why, and what likely caused the latest spike near you. In Hindi and English.">
+<meta name="description" content="Delhi's air by the hour: how bad it is, why, and what may be behind the latest spike near you. In Hindi and English.">
 <meta property="og:title" content="Kaun? Who is polluting Delhi's air">
-<meta property="og:description" content="How bad the air is, why, and what likely caused the latest spike near you.">
+<meta property="og:description" content="How bad the air is, why, and what may be behind the latest spike near you.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -59,11 +59,11 @@
 
   <section id="how" aria-labelledby="howTitle">
     <h2 id="howTitle" data-hi="यह कैसे काम करता है">How it works</h2>
-    <p data-hi="हर स्टेशन पर हम देखते हैं कि PM2.5 उस घंटे के सामान्य स्तर से कब बहुत ऊपर गया। फिर उस समय की गैसों का अनुपात, हवा की दिशा, पास की जगहें और नासा के आग के आंकड़े देखकर सबसे संभावित स्रोत बताते हैं।">At each station we look for hours when PM2.5 jumps well above its usual level for that time of day. We then compare the mix of gases, the wind, what is nearby and NASA's fire data to name the likeliest source.</p>
+    <p data-hi="हर स्टेशन पर हम देखते हैं कि PM2.5 उस घंटे के सामान्य स्तर से कब बहुत ऊपर गया। फिर उस समय की गैसों का अनुपात, हवा की दिशा, पास की जगहें और नासा के आग के आंकड़े देखकर एक संभावित स्रोत सुझाते हैं।">At each station we look for hours when PM2.5 jumps well above its usual level for that time of day. We then compare the mix of gases, the wind, what is nearby and NASA's fire data to suggest a possible source.</p>
     <h3 data-hi="यह क्या नहीं बता सकता">What it cannot do</h3>
     <ul>
       <li data-hi="यह किसी एक व्यक्ति, फैक्ट्री या जगह को दोषी साबित नहीं करता। यह जाँच के लिए एक अनुमान है।">It does not prove that a person, factory or site is to blame. It is an estimate that tells inspectors where to look.</li>
-      <li data-hi="पूरी दिल्ली में स्रोतों का बंटवारा अभी जाँचा नहीं गया है। हर अनुमान के साथ भरोसे का स्तर दिया है।">The split between sources has not been checked against measured answers across all of Delhi. Every estimate carries a confidence level.</li>
+      <li data-hi="स्रोत का अनुमान अभी सही साबित नहीं हुआ है। एक जाँच में 3 किमी से कम दूरी के स्टेशन सिर्फ़ 34% बार एक ही स्रोत पर सहमत हुए।">The source guess is not proven. In one test, stations less than 3 km apart agreed on the source only 34% of the time.</li>
       <li data-hi="दूर से आया पराली का धुआं यह लगभग नहीं पकड़ पाता, क्योंकि जाँच ज़मीन के पास की हवा पर टिकी है।">It almost never detects farm-fire smoke from far away, because it relies on wind near the ground.</li>
       <li data-hi="आने वाले दिनों का अनुमान मोटा है। पिछली सर्दी की जाँच में यह 'कल जैसा ही' कहने से बेहतर साबित नहीं हुआ।">The outlook is rough. Tested on last winter, it was not proven better than saying "same as yesterday".</li>
     </ul>
@@ -132,8 +132,8 @@ function sentence(s) {
   if (usable(s)) bits.push(L(`${name}: the air is ${catName(s.now.category).toLowerCase()}, AQI ${s.now.aqi}.`, `${name}: हवा ${catName(s.now.category)} है, एक्यूआई ${s.now.aqi}।`));
   else if (s.fc?.modelled_now != null) bits.push(L(`${name}: there is no current reading. A weather model puts PM2.5 near ${s.fc.modelled_now}.`, `${name}: अभी की रीडिंग नहीं है। मौसम मॉडल के हिसाब से PM2.5 लगभग ${s.fc.modelled_now} है।`));
   else bits.push(L(`${name}: there is no current reading.`, `${name}: अभी की रीडिंग नहीं है।`));
-  if (s.spike) bits.push(L(`Its last spike, ${span(s.spike.window_start, s.spike.window_end)}, was most likely ${sourceName(s.spike.top_source).toLowerCase()}. Confidence ${confidence(s.spike.confidence)}.`,
-    `पिछला उछाल ${span(s.spike.window_start, s.spike.window_end)}: सबसे संभावित कारण ${sourceName(s.spike.top_source)}। भरोसा ${confidence(s.spike.confidence)}।`));
+  if (s.spike) bits.push(L(`Its last spike, ${span(s.spike.window_start, s.spike.window_end)}, took PM2.5 to ${Math.round(s.spike.peak_pm25)}. A possible source is ${sourceName(s.spike.top_source).toLowerCase()}, but that is an unverified guess.`,
+    `पिछला उछाल ${span(s.spike.window_start, s.spike.window_end)} में PM2.5 ${Math.round(s.spike.peak_pm25)} तक पहुँचा। संभावित स्रोत ${sourceName(s.spike.top_source)}, पर यह बिना जाँचा अनुमान है।`));
   else bits.push(L("No unusual spike in the last 48 measured hours.", "पिछले 48 घंटों में कोई असामान्य उछाल नहीं दिखा।"));
   return bits.join(" ");
 }
@@ -217,21 +217,20 @@ function renderMap() {
   });
   const seen = [...new Set(stations.filter(s => s.spike).map(s => s.spike.top_source))];
   $("key").innerHTML = (stations.some(usable) ? Object.keys(CATEGORY).map(c => `<li><i style="--c:${catColor(c)}"></i>${esc(catName(c))}</li>`).join("") : `<li><i style="--c:#a9b4be"></i>${esc(L("No current reading", "अभी की रीडिंग नहीं"))}</li>`) +
-    seen.map(k => `<li><i style="background:none;border:3px solid ${sourceColor(k)}"></i>${esc(L("Ring", "घेरा"))}: ${esc(sourceName(k))}</li>`).join("");
+    seen.map(k => `<li><i style="background:none;border:3px solid ${sourceColor(k)}"></i>${esc(L("Ring, possible source", "घेरा, संभावित स्रोत"))}: ${esc(sourceName(k))}</li>`).join("");
 }
 
 function renderSpikes() {
   const items = feed.attributions || [];
-  $("spikesNote").textContent = items.length ? L("Each share is an estimate for the extra pollution during the spike, not for all of the air.", "हर हिस्सा उछाल के दौरान बढ़े प्रदूषण का अनुमान है, पूरी हवा का नहीं।")
+  $("spikesNote").textContent = items.length ? L("The spike is measured. The source is a guess from gases, wind and what is nearby.", "उछाल मापा गया है। स्रोत गैसों, हवा और आसपास की जगहों से लगाया गया अनुमान है।")
     : L("No station went well above its usual level.", "कोई स्टेशन अपने सामान्य स्तर से बहुत ऊपर नहीं गया।");
   $("list").innerHTML = items.slice(0, showAll ? items.length : 6).map(a => `
     <article class="card">
       <h3>${esc(place(a.station_name))}</h3>
       <p class="muted">${esc(span(a.window_start, a.window_end))}</p>
       <p>${esc(L(`PM2.5 reached ${Math.round(a.peak_pm25)}. Usual for those hours: ${Math.round(a.baseline_pm25)}.`, `PM2.5 ${Math.round(a.peak_pm25)} तक पहुँचा। उन घंटों में सामान्य: ${Math.round(a.baseline_pm25)}।`))}</p>
-      ${mix(a.shares)}
-      <p class="muted">${esc(L("Confidence", "भरोसा"))}: ${esc(confidence(a.confidence))}</p>
-      <details><summary>${esc(L("Full reasoning", "पूरा कारण"))}</summary><p>${esc(L(a.summary_en, a.summary_hi))}</p></details>
+      <p class="muted">${esc(L("Possible source", "संभावित स्रोत"))}: ${esc(unverified(a.top_source))}. ${esc(L("Confidence", "भरोसा"))}: ${esc(confidence(a.confidence))}</p>
+      <details><summary>${esc(L("How we guessed", "अनुमान कैसे लगाया"))}</summary>${mix(a.shares)}<p style="margin-top:8px">${esc(L(a.summary_en, a.summary_hi))}</p></details>
     </article>`).join("");
   $("more").hidden = items.length <= 6;
   $("more").textContent = showAll ? L("Show fewer", "कम दिखाएं") : L(`Show all ${items.length}`, `सभी ${items.length} दिखाएं`);

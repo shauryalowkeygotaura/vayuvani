@@ -33,7 +33,8 @@ def when(card: dict) -> str:
 
 
 def headline(card: dict) -> str:
-    return f"Likely {LABELS_EN[card['source']]} at {card['place']}" if card["kind"] == "spike" \
+    place = re.sub(r"\s+-\s+[A-Z]{3,6}$", "", card["place"])   # drop the operator: "- DPCC" reads like the culprit
+    return f"PM2.5 spike near {place}" if card["kind"] == "spike" \
         else f"People reported {LABELS_EN[card['source']]} {card['place'].lower()}"
 
 
@@ -82,7 +83,7 @@ def image(card: dict, path: str) -> None:
         d.text((820, 412), "peak PM2.5, ug/m3", font=font(26), fill=INK)
         if card["usual"]:
             d.text((820, 448), f"usual for the hour: {card['usual']:.0f}", font=font(26), fill="#4c5a68")
-    d.text((60, 570), f"For {card['agency']} to inspect   |   confidence {card['confidence']}   |   Kaun?, VayuVani",
+    d.text((60, 570), f"Possible source: {LABELS_EN[card['source']]} (unverified guess)   |   Kaun?, VayuVani",
            font=font(26), fill="#4c5a68")
     im.save(path, optimize=True)
 
@@ -92,7 +93,7 @@ def page(card: dict) -> str:
     title, src = headline(card), card["source"]
     desc = f"{when(card)}. " + (f"PM2.5 peaked at {card['peak']:.0f} against a usual {card['usual']:.0f}. "
                                 if card["peak"] is not None and card["usual"] else "") + \
-        f"Estimate, confidence {card['confidence']}. For {card['agency']} to inspect."
+        f"Possible source: {LABELS_EN[src]} (unverified guess). For {card['agency']} to check."
     url = f"{SITE}/r/{card['id']}.html"
     sites = "".join(
         f'<li><a href="https://www.google.com/maps?q={float(c["lat"])},{float(c["lon"])}" rel="noopener">{e(c["name"])}</a>, '
@@ -112,6 +113,7 @@ def page(card: dict) -> str:
 <meta property="og:image:width" content="{W}">
 <meta property="og:image:height" content="{H}">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../kaun.css">
 </head>
 <body class="single">

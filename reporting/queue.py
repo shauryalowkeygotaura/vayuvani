@@ -55,7 +55,7 @@ def enqueue(records: list[dict], store=None, root=None) -> list[dict]:
             "attribution_id": rec["id"],
             "kind": "spike",
             "station_id": rec["station_id"],
-            "agencies": list(agencies_for(src)),
+            "agencies": list(agencies_for(src, rec.get("station_name"))),
             "top_source": src,
             "confidence": rec["confidence"],
             "latitude": rec.get("latitude"),

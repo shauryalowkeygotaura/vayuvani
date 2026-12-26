@@ -51,6 +51,7 @@ const CATEGORY = {
 };
 const catName = c => (CATEGORY[c] ? L(CATEGORY[c][0], CATEGORY[c][1]) : "");
 const catColor = c => (CATEGORY[c] ? `var(${CATEGORY[c][2]})` : "var(--line)");
+const unverified = k => L(`${sourceName(k)} (unverified guess)`, `${sourceName(k)} (बिना जाँचा अनुमान)`);
 const confidence = c => ({ low: L("low", "कम"), medium: L("medium", "मध्यम"), high: L("high", "अधिक") }[c] || c);
 const place = n => String(n ?? "").replace(/,?\s*(New\s+)?Delhi\s*-\s*\w+$/i, "").replace(/\s+-\s+(DPCC|CPCB|IMD|UPPCB|HSPCB|IITM)$/i, "");
 

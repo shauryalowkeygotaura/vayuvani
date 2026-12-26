@@ -86,6 +86,14 @@ def _corroborating(c: list[dict], attributions: list[dict]) -> Optional[dict]:
     return None
 
 
+def _nearest_station(report: dict, stations: list[dict]) -> Optional[str]:
+    """Name of the nearest station, which tells which state the report is in."""
+    p = (float(report["latitude"]), float(report["longitude"]))
+    near = [(_km(p, (float(s["latitude"]), float(s["longitude"]))), s.get("name")) for s in stations
+            if s.get("latitude") is not None]
+    return min(near)[1] if near else None
+
+
 def enqueue_clusters(store=None, now: Optional[datetime] = None, attributions: Optional[list[dict]] = None) -> list[dict]:
     store = store or get_store()
     now = now or datetime.now(timezone.utc)
@@ -95,6 +103,7 @@ def enqueue_clusters(store=None, now: Optional[datetime] = None, attributions: O
     if attributions is None:
         attributions = store.select("attributions", {"window_start": f"gte.{(now - timedelta(hours=30)).isoformat()}"})
     seen = existing_ids(store)
+    stations = store.select("kaun_stations") if reports else []
     rows = []
     for c in clusters(reports):
         n = _distinct_callers(c)
@@ -120,7 +129,7 @@ def enqueue_clusters(store=None, now: Optional[datetime] = None, attributions: O
             lines.append(f"- Corroborated by station data: {corr.get('summary_en', '')}")
         rows.append({
             "attribution_id": item_id, "kind": "citizen", "station_id": corr.get("station_id") if corr else None,
-            "agencies": list(agencies_for(source)), "top_source": source, "confidence": conf,
+            "agencies": list(agencies_for(source, _nearest_station(c[0], stations))), "top_source": source, "confidence": conf,
             "latitude": float(c[0]["latitude"]), "longitude": float(c[0]["longitude"]),
             "window_start": first.isoformat(),
             "summary": f"{len(c)} caller reports of {ptype} near {', '.join(places)}"

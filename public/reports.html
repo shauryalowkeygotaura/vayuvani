@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pollution reports by agency | Kaun?</title>
-<meta name="description" content="Pollution spikes in Delhi, the likely source of each, and the agency that should inspect it.">
+<meta name="description" content="Pollution spikes in Delhi, a possible source for each, and the agency that could inspect it.">
 <meta property="og:title" content="Pollution reports by agency | Kaun?">
-<meta property="og:description" content="Pollution spikes in Delhi, the likely source of each, and the agency that should inspect it.">
+<meta property="og:description" content="Pollution spikes in Delhi, a possible source for each, and the agency that could inspect it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202b'/%3E%3Ctext x='16' y='24' font-size='22' font-family='Georgia' text-anchor='middle' fill='%23e9edf1'%3E?%3C/text%3E%3C/svg%3E">
@@ -26,7 +26,7 @@
   <div id="outage" class="notice" role="status" hidden></div>
   <section class="answer">
     <h1 data-hi="कहां जाँच होनी चाहिए, और कौन करे">What needs inspecting, and by whom</h1>
-    <p data-hi="पिछले 28 दिनों के वे उछाल जिनका संभावित स्रोत स्टेशन के पास है। हर कार्ड जाँच का अनुरोध है, आरोप नहीं।">Spikes from the last 28 days whose likely source is close to the station. Each card asks for an inspection. None is an accusation.</p>
+    <p data-hi="पिछले 28 दिनों के मापे गए उछाल, जो स्टेशन के आसपास के लगते हैं। हर कार्ड पर स्रोत बिना जाँचा अनुमान है, इसलिए यह जाँच का अनुरोध है, आरोप नहीं।">Measured spikes from the last 28 days that look local to the station. The source on each card is an unverified guess, so it asks for an inspection. None is an accusation.</p>
   </section>
   <section aria-labelledby="weekTitle">
     <h2 id="weekTitle" data-hi="पिछले 7 दिन">Last 7 days</h2>
@@ -50,8 +50,8 @@
     <h2 id="actTitle" data-hi="खुद शिकायत करें">File it yourself</h2>
     <p data-hi="किसी भी कार्ड पर 'शिकायत कॉपी करें' दबाएं, फिर सरकारी पोर्टल पर अपने नाम से दर्ज करें। हम आपकी ओर से कुछ नहीं भेजते।">Press "Copy complaint" on any card, then file it under your own name on a government portal. We send nothing for you.</p>
     <div class="row">
-      <a class="button" href="https://pgms.delhi.gov.in/" rel="noopener">Delhi PGMS</a>
-      <a class="button" href="https://pgportal.gov.in/" rel="noopener">CPGRAMS</a>
+      <a class="button" href="https://pgms.delhi.gov.in/" rel="noopener" data-hi="दिल्ली PGMS (सिर्फ़ दिल्ली)">Delhi PGMS (Delhi only)</a>
+      <a class="button" href="https://pgportal.gov.in/" rel="noopener" data-hi="CPGRAMS (सभी राज्य)">CPGRAMS (all states)</a>
     </div>
     <h3 style="margin-top:22px" data-hi="स्थिति का मतलब">What the status means</h3>
     <ul>
@@ -68,8 +68,10 @@
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 let board, today, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
-const AGENCY_HI = { MCD: "दिल्ली नगर निगम (MCD)", DPCC: "दिल्ली प्रदूषण नियंत्रण समिति (DPCC)", "Delhi Traffic Police": "दिल्ली ट्रैफ़िक पुलिस" };
-const agencyName = a => L(a, AGENCY_HI[a] || a);
+const AGENCY_HI = { MCD: "दिल्ली नगर निगम (MCD)", DPCC: "दिल्ली प्रदूषण नियंत्रण समिति (DPCC)", "Delhi Traffic Police": "दिल्ली ट्रैफ़िक पुलिस",
+  UPPCB: "उत्तर प्रदेश प्रदूषण नियंत्रण बोर्ड (UPPCB)", HSPCB: "हरियाणा राज्य प्रदूषण नियंत्रण बोर्ड (HSPCB)" };
+const AGENCY_EN = { UPPCB: "UP Pollution Control Board", HSPCB: "Haryana Pollution Control Board" };
+const agencyName = a => L(AGENCY_EN[a] || a, AGENCY_HI[a] || a);
 const statusName = s => ({ open: L("Open", "खुला"), repeated: L("Repeated", "दोबारा"), quiet: L("Quiet", "शांत") }[s]);
 const label = c => c.kind === "spike" ? place(c.place) : L(`Near ${c.lat}, ${c.lon}`, `${c.lat}, ${c.lon} के पास`);
 
@@ -90,8 +92,8 @@ function complaint(c) {
   const numbers = c.peak != null ? L(` PM2.5 reached ${Math.round(c.peak)} ug/m3 against a usual ${Math.round(c.usual)} for those hours.`, ` PM2.5 ${Math.round(c.peak)} ug/m3 तक पहुँचा, जबकि उन घंटों में सामान्य ${Math.round(c.usual)} है।`) : "";
   const again = c.repeat_days > 1 ? L(` The same pattern appeared on ${c.repeat_days} days within two weeks.`, ` दो हफ़्तों में यही ${c.repeat_days} दिन दिखा।`) : "";
   return L(
-    `To: ${c.agency}\nSubject: Request to inspect likely ${sourceName(c.source).toLowerCase()} near ${label(c)}\n\nOn ${span(c.start, c.end)}, air pollution rose sharply near ${label(c)} (${c.lat}, ${c.lon}).${numbers}${again}\nGas readings and wind point to ${sourceName(c.source).toLowerCase()} as the likeliest source (confidence: ${c.confidence}). This is an estimate and does not identify a specific emitter.\nPlease inspect the area for: ${src.look_en}\nEvidence: ${url}`,
-    `सेवा में: ${agencyName(c.agency)}\nविषय: ${label(c)} के पास ${sourceName(c.source)} की जाँच का अनुरोध\n\n${span(c.start, c.end)} को ${label(c)} (${c.lat}, ${c.lon}) के पास प्रदूषण तेज़ी से बढ़ा।${numbers}${again}\nगैसों की रीडिंग और हवा के आधार पर सबसे संभावित स्रोत: ${sourceName(c.source)} (भरोसा: ${confidence(c.confidence)})। यह अनुमान है और किसी एक को दोषी नहीं ठहराता।\nकृपया इलाके में यह जाँचें: ${src.look_hi}\nसबूत: ${url}`);
+    `To: ${agencyName(c.agency)}\nSubject: Request to inspect for ${sourceName(c.source).toLowerCase()} near ${label(c)}\n\nOn ${span(c.start, c.end)}, air pollution rose sharply near ${label(c)} (${c.lat}, ${c.lon}).${numbers}${again}\nGas readings and wind suggest ${sourceName(c.source).toLowerCase()} as a possible source. This is an unverified estimate and does not identify a specific emitter.\nPlease inspect the area for: ${src.look_en}\nEvidence: ${url}`,
+    `सेवा में: ${agencyName(c.agency)}\nविषय: ${label(c)} के पास ${sourceName(c.source)} की जाँच का अनुरोध\n\n${span(c.start, c.end)} को ${label(c)} (${c.lat}, ${c.lon}) के पास प्रदूषण तेज़ी से बढ़ा।${numbers}${again}\nगैसों की रीडिंग और हवा के आधार पर एक संभावित स्रोत: ${sourceName(c.source)}। यह बिना जाँचा अनुमान है और किसी एक को दोषी नहीं ठहराता।\nकृपया इलाके में यह जाँचें: ${src.look_hi}\nसबूत: ${url}`);
 }
 
 function card(c) {
@@ -100,7 +102,7 @@ function card(c) {
   return `<article class="card" id="${esc(c.id)}">
     <h3>${esc(label(c))}</h3>
     <p class="muted">${esc(span(c.start, c.end))}</p>
-    <p><b>${esc(sourceName(c.source))}</b>${c.kind === "citizen" ? ", " + esc(L("reported by callers", "लोगों की शिकायत")) : ""}</p>
+    <p>${c.kind === "citizen" ? esc(`${sourceName(c.source)}, ${L("reported by callers", "लोगों की शिकायत")}`) : `${esc(L("Possible source", "संभावित स्रोत"))}: ${esc(unverified(c.source))}`}</p>
     ${chart(c)}
     ${c.peak != null ? `<p>${esc(L(`PM2.5 peak ${Math.round(c.peak)}, usual ${Math.round(c.usual)}`, `PM2.5 अधिकतम ${Math.round(c.peak)}, सामान्य ${Math.round(c.usual)}`))}</p>` : ""}
     <p class="muted">${esc(L("For", "जाँच करे"))}: ${esc(agencyName(c.agency))}. ${esc(L("Confidence", "भरोसा"))}: ${esc(confidence(c.confidence))}. ${esc(statusName(c.status))}${c.status === "repeated" ? ` (${esc(L(`${c.repeat_days} days`, `${c.repeat_days} दिन`))})` : ""}</p>
@@ -138,7 +140,7 @@ $("more").onclick = () => { limit += 24; render(); };
 $("list").onclick = async e => {
   const b = e.target.closest("button"), c = b && board.cards.find(x => x.id === (b.dataset.copy || b.dataset.share));
   if (!c) return;
-  if (b.dataset.share) return share(`${sourceName(c.source)}, ${label(c)}`, new URL(`r/${c.id}.html`, location.href).href, b);
+  if (b.dataset.share) return share(L(`PM2.5 spike near ${label(c)}`, `${label(c)} के पास PM2.5 में उछाल`), new URL(`r/${c.id}.html`, location.href).href, b);
   try { await navigator.clipboard.writeText(complaint(c)); b.textContent = L("Copied", "कॉपी हुआ"); }
   catch { b.textContent = L("Copy failed", "कॉपी नहीं हुआ"); }
   setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);

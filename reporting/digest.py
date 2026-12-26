@@ -102,7 +102,7 @@ def compose(agency: str, addressed: str, items: list[dict], day: str) -> tuple[s
     for i, it in enumerate(items, 1):
         src = LABELS_EN.get(it.get("top_source"), it.get("top_source"))
         L.append(f"{i}. {it.get('summary')}")
-        L.append(f"   Likely source: {src}. Confidence: {it.get('confidence')}. Type: "
+        L.append(f"   Possible source (unverified estimate): {src}. Confidence: {it.get('confidence')}. Type: "
                  f"{'station data' if it.get('kind') == 'spike' else 'citizen phone reports'}.")
         if it.get("latitude") is not None:
             L.append(f"   Map: https://www.openstreetmap.org/?mlat={float(it['latitude']):.5f}"

@@ -64,6 +64,15 @@ def _ist_day(t: pd.Timestamp):
     return t.tz_convert("Asia/Kolkata").date()
 
 
+def _list(v) -> list:
+    if isinstance(v, str):
+        try:
+            v = json.loads(v)
+        except ValueError:
+            return []
+    return v if isinstance(v, list) else []
+
+
 def eligible(rec: dict) -> bool:
     src = routing_source(rec)
     return (rec.get("confidence") in ("medium", "high") and not rec.get("synthetic")
@@ -80,7 +89,7 @@ def spike_card(rec: dict) -> dict:
         "id": rec["id"], "kind": "spike", "station_id": rec["station_id"], "place": rec["station_name"],
         "lat": rec.get("latitude"), "lon": rec.get("longitude"),
         "start": _t(rec["window_start"]).isoformat(), "end": _t(rec["window_end"]).isoformat(),
-        "source": src, "agency": agencies_for(src)[0], "confidence": rec["confidence"],
+        "source": src, "agency": agencies_for(src, rec["station_name"])[0], "confidence": rec["confidence"],
         "peak": rec.get("peak_pm25"), "usual": rec.get("baseline_pm25"),
         "sector": rec.get("sector"),
         "sites": [{k: c.get(k) for k in ("name", "type", "km", "lat", "lon")}
@@ -97,7 +106,7 @@ def citizen_card(row: dict) -> Optional[dict]:
     lat, lon = round(float(row["latitude"]), 2), round(float(row["longitude"]), 2)
     return {"id": row["attribution_id"], "kind": "citizen", "station_id": None,
             "place": f"Near {lat:.2f}, {lon:.2f}", "lat": lat, "lon": lon, "start": start, "end": start,
-            "source": src, "agency": agencies_for(src)[0], "confidence": row.get("confidence") or "medium",
+            "source": src, "agency": (_list(row.get("agencies")) or agencies_for(src))[0], "confidence": row.get("confidence") or "medium",
             "peak": None, "usual": None, "sector": None, "sites": [], "hourly": []}
 
 
