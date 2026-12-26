@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pollution reports by agency | Kaun?</title>
+<meta name="description" content="Pollution spikes in Delhi, the likely source of each, and the agency that should inspect it.">
+<meta property="og:title" content="Pollution reports by agency | Kaun?">
+<meta property="og:description" content="Pollution spikes in Delhi, the likely source of each, and the agency that should inspect it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202b'/%3E%3Ctext x='16' y='24' font-size='22' font-family='Georgia' text-anchor='middle' fill='%23e9edf1'%3E?%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="kaun.css">
+</head>
+<body>
+<header class="wrap">
+  <nav class="top">
+    <a class="brand" href="./">Kaun? कौन?</a>
+    <a href="./#mapTitle" data-hi="नक्शा">Map</a>
+    <a href="reports.html" aria-current="page" data-hi="रिपोर्ट">Reports</a>
+    <a href="./#how" data-hi="यह कैसे काम करता है">How it works</a>
+    <button id="lang" type="button">हिन्दी में देखें</button>
+  </nav>
+</header>
+<main class="wrap">
+  <div id="outage" class="notice" role="status" hidden></div>
+  <section class="answer">
+    <h1 data-hi="कहां जाँच होनी चाहिए, और कौन करे">What needs inspecting, and by whom</h1>
+    <p data-hi="पिछले 28 दिनों के वे उछाल जिनका संभावित स्रोत स्टेशन के पास है। हर कार्ड जाँच का अनुरोध है, आरोप नहीं।">Spikes from the last 28 days whose likely source is close to the station. Each card asks for an inspection. None is an accusation.</p>
+  </section>
+  <section aria-labelledby="weekTitle">
+    <h2 id="weekTitle" data-hi="पिछले 7 दिन">Last 7 days</h2>
+    <p class="muted" id="asof"></p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col" data-hi="एजेंसी">Agency</th><th scope="col" data-hi="उछाल">Spikes</th><th scope="col" data-hi="उससे पिछला हफ़्ता">Week before</th><th scope="col" data-hi="बार-बार कहां">Keeps coming back at</th></tr></thead>
+      <tbody id="agencies"></tbody>
+    </table></div>
+  </section>
+  <section aria-labelledby="cardsTitle">
+    <h2 id="cardsTitle" data-hi="सभी रिपोर्ट">All reports</h2>
+    <div class="row" style="margin-bottom:16px">
+      <label for="agency" data-hi="एजेंसी">Agency</label><select id="agency"></select>
+      <label for="status" data-hi="स्थिति">Status</label><select id="status"></select>
+    </div>
+    <p class="muted" id="count" role="status"></p>
+    <div class="cards" id="list"></div>
+    <p style="margin-top:16px"><button id="more" type="button" hidden></button></p>
+  </section>
+  <section aria-labelledby="actTitle">
+    <h2 id="actTitle" data-hi="खुद शिकायत करें">File it yourself</h2>
+    <p data-hi="किसी भी कार्ड पर 'शिकायत कॉपी करें' दबाएं, फिर सरकारी पोर्टल पर अपने नाम से दर्ज करें। हम आपकी ओर से कुछ नहीं भेजते।">Press "Copy complaint" on any card, then file it under your own name on a government portal. We send nothing for you.</p>
+    <div class="row">
+      <a class="button" href="https://pgms.delhi.gov.in/" rel="noopener">Delhi PGMS</a>
+      <a class="button" href="https://pgportal.gov.in/" rel="noopener">CPGRAMS</a>
+    </div>
+    <h3 style="margin-top:22px" data-hi="स्थिति का मतलब">What the status means</h3>
+    <ul>
+      <li data-hi="दोबारा: उसी स्टेशन पर वही स्रोत 14 दिनों में कम से कम दो अलग दिन दिखा।">Repeated: the same source showed up at the same station on two or more days within 14.</li>
+      <li data-hi="शांत: स्टेशन चालू रहा और 7 दिनों से दोबारा नहीं दिखा। मौसम भी इसका कारण हो सकता है, इसलिए यह 'हल हुआ' नहीं है।">Quiet: the station kept measuring and it has not come back for 7 days. Weather can do that too, so it does not mean fixed.</li>
+      <li data-hi="खुला: बाकी सब।">Open: everything else.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap"><p data-hi="स्टेशन के डेटा से अनुमान। यह सरकारी सेवा नहीं है और एजेंसियों ने इन रिपोर्टों की पुष्टि नहीं की है।">Estimates from station data. This is not a government service, and no agency has confirmed these reports.</p></footer>
+
+<script src="kaun.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+let board, today, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
+const AGENCY_HI = { MCD: "दिल्ली नगर निगम (MCD)", DPCC: "दिल्ली प्रदूषण नियंत्रण समिति (DPCC)", "Delhi Traffic Police": "दिल्ली ट्रैफ़िक पुलिस" };
+const agencyName = a => L(a, AGENCY_HI[a] || a);
+const statusName = s => ({ open: L("Open", "खुला"), repeated: L("Repeated", "दोबारा"), quiet: L("Quiet", "शांत") }[s]);
+const label = c => c.kind === "spike" ? place(c.place) : L(`Near ${c.lat}, ${c.lon}`, `${c.lat}, ${c.lon} के पास`);
+
+function chart(c) {
+  const h = c.hourly;
+  if (h.length < 2) return "";
+  const top = Math.max(...h.map(p => Math.max(p.v, p.b || 0))) || 1;
+  const xy = (i, v) => `${(i / (h.length - 1) * 300).toFixed(1)},${(80 - v / top * 74).toFixed(1)}`;
+  const seen = h.map((p, i) => xy(i, p.v)).join(" "), usual = h.map((p, i) => p.b == null ? "" : xy(i, p.b)).join(" ");
+  return `<svg viewBox="0 0 300 84" preserveAspectRatio="none" role="img" aria-label="${esc(L("PM2.5 during the spike against the usual level", "उछाल के दौरान PM2.5 और सामान्य स्तर"))}">
+    <polygon points="0,80 ${seen} 300,80" fill="${sourceColor(c.source)}" opacity=".18"/>
+    <polyline points="${usual}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+    <polyline points="${seen}" fill="none" stroke="${sourceColor(c.source)}" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function complaint(c) {
+  const src = board.sources[c.source], url = new URL(`r/${c.id}.html`, location.href).href;
+  const numbers = c.peak != null ? L(` PM2.5 reached ${Math.round(c.peak)} ug/m3 against a usual ${Math.round(c.usual)} for those hours.`, ` PM2.5 ${Math.round(c.peak)} ug/m3 तक पहुँचा, जबकि उन घंटों में सामान्य ${Math.round(c.usual)} है।`) : "";
+  const again = c.repeat_days > 1 ? L(` The same pattern appeared on ${c.repeat_days} days within two weeks.`, ` दो हफ़्तों में यही ${c.repeat_days} दिन दिखा।`) : "";
+  return L(
+    `To: ${c.agency}\nSubject: Request to inspect likely ${sourceName(c.source).toLowerCase()} near ${label(c)}\n\nOn ${span(c.start, c.end)}, air pollution rose sharply near ${label(c)} (${c.lat}, ${c.lon}).${numbers}${again}\nGas readings and wind point to ${sourceName(c.source).toLowerCase()} as the likeliest source (confidence: ${c.confidence}). This is an estimate and does not identify a specific emitter.\nPlease inspect the area for: ${src.look_en}\nEvidence: ${url}`,
+    `सेवा में: ${agencyName(c.agency)}\nविषय: ${label(c)} के पास ${sourceName(c.source)} की जाँच का अनुरोध\n\n${span(c.start, c.end)} को ${label(c)} (${c.lat}, ${c.lon}) के पास प्रदूषण तेज़ी से बढ़ा।${numbers}${again}\nगैसों की रीडिंग और हवा के आधार पर सबसे संभावित स्रोत: ${sourceName(c.source)} (भरोसा: ${confidence(c.confidence)})। यह अनुमान है और किसी एक को दोषी नहीं ठहराता।\nकृपया इलाके में यह जाँचें: ${src.look_hi}\nसबूत: ${url}`);
+}
+
+function card(c) {
+  const src = board.sources[c.source];
+  const sites = c.sites.filter(s => s.lat && s.lon).map(s => `<li><a href="https://www.google.com/maps?q=${Number(s.lat)},${Number(s.lon)}" rel="noopener">${esc(s.name)}</a> <span class="muted">${esc(s.km)} km</span></li>`).join("");
+  return `<article class="card" id="${esc(c.id)}">
+    <h3>${esc(label(c))}</h3>
+    <p class="muted">${esc(span(c.start, c.end))}</p>
+    <p><b>${esc(sourceName(c.source))}</b>${c.kind === "citizen" ? ", " + esc(L("reported by callers", "लोगों की शिकायत")) : ""}</p>
+    ${chart(c)}
+    ${c.peak != null ? `<p>${esc(L(`PM2.5 peak ${Math.round(c.peak)}, usual ${Math.round(c.usual)}`, `PM2.5 अधिकतम ${Math.round(c.peak)}, सामान्य ${Math.round(c.usual)}`))}</p>` : ""}
+    <p class="muted">${esc(L("For", "जाँच करे"))}: ${esc(agencyName(c.agency))}. ${esc(L("Confidence", "भरोसा"))}: ${esc(confidence(c.confidence))}. ${esc(statusName(c.status))}${c.status === "repeated" ? ` (${esc(L(`${c.repeat_days} days`, `${c.repeat_days} दिन`))})` : ""}</p>
+    <details><summary>${esc(L("What to look for", "क्या देखें"))}</summary><p>${esc(L(src.look_en, src.look_hi))}</p>
+      ${sites ? `<p class="muted" style="margin-top:8px">${esc(L("Places of this type nearby, to check:", "जाँचने के लिए पास की ऐसी जगहें:"))}</p><ul>${sites}</ul>` : ""}</details>
+    <div class="row"><button type="button" data-copy="${esc(c.id)}">${esc(L("Copy complaint", "शिकायत कॉपी करें"))}</button>
+      <button type="button" data-share="${esc(c.id)}">${esc(L("Share", "शेयर करें"))}</button></div>
+  </article>`;
+}
+
+function render() {
+  if (!board) return;
+  $("outage").innerHTML = outageHTML(today?.health); $("outage").hidden = !$("outage").innerHTML;
+  $("asof").textContent = L(`Counted back from the newest measurement, ${when(board.as_of)}.`, `सबसे नई रीडिंग (${when(board.as_of)}) से पीछे गिनकर।`);
+  $("agencies").innerHTML = board.agencies.map(a => `<tr><td><a href="?agency=${encodeURIComponent(a.agency)}#cardsTitle">${esc(agencyName(a.agency))}</a></td><td>${esc(a.week)}</td><td>${esc(a.previous_week ?? L("Not measured", "मापा नहीं गया"))}</td>
+    <td>${a.repeat_places.map(p => `${esc(place(p.place))} (${esc(L(`${p.days} days`, `${p.days} दिन`))})`).join(", ") || esc(L("None", "कहीं नहीं"))}</td></tr>`).join("");
+  $("agency").innerHTML = `<option value="">${esc(L("All", "सभी"))}</option>` + board.agencies.map(a => `<option value="${esc(a.agency)}"${a.agency === agency ? " selected" : ""}>${esc(agencyName(a.agency))}</option>`).join("");
+  $("status").innerHTML = `<option value="">${esc(L("All", "सभी"))}</option>` + ["repeated", "open", "quiet"].map(s => `<option value="${s}"${s === status ? " selected" : ""}>${esc(statusName(s))}</option>`).join("");
+  const rows = board.cards.filter(c => (!agency || c.agency === agency) && (!status || c.status === status));
+  $("count").textContent = rows.length ? L(`${rows.length} reports`, `${rows.length} रिपोर्ट`) : L("No reports match. Try another agency or status.", "ऐसी कोई रिपोर्ट नहीं। दूसरी एजेंसी या स्थिति चुनें।");
+  $("list").innerHTML = rows.slice(0, limit).map(card).join("");
+  $("more").hidden = rows.length <= limit;
+  $("more").textContent = L("Show more", "और दिखाएं");
+}
+
+function filter() {
+  const p = new URLSearchParams(location.search);
+  for (const [k, v] of [["agency", agency], ["status", status]]) v ? p.set(k, v) : p.delete(k);
+  history.replaceState(null, "", p.size ? `?${p}` : location.pathname);
+  limit = 12; render();
+}
+$("agency").onchange = e => { agency = e.target.value; filter(); };
+$("status").onchange = e => { status = e.target.value; filter(); };
+$("more").onclick = () => { limit += 24; render(); };
+$("list").onclick = async e => {
+  const b = e.target.closest("button"), c = b && board.cards.find(x => x.id === (b.dataset.copy || b.dataset.share));
+  if (!c) return;
+  if (b.dataset.share) return share(`${sourceName(c.source)}, ${label(c)}`, new URL(`r/${c.id}.html`, location.href).href, b);
+  try { await navigator.clipboard.writeText(complaint(c)); b.textContent = L("Copied", "कॉपी हुआ"); }
+  catch { b.textContent = L("Copy failed", "कॉपी नहीं हुआ"); }
+  setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
+};
+
+applyLang(render);
+Promise.all([getJSON("data/reports.json"), maybe("data/today.json")]).then(([b, t]) => { board = b; today = t; render(); })
+  .catch(e => { $("count").textContent = L("Reports could not be loaded. Check your connection and reload.", "रिपोर्ट नहीं खुलीं। इंटरनेट देखें और पेज दोबारा खोलें।"); console.error(e); });
+</script>
+</body>
+</html>
