@@ -89,8 +89,6 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     monkeypatch.setenv("KAUN_STORE", "local")
     monkeypatch.setattr("attribution.store.STATE_DIR", str(tmp_path))
     monkeypatch.setattr("attribution.checkpoint.STATE_DIR", str(tmp_path))
-    monkeypatch.setattr("attribution.publish.feed.PUBLIC_DIR", str(tmp_path / "public"))
-    monkeypatch.setattr("attribution.publish.now.PUBLIC_DIR", str(tmp_path / "public"))
     monkeypatch.setattr("reporting.evidence.STATE_DIR", str(tmp_path))
 
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -105,6 +103,10 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "ingest", fake_ingest)
     monkeypatch.setattr(run, "DEFAULT_LOOKBACK_HOURS", 72)  # synthetic spikes are 1-2 days back; keep them in the window at any hour
     monkeypatch.setattr("attribution.ingest.landuse.refresh", lambda store, stations, **k: 0)  # no network in tests
+    monkeypatch.setattr("attribution.ingest.archive.fetch", lambda *a, **k: ([], [], {"found": 0, "missing": 0, "failed": 0}))
+    hours = [now + timedelta(hours=h) for h in range(-24 * 14, 72)]
+    monkeypatch.setattr("attribution.ingest.cams.fetch", lambda stations, **k: [
+        {"station_id": s["id"], "hour": h, "model": 60.0} for s in stations for h in hours])
     args = type("A", (), {"skip_preflight": True})()
     assert run.hourly(args) == 0
 
@@ -114,6 +116,11 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     assert all(a["confidence"] in ("low", "medium", "high") for a in feed["attributions"])
     now_feed = json.loads((tmp_path / "public" / "data" / "now.json").read_text())
     assert now_feed["stations"] and all(s["aqi"] for s in now_feed["stations"])
+    data = {n: json.loads((tmp_path / "public" / "data" / f"{n}.json").read_text(encoding="utf-8"))
+            for n in ("today", "forecast", "reports")}
+    assert data["today"]["health"]["status"] == "ok" and data["forecast"]["stations"]
+    assert data["reports"]["cards"]
+    assert all((tmp_path / "public" / "r" / f"{c['id']}.html").exists() for c in data["reports"]["cards"])
     ck = Checkpoint(str(tmp_path / "checkpoint.json"))
     assert ck.get("ingest") == now and ck.get("publish") == now
     q = LocalStore(str(tmp_path / "db")).select("complaint_queue")

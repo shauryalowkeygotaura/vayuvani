@@ -100,6 +100,7 @@ def parse_locations(payloads: list[dict], now: Optional[datetime] = None) -> lis
                 "latitude": float(lat),
                 "longitude": float(lon),
                 "openaq_location_id": loc_id,
+                "last": last,
                 "sensors": by_param,
             })
     # Two live locations can share a slug (renamed sites): keep the fresher one.
@@ -180,7 +181,13 @@ def fetch_hourly(stations: list[dict], since: datetime, until: datetime) -> tupl
     """
     rows: dict[tuple[str, datetime], dict] = {}
     wind: dict[tuple[str, datetime], dict] = {}
-    for st in stations:
+    # A station whose newest sample predates the window has nothing to give:
+    # skip its ~11 paced calls (an upstream outage used to cost 11 minutes a run).
+    live = [st for st in stations if st.get("last") is None or st["last"] > since]
+    if len(live) < len(stations):
+        logger.warning(f"OpenAQ: {len(stations) - len(live)} of {len(stations)} stations have nothing newer "
+                       f"than {since:%Y-%m-%d %H:%M} UTC, skipped")
+    for st in live:
         for param, sensors in st["sensors"].items():
             for sensor in sensors:
                 try:
