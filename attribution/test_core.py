@@ -125,6 +125,9 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     fire = {"lat": 28.7005, "lon": 77.2003, "time": (now - timedelta(hours=5)).isoformat(), "pixels": 3, "excess": 5000, "b12": 7000, "b11": 2000, "nir": 1500, "was": 1800, "was_gap": -400}
     monkeypatch.setattr("attribution.ingest.sentinel.scan", lambda *a, **k: {"done": {"x": fire["time"]}, "pins": [fire]})
     monkeypatch.setattr("attribution.ingest.heat._area", lambda p: {"area": "Testpur"})
+    monkeypatch.setattr("attribution.ingest.stacks.refresh", lambda path, at: {"boards": ["DPCC"], "units": {"DPCC-1": {
+        "board": "DPCC", "name": "Test Works", "address": "Bawana", "last": now.isoformat(),
+        "readings": {"0|PM": [[(now - timedelta(hours=h)).isoformat(), 90.0 + h, 50.0] for h in (5, 4, 3, 2)]}}}})
     args = type("A", (), {"skip_preflight": True})()
     assert run.hourly(args) == 0
     heat_rows = [r for r in LocalStore(str(tmp_path / "db")).select("complaint_queue") if r["kind"] == "heat"]
@@ -137,7 +140,8 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     now_feed = json.loads((tmp_path / "public" / "data" / "now.json").read_text())
     assert now_feed["stations"] and all(s["aqi"] for s in now_feed["stations"])
     data = {n: json.loads((tmp_path / "public" / "data" / f"{n}.json").read_text(encoding="utf-8"))
-            for n in ("today", "forecast", "reports", "heat", "pins")}
+            for n in ("today", "forecast", "reports", "heat", "pins", "stacks")}
+    assert [f["name"] for f in data["stacks"]["over"]] == ["Test Works"]
     assert data["pins"]["fires"][0]["area"] == "Testpur" and len(data["heat"]["places"][0]["exact"]) == 1
     assert [p["days"] for p in data["heat"]["places"]] == [6] and data["today"]["farm_smoke"]["level"] == "little"
     assert data["today"]["health"]["status"] == "ok" and data["forecast"]["stations"]

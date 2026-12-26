@@ -141,3 +141,9 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - Two designs failed on unseen seasons (roofs). The third compares a spot with its own past and passed on Oct-Nov 2023 and Apr-May 2025: 40 of 40 against 0 of 20 in a blind look, 10.1 times the same-day VIIRS matches, ground darker after at 84% against 47%.
 - Not possible with free data: 5 m accuracy, night fires, naming the owner.
 - Next: photograph 10 pins.
+
+## 2026-12-26 (night): factories
+- PR #23 merged; live run 51951048416 passed with 640 exact fires on the site.
+- Checked brick kilns: the satellites used here show no more heat on kilns than 1 km away, even in the legal season. No kiln reports.
+- Built: named factories over their own chimney limit, from the public DPCC and HSPCB pages. First live read: 163 units reporting, 1 over at that moment, 32 silent for a week or more. A GitHub runner can reach both sites.
+- Not tested: the new step inside the real hourly run.

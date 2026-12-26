@@ -106,6 +106,8 @@ def compose(agency: str, addressed: str, items: list[dict], day: str) -> tuple[s
             L.append("   Evidence: NASA FIRMS satellite heat detections (VIIRS 375 m).")
         elif it.get("kind") == "pin":
             L.append("   Evidence: Copernicus Sentinel-2 image, shortwave infrared bands, 20 m.")
+        elif it.get("kind") == "stack":
+            L.append("   Evidence: the board's own public page of continuous emission monitors.")
         else:
             L.append(f"   Possible source (unverified estimate): {src}. Confidence: {it.get('confidence')}. Type: "
                      f"{'station data' if it.get('kind') == 'spike' else 'citizen phone reports'}.")

@@ -176,6 +176,7 @@ def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tupl
     paths.append(today.write(city, root=root))
     if REGION["id"] == regions.DEFAULT:
         paths += _heat(store, now, run_meta, root)
+        paths.append(_stacks(store, now, run_meta, root))
     paths += _forecast(stations, obs, now, root)
 
     month = f"gte.{(now - timedelta(days=board.WINDOW_DAYS + 1)).isoformat()}"
@@ -228,6 +229,15 @@ def _heat(store, now: datetime, run_meta: dict, root: str = None) -> list[str]:
         json.dump(names, f)
     run_meta["queued_pins"] = len(pins.enqueue(exact, store, now))
     return [today.write(pins.attach(feed, exact), "heat.json", root=root), today.write(exact, "pins.json", root=root)]
+
+
+def _stacks(store, now: datetime, run_meta: dict, root: str = None) -> str:
+    """Factories over their own chimney limit, from the boards' public pages."""
+    from .publish import stacks, today
+
+    feed = stacks.build(stacks.refresh(now), now)
+    run_meta["queued_stacks"] = len(stacks.enqueue(feed, store, now))
+    return today.write(feed, "stacks.json", root=root)
 
 
 def _heal(store, ckpt: Checkpoint, frames: tuple, now: datetime):
