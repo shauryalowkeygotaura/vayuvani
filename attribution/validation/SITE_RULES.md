@@ -94,3 +94,7 @@ of the time. Each change below is tested only on years not looked at before.
 ## C2. Does a place make the air worse?
 - Same test and same pass marks as C, on a full unseen year: 1 Dec 2023 to 30 Nov 2024.
 - Candidates: the listed sites plus the repeat-heat places.
+
+Changed 2026-12-26, before scoring C2: OpenAQ's archive holds one station for Dec 2023 to Nov 2024,
+so the test cannot run on that year. It moves to 1 Mar to 30 Nov 2026 (about 53 stations, not used
+by this test before). Repeat-heat places come from 1 Dec 2024 to 30 Nov 2025. Nothing else changes.

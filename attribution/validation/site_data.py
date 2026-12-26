@@ -38,13 +38,14 @@ def _one(job):
 
 
 def year_of_air():
-    """Station readings and wind for 1 Dec 2023 to 30 Nov 2024, for the place-and-air test."""
+    """Station readings and wind for 1 Mar to 30 Nov 2026, for the place-and-air test."""
     import json
     import pandas as pd
     from ..ingest import archive, wind
+    archive.WORKERS = 32
     from ..run import merge_wind
     st = json.loads(Path(".kaun_state/season/meta.json").read_text(encoding="utf-8"))["stations"]
-    a, b = date(2023, 12, 1), date(2024, 11, 30)
+    a, b = date(2026, 3, 1), date(2026, 11, 30)
     obs, own, stats = archive.fetch(st, a, b, cache=str(DIR / "files"))
     print(stats)
     if stats["failed"] > 0.02 * sum(stats.values()):

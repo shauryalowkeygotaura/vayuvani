@@ -34,7 +34,7 @@ def named_sites() -> list[dict]:
 
 def heat_sites() -> list[dict]:
     ncr = [f for f in pickle.loads((DIR / "fires.pkl").read_bytes())["ncr"]
-           if f["confidence"] != "low" and "2023-12-01" <= f["acq_time"].strftime("%Y-%m-%d") <= "2024-11-30"]
+           if f["confidence"] != "low" and "2024-12-01" <= f["acq_time"].strftime("%Y-%m-%d") <= "2025-11-30"]
     return [{"name": f"heat on {len(p['days'])} days", "feature": "heat", "lat": p["lat"], "lon": p["lon"]} for p in P.group(ncr)]
 
 
