@@ -104,3 +104,17 @@ C2 on PM2.5 found the fake plume 89% of the time and linked no real place. SO2 c
 coal, furnace oil and kilns, so one factory should stand out more. Same test, period and pass marks,
 with a 10 ug/m3 fake plume. Candidates: industrial, power, kiln, landfill and repeat-heat places only.
 This is the third try at the question. If it fails, the claim is dropped, not re-cut.
+
+## D. Exact fire pins from Sentinel-2 (written 2026-12-26, before scoring)
+Seen while designing: eight places, 15 Oct to 26 Dec 2026. Deciding data: Oct and Nov 2025, whole NCR box, never opened.
+- **Pin:** touching 20 m pixels where band 12 beats band 11 by 1,000 (reflectance x 10,000) and by 1.3 times,
+  not in cloud. Pin = heat-weighted centre.
+- **D1, real fires:** pins with a same-day VIIRS fire within 500 m, against the same pins moved 3 km in
+  eight directions. Pass: at least 5 times more often, and at least 30 pins. Many small fires are too weak for
+  VIIRS, so the raw rate is reported but not judged.
+- **D2, it burned:** pins on farmland-like ground (band 8A over red above 1.2 before). The next clear image
+  within 15 days must be darker in band 8A at the pin than the ring 100 to 200 m away changed. Pass: true for 70% of
+  pins, and for no more than 55% of moved pins.
+- **Precision claim:** from pins of fixed hot sites seen on 3+ days, the spread of the pin (median distance to
+  its own centre). The site may state that figure plus the ESA geolocation error, never 5 m.
+- If D1 fails, no pin is published. If only D2 fails, pins are published without the word "field".
