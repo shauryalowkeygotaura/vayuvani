@@ -63,3 +63,34 @@ If C fails, no page or complaint may say a named place caused a station's readin
 | neither | nothing about a named place; the "unverified guess" wording stays |
 
 Existing email gates do not change.
+
+---
+
+# Round 2 (written 2026-12-26, after round 1 failed, before touching the years it uses)
+
+Round 1 failed all three parts. Its numbers stay in the reports. What it showed: the smoke
+estimate had the right pattern but far too small an amount; places with heat on 5 or more days
+came back, places with 3 did not; ten weeks of air data finds a real 20 ug/m3 plume only a third
+of the time. Each change below is tested only on years not looked at before.
+
+## A2. Farm smoke
+- One change: emissions x 3.4, the published correction for smoke estimated from satellite fire
+  power (Kaiser et al. 2012, GFAS, doi:10.5194/bg-9-527-2012). Not fitted here.
+- Truth: daily shares printed from SAFAR in Oct-Nov 2021 and 2022 (a different system from DSS).
+- Placebos: the daily estimate slid 5 or more days against the truth, and paths rotated 60 degrees or
+  more. (Round 1 moved only the fires in time and kept the true wind, so it left most of the
+  signal in. That was a badly built placebo; its result still counts as a round 1 fail.)
+- Pass: correlation averaged over the two years >= 0.5 and above 95% of placebos. Yes/no flag as in
+  round 1 (precision >= 80%, recall >= 50% against a share of 10% or more), and it needs at least 5
+  days under 10% to count as tested.
+
+## B2. Places that burn
+- A place needs heat on 5 or more separate days in a year, low-confidence detections dropped.
+- "Again" now means heat on 3 or more separate days in the next year within 750 m. (Any single
+  detection was too easy: random spots managed it 40% of the time.)
+- Train 1 Dec 2021 to 30 Nov 2022, test 1 Dec 2022 to 30 Nov 2023.
+- Pass: at least 80% again, and at least 3 times the placebo rate.
+
+## C2. Does a place make the air worse?
+- Same test and same pass marks as C, on a full unseen year: 1 Dec 2023 to 30 Nov 2024.
+- Candidates: the listed sites plus the repeat-heat places.
