@@ -53,7 +53,7 @@ def _params() -> dict:
 
 
 def fetch(past_days: int = 5) -> dict:
-    w = parse(http.get_json(LIVE, params={**_params(), "past_days": max(4, min(past_days, 30)),
+    w = parse(http.get_json(LIVE, params={**_params(), "past_days": max(4, min(past_days, 60)),
                                           "forecast_days": 1}, timeout=60))
     keep = w["hours"] <= np.datetime64(datetime.now(timezone.utc).replace(tzinfo=None), "h")
     return {k: x[keep] for k, x in w.items()}

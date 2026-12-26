@@ -78,6 +78,18 @@ Cached in `station_landuse` for 30 days and committed as `attribution/ingest/fix
 (`python -m attribution.ingest.landuse snapshot`), so an hourly run never depends on Overpass being up.
 Several Overpass mirrors are tried in turn (the public ones 502 for much of the day).
 
+### Places that keep burning (`ingest/heat.py`, `publish/heat.py`, 2026-12-26)
+A place is a spot where VIIRS saw heat on 5 or more separate days in the past year. `heat.json` lists each
+with coordinates, dates, what the map shows within 300 m, and the agency for the state the point is in.
+A place that is hot again in the last 48 h gets one `complaint_queue` row (kind `heat`) at most once a week.
+Power plants and cremation grounds are listed but never queued. Sending stays behind the gates in
+`reporting/digest.py`. The queue marks these rows high confidence: that means heat at the place, not who or what.
+Refresh the snapshot every few months: `doppler run -- python -m attribution.ingest.heat`.
+
+### Farm smoke (`engine/smoke.py`, `ingest/aloft.py`, 2026-12-26)
+Air is traced back 72 h through 925 hPa wind past satellite fires as far as west Punjab. The site shows only
+more, usual, less or almost none against the past month. That ranking passed its test; a yes/no did not.
+
 ### Regions (`attribution/regions.py`)
 
 `KAUN_REGION` picks the airshed (default `delhi-ncr`; Mumbai, Kolkata, Bengaluru, Chennai, Hyderabad,
@@ -110,6 +122,8 @@ check.
   Spikes found that way appear on the board but are never queued for an agency.
 - **Outages:** the workflow opens "Station data feed is down" when the median station is 8 h silent, and closes it
   when data returns.
+
+A named site may not be given as the cause of a reading: that test failed three times (`validation/SITES_REPORT.md`).
 
 ## Setup (one time)
 

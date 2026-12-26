@@ -36,6 +36,13 @@
       <tbody id="agencies"></tbody>
     </table></div>
   </section>
+  <section aria-labelledby="heatTitle" id="heat" hidden>
+    <h2 id="heatTitle" data-hi="वे जगहें जो बार-बार जलती हैं">Places that keep burning</h2>
+    <p data-hi="उपग्रह ने इन जगहों पर एक साल में 5 या ज़्यादा अलग-अलग दिन गर्मी देखी। इससे जगह और तारीख पता चलती है, यह नहीं कि क्या जला, किसने जलाया, या वह गैरकानूनी था।">Satellites saw heat at each of these spots on 5 or more separate days in a year. That gives a place and dates. It does not show what burned, who did it, or whether it was allowed.</p>
+    <p class="muted" id="heatCount" role="status"></p>
+    <div class="cards" id="heatList"></div>
+    <p style="margin-top:16px"><button id="heatMore" type="button" hidden></button></p>
+  </section>
   <section aria-labelledby="cardsTitle">
     <h2 id="cardsTitle" data-hi="सभी रिपोर्ट">All reports</h2>
     <div class="row" style="margin-bottom:16px">
@@ -67,7 +74,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-let board, today, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
+let board, today, heat, heatLimit = 6, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
 const AGENCY_HI = { MCD: "दिल्ली नगर निगम (MCD)", DPCC: "दिल्ली प्रदूषण नियंत्रण समिति (DPCC)", "Delhi Traffic Police": "दिल्ली ट्रैफ़िक पुलिस",
   UPPCB: "उत्तर प्रदेश प्रदूषण नियंत्रण बोर्ड (UPPCB)", HSPCB: "हरियाणा राज्य प्रदूषण नियंत्रण बोर्ड (HSPCB)" };
 const AGENCY_EN = { UPPCB: "UP Pollution Control Board", HSPCB: "Haryana Pollution Control Board" };
@@ -113,7 +120,40 @@ function card(c) {
   </article>`;
 }
 
+const heatPlace = p => [p.area, p.state].filter(Boolean).join(", ") || `${p.lat}, ${p.lon}`;
+const day = d => when(d + "T12:00:00+05:30", { day: "numeric", month: "short", year: "numeric" });
+const mapLink = p => `https://www.google.com/maps?q=${Number(p.lat)},${Number(p.lon)}`;
+
+function heatComplaint(p) {
+  const named = p.map.map(m => m.name).filter(Boolean).slice(0, 2).join(", "), dates = p.dates.slice(-5).map(day).join(", ");
+  return L(
+    `To: ${agencyName(p.agency)}\nSubject: Request to inspect repeated burning at ${p.lat}, ${p.lon}\n\nNASA satellites detected heat at ${p.lat}, ${p.lon} (${heatPlace(p)}) on ${p.days} separate days in the past year. Latest dates: ${dates}.${named ? ` The map lists ${named} within 300 m.` : ""}\nEach detection is accurate to about 400 m. It does not show what was burning or whether it was permitted.\nPlease inspect the spot.\nMap: ${mapLink(p)}\nData: NASA FIRMS, VIIRS 375 m`,
+    `सेवा में: ${agencyName(p.agency)}\nविषय: ${p.lat}, ${p.lon} पर बार-बार जलने की जाँच का अनुरोध\n\nनासा के उपग्रहों ने ${p.lat}, ${p.lon} (${heatPlace(p)}) पर पिछले एक साल में ${p.days} अलग-अलग दिन गर्मी दर्ज की। हाल की तारीखें: ${dates}।${named ? ` नक्शे में 300 मीटर के भीतर: ${named}।` : ""}\nहर रीडिंग लगभग 400 मीटर तक सटीक है। इससे यह पता नहीं चलता कि क्या जल रहा था या उसकी अनुमति थी।\nकृपया जगह की जाँच करें।\nनक्शा: ${mapLink(p)}\nडेटा: NASA FIRMS, VIIRS 375 m`);
+}
+
+function heatCard(p) {
+  const named = [...new Set(p.map.map(m => m.name).filter(Boolean))].slice(0, 3).join(", ");
+  return `<article class="card"><h3>${esc(heatPlace(p))}</h3>
+    <p>${esc(L(`Heat on ${p.days} days, ${p.nights} of them at night`, `${p.days} दिन गर्मी दिखी, जिनमें ${p.nights} दिन रात में`))}</p>
+    <p class="muted">${esc(L("Last seen", "आखिरी बार"))}: ${esc(when(p.last))}${p.active ? `. <b>${esc(L("Hot in the last 48 hours", "पिछले 48 घंटों में गर्म"))}</b>` : ""}</p>
+    ${named ? `<p>${esc(L("On the map within 300 m", "नक्शे में 300 मीटर के भीतर"))}: ${esc(named)}</p>` : ""}
+    ${p.expected ? `<p class="muted">${esc(L("Heat is expected here (power plant or cremation ground), so we file no report.", "यहाँ गर्मी सामान्य है (बिजलीघर या श्मशान), इसलिए हम रिपोर्ट नहीं बनाते।"))}</p>` : ""}
+    <div class="row"><a class="button" href="${esc(mapLink(p))}" rel="noopener">${esc(L("Open map", "नक्शा खोलें"))}</a>
+      ${p.agency && !p.expected ? `<button type="button" data-heat="${esc(p.id)}">${esc(L("Copy complaint", "शिकायत कॉपी करें"))}</button>` : ""}</div></article>`;
+}
+
+function renderHeat() {
+  const all = heat?.places || [];
+  $("heat").hidden = !all.length;
+  const hot = all.filter(p => p.active).length;
+  $("heatCount").textContent = L(`${all.length} places, ${hot} hot in the last 48 hours`, `${all.length} जगहें, ${hot} पिछले 48 घंटों में गर्म`);
+  $("heatList").innerHTML = [...all].sort((a, b) => b.active - a.active || b.days - a.days).slice(0, heatLimit).map(heatCard).join("");
+  $("heatMore").hidden = all.length <= heatLimit;
+  $("heatMore").textContent = L("Show all places", "सभी जगहें दिखाएं");
+}
+
 function render() {
+  renderHeat();
   if (!board) return;
   $("outage").innerHTML = outageHTML(today?.health); $("outage").hidden = !$("outage").innerHTML;
   $("asof").textContent = L(`Counted back from the newest measurement, ${when(board.as_of)}.`, `सबसे नई रीडिंग (${when(board.as_of)}) से पीछे गिनकर।`);
@@ -146,7 +186,17 @@ $("list").onclick = async e => {
   setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
 };
 
+$("heatMore").onclick = () => { heatLimit = Infinity; renderHeat(); };
+$("heatList").onclick = async e => {
+  const b = e.target.closest("button"), p = b && heat.places.find(x => x.id === b.dataset.heat);
+  if (!p) return;
+  try { await navigator.clipboard.writeText(heatComplaint(p)); b.textContent = L("Copied", "कॉपी हुआ"); }
+  catch { b.textContent = L("Copy failed", "कॉपी नहीं हुआ"); }
+  setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
+};
+
 applyLang(render);
+maybe("data/heat.json").then(h => { heat = h; renderHeat(); });
 Promise.all([getJSON("data/reports.json"), maybe("data/today.json")]).then(([b, t]) => { board = b; today = t; render(); })
   .catch(e => { $("count").textContent = L("Reports could not be loaded. Check your connection and reload.", "रिपोर्ट नहीं खुलीं। इंटरनेट देखें और पेज दोबारा खोलें।"); console.error(e); });
 </script>

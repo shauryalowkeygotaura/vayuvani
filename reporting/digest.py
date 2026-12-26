@@ -102,8 +102,11 @@ def compose(agency: str, addressed: str, items: list[dict], day: str) -> tuple[s
     for i, it in enumerate(items, 1):
         src = LABELS_EN.get(it.get("top_source"), it.get("top_source"))
         L.append(f"{i}. {it.get('summary')}")
-        L.append(f"   Possible source (unverified estimate): {src}. Confidence: {it.get('confidence')}. Type: "
-                 f"{'station data' if it.get('kind') == 'spike' else 'citizen phone reports'}.")
+        if it.get("kind") == "heat":
+            L.append("   Evidence: NASA FIRMS satellite heat detections (VIIRS 375 m).")
+        else:
+            L.append(f"   Possible source (unverified estimate): {src}. Confidence: {it.get('confidence')}. Type: "
+                     f"{'station data' if it.get('kind') == 'spike' else 'citizen phone reports'}.")
         if it.get("latitude") is not None:
             L.append(f"   Map: https://www.openstreetmap.org/?mlat={float(it['latitude']):.5f}"
                      f"&mlon={float(it['longitude']):.5f}#map=15/{float(it['latitude']):.5f}/{float(it['longitude']):.5f}")
@@ -111,7 +114,8 @@ def compose(agency: str, addressed: str, items: list[dict], day: str) -> tuple[s
         L.append("")
     L += ["How to read this: source shares are estimates from pollutant ratios and wind direction, not "
           "measurements of a specific site. Station data cannot identify an individual emitter; the request is "
-          "an inspection of the indicated area.",
+          "an inspection of the indicated area. Satellite items show heat at a point on the dates given, not "
+          "what was burning or whether it was permitted.",
           f"Live map and method: {PAGE_URL}",
           f"Source code: https://github.com/{REPO_SLUG}",
           "", "Reply to this email to correct a report or to stop receiving these digests.", "", "VayuVani"]

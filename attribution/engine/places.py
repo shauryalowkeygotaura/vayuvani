@@ -5,6 +5,8 @@ nearby stations gets worse when the wind blows from a given spot.
 Rules and what each result allows: attribution/validation/SITE_RULES.md.
 """
 
+from datetime import timedelta
+
 import numpy as np
 
 from ..ingest.firms import bearing_deg, haversine_km
@@ -16,6 +18,7 @@ HALF_ANGLE = 30.0
 MIN_WIND_MS = 1.0
 MIN_HOURS = 24
 KM_LAT = 111.2
+IST = timedelta(hours=5, minutes=30)
 
 
 def _xy(lat, lon):
@@ -40,7 +43,8 @@ def group(fires: list[dict], min_days: int = MIN_DAYS) -> list[dict]:
         if len(days) >= min_days:
             out.append({"lat": round(float(np.mean([f["latitude"] for f in rows])), 5),
                         "lon": round(float(np.mean([f["longitude"] for f in rows])), 5),
-                        "days": days, "detections": len(rows),
+                        "days": days,
+                        "dates": sorted({(f["acq_time"] + IST).strftime("%Y-%m-%d") for f in rows}), "last": max(f["acq_time"] for f in rows).isoformat(), "detections": len(rows),
                         "night_days": len({f["acq_time"].date() for f in rows if f.get("daynight") == "N"}),
                         "max_frp_mw": round(max((f.get("frp") or 0.0) for f in rows), 1)})
     return sorted(out, key=lambda p: -len(p["days"]))

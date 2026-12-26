@@ -150,6 +150,9 @@ after every change and append the table to the report.
 
 ### 12c. Better method
 - [ ] **Use the network, not one station.** For each spike, fit which OSM source (or source class at a location) best explains the pattern of excesses across ALL stations given the wind field: a Gaussian-plume / footprint inversion over the land-use inventory. A real source lights up the downwind stations in order; a single-station ratio cannot see that. This is the biggest expected gain.
+  - Tried 2026-12-26 as a wind test per named site (PM2.5 and SO2, 9 months): finds a fake plume over 80% of the time, links no real site. See `attribution/validation/SITES_REPORT.md`. Do not re-cut it; it needs monitors within 1 km of a site.
+- [x] Exact places from satellite heat, with a queued report when one is hot again. (2026-12-26)
+- [x] Farm smoke from wind 750 m up, shown as more or less than usual. (2026-12-26)
 - [ ] Hour-of-week baseline (weekday vs Sunday) instead of same-hour.
 - [ ] Learn the fusion weights from the labelled set (logistic regression over the term contributions) instead of hand priors; calibrate probabilities (isotonic) on held-out labels.
 - [ ] **Abstain:** publish a local source only when calibrated P(source) >= the threshold that gives >= 95% precision on held-out labels; else "unclear". Cards and phone line show "unclear" honestly.

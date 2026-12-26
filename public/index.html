@@ -117,6 +117,8 @@ function renderAnswer() {
     [L("Stations with a spike", "उछाल वाले स्टेशन"), c.stations_with_spike, L(`of ${c.stations}`, `/ ${c.stations}`)],
     [L("Fires upwind, last 48 h", "हवा की दिशा में आग, 48 घंटे"), c.upwind_fires, ""],
   ];
+  const smoke = { more: L("More than usual", "सामान्य से ज़्यादा"), usual: L("About usual", "लगभग सामान्य"), less: L("Less than usual", "सामान्य से कम"), little: L("Almost none", "लगभग नहीं") }[today.farm_smoke?.level];
+  if (smoke) facts.push([L("Farm smoke arriving, against the past month", "खेतों की आग का धुआं, पिछले महीने के मुकाबले"), smoke, ""]);
   $("facts").innerHTML = facts.map(([k, v, u]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)} <small>${esc(u)}</small></dd></div>`).join("");
 }
 

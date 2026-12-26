@@ -20,7 +20,7 @@ import pandas as pd
 
 from . import http, regions
 from .checkpoint import Checkpoint
-from .config import DEFAULT_LOOKBACK_HOURS, MAX_BACKFILL_HOURS, NMF_WINDOW_DAYS, REGION, STATE_DIR
+from .config import DEFAULT_LOOKBACK_HOURS, FARM_BBOX, FIRE_RADIUS_KM, MAX_BACKFILL_HOURS, NMF_WINDOW_DAYS, REGION, STATE_DIR
 from .store import LocalStore, get_store
 
 logger = logging.getLogger("kaun")
@@ -103,7 +103,7 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
         fires = firms.fetch(day_range=min(5, max(1, (until - since).days)), date=since.strftime("%Y-%m-%d"),
                             sources=firms.ARCHIVE_SOURCES)
     else:
-        fires = firms.fetch()
+        fires = firms.fetch(box=FARM_BBOX, radius_km=None)
     store.upsert("fire_points", fires)
     return {"stations": len(all_stations), "obs": len(obs), "wind": len(w), "fires": len(fires)}
 
@@ -153,6 +153,8 @@ def attribute(store, now: datetime, since: datetime, frames: tuple = None) -> li
             from .config import DELHI_LAT, DELHI_LON
             from .ingest.firms import bearing_deg
             f["bearing_from_delhi"] = bearing_deg(DELHI_LAT, DELHI_LON, float(f["latitude"]), float(f["longitude"]))
+    # fire_points also holds west Punjab for the smoke estimate; the engine's rules were set on 300 km.
+    fires = [f for f in fires if f.get("dist_km") is None or float(f["dist_km"]) <= FIRE_RADIUS_KM]
     from .ingest import landuse
     recs = engine.run(obs, wind, fires, stations, since=pd.Timestamp(since),
                       landuse=landuse.load(store))
@@ -168,7 +170,11 @@ def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tupl
     rows = feed.distinct(store.select("attributions", {"window_start": f"gte.{(now - timedelta(days=8)).isoformat()}"}))
     paths = feed.write(feed.build(rows, stations, now=now, run_meta=run_meta), root=root)
     paths.append(now_feed.write(now_feed.build(obs, stations, now=now), root=root))
-    paths.append(today.write(today.build(obs, wind, rows, stations, now=now), root=root))
+    city = today.build(obs, wind, rows, stations, now=now)
+    city["farm_smoke"] = _farm_smoke(store, now)
+    paths.append(today.write(city, root=root))
+    if REGION["id"] == regions.DEFAULT:
+        paths.append(_heat(store, now, run_meta, root))
     paths += _forecast(stations, obs, now, root)
 
     month = f"gte.{(now - timedelta(days=board.WINDOW_DAYS + 1)).isoformat()}"
@@ -179,6 +185,38 @@ def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tupl
     paths.append(today.write(reports, "reports.json", root=root))
     logger.info(f"Board: {len(reports['cards'])} cards, {share.write(reports['cards'], root=root)} share pages")
     return paths
+
+
+def _farm_smoke(store, now: datetime):
+    """Is more farm smoke arriving than usual? None when the upper wind is unavailable."""
+    from .engine import smoke
+    from .ingest import aloft
+
+    if REGION["id"] != regions.DEFAULT:
+        return None
+    try:
+        wind = aloft.fetch(past_days=smoke.USUAL_DAYS + 4)
+    except http.ExternalError as e:
+        logger.warning(f"Farm smoke skipped: {e}")
+        return None
+    since = (now - timedelta(days=smoke.USUAL_DAYS + 5)).isoformat()
+    fires = [f for f in store.select("fire_points", {"acq_time": f"gte.{since}"})
+             if str(f.get("source", "")).startswith(smoke.SATELLITES)]
+    for f in fires:
+        f["acq_time"] = pd.Timestamp(f["acq_time"]).tz_convert("UTC").to_pydatetime()
+    return smoke.compared(wind, fires)
+
+
+def _heat(store, now: datetime, run_meta: dict, root: str = None) -> str:
+    """Places that keep burning, and a queued report for any that is hot again."""
+    from .ingest import heat as source
+    from .publish import heat, today
+
+    snap = source.snapshot()
+    live = store.select("fire_points", {"acq_time": f"gte.{snap['built']}T00:00:00+00:00"})
+    feed = heat.build(snap, live, now)
+    run_meta["queued_heat"] = len(heat.enqueue(feed, store, now))
+    return today.write(feed, "heat.json", root=root)
 
 
 def _heal(store, ckpt: Checkpoint, frames: tuple, now: datetime):

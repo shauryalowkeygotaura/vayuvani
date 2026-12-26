@@ -22,7 +22,10 @@ GRAMS_PER_MJ = 0.368 * 8.3 * GFAS_CORRECTION   # kg straw per MJ x g PM2.5 per k
 SIGMA0_KM, SIGMA_PER_KM = 15.0, 0.15
 MIX_M = 1000.0
 LIFETIME_H = 48.0
-SMOKE_DAY_UGM3 = 10.0
+SMOKE_DAY_UGM3 = 10.0            # yes/no line, scored in SMOKE_REPORT.md but not good enough to publish
+USUAL_DAYS, MIN_USUAL_DAYS = 30, 14
+TRACE_UGM3 = 1.0
+SATELLITES = ("VIIRS_SNPP", "VIIRS_NOAA20")
 KM_LAT = 111.2
 KM_LON = KM_LAT * np.cos(np.radians(DELHI_LAT))
 
@@ -87,3 +90,24 @@ def arriving(paths, fires: dict, rotate_deg: float = 0.0, shift_h: int = 0) -> n
         dens = np.exp(-d2 / (2 * sig ** 2)) / (2 * np.pi * (sig * 1000) ** 2)
         out[i] += (dens @ fq[lo:hi]) * 3600 * np.exp(-k / LIFETIME_H) / MIX_M * 1e6
     return out
+
+
+def compared(w: dict, fires: list[dict]):
+    """
+    The last 24 h against the 30 days before: more | usual | less | little.
+    Only the ranking passed its test, so no amount and no yes/no is returned.
+    """
+    paths = back_paths(w)
+    est = arriving(paths, fire_arrays(fires))
+    n = est.size // 24
+    if n < MIN_USUAL_DAYS + 1:
+        return None
+    days = est[-24 * n:].reshape(n, 24).mean(1)
+    last, before = days[-1], days[-1 - USUAL_DAYS:-1]
+    if max(last, before.max()) < TRACE_UGM3:
+        level = "little"
+    else:
+        rank = float((before < last).mean())
+        level = "more" if rank >= 0.75 and last >= TRACE_UGM3 else "less" if rank <= 0.25 else "usual"
+    until = np.datetime64(int(paths[0][-1]) + 1, "h").astype("datetime64[s]").item()
+    return {"level": level, "days_compared": int(before.size), "to": until.isoformat() + "+00:00"}

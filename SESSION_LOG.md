@@ -127,3 +127,10 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - Honest negatives: farm-fire smoke rule cannot fire in winter; the outlook is not proven better than "same as the last day".
 - Verified: full test suite; full run on live reads with writes held in memory (715 attributions, 558 cards, 11 min including a one-time refill); pages checked in Chrome at phone and desktop size. Voice input was not tested with a real microphone.
 - Next: data.gov.in key, then the wind-aloft smoke test.
+
+## 2026-12-26 (later): exact places and farm smoke
+- Built: places that keep burning (satellite heat, coordinates, dates, right state's agency, queued report when hot again), farm smoke from 925 hPa wind, FIRMS key masking in logs.
+- Rules were committed before scoring. Round 1 failed on all three parts. Round 2 on unseen years: burning places pass (23 of 28), farm smoke passes as a ranking only (0.56 on 14 days).
+- Failed and dropped: linking a station's reading to a named site, on PM2.5 and SO2.
+- Snapshot today: 43 places, 8 hot in the last 48 h, 28 of them in Haryana. The busiest had heat on 109 nights in a year (28.74381, 76.9282, Bahadurgarh).
+- Next: a field photo at two or three of these spots, and verified agency addresses.
