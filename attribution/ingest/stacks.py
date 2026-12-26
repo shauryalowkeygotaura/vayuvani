@@ -34,8 +34,8 @@ QUERY = {"search_fields": {k: "" for k in ("status", "indCategory", "district", 
                                            "industryName", "emmisionType", "region", "categoryType", "parameter")}, "type": "public"}
 
 
-def _post(board: str, path: str, body: dict):
-    d = http.post_json(BOARDS[board]["api"] + path, json_body=body, timeout=45)
+def _post(board: str, path: str, body: dict, timeout: float = 30, retries: int = 2):
+    d = http.post_json(BOARDS[board]["api"] + path, json_body=body, timeout=timeout, retries=retries)
     if not isinstance(d, dict) or "data" not in d:
         raise http.BadResponse(f"{board} answered in a new format")
     return d["data"]
@@ -114,11 +114,13 @@ def _haryana(units: dict, now: datetime, seconds: float) -> None:
             break
         u = units[key]
         if "stations" not in u:
-            got = _post("HSPCB", "get-industry-station-device-details-public", {"industry_id": str(uid)})
+            got = _post("HSPCB", "get-industry-station-device-details-public", {"industry_id": str(uid)}, 10, 1)
             u["stations"] = [[int(s["station_id"]), str(s["station_name"])[:60]] for v in (got or {}).values() for s in v.values()]
             time.sleep(PAUSE_S)
         for sid, label in u["stations"]:
-            got = _post("HSPCB", "get-station-device-latest-result-public", {"industry_id": str(uid), "station_id": sid})
+            if time.monotonic() - began > seconds:
+                return                             # not marked checked, so it goes first next hour
+            got = _post("HSPCB", "get-station-device-latest-result-public", {"industry_id": str(uid), "station_id": sid}, 10, 1)
             time.sleep(PAUSE_S)
             devs = (got or {}).get(f"stat_{sid}") or {}
             if isinstance(devs, dict) and not {k.lower() for k in devs} & OUTDOOR:
