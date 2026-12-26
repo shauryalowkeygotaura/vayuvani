@@ -1,0 +1,65 @@
+# Pass rules for the smoke detector and the exact-place detector
+
+Written 2026-12-26 and committed before either detector was built or scored.
+Results go in SMOKE_REPORT.md and SITES_REPORT.md, pass or fail.
+
+## A. Farm smoke using wind higher up
+
+Method, fixed in advance from physics, no constant fitted to any answer:
+- Air is traced back 72 h from Delhi, hourly, through 925 hPa wind (about 750 m up).
+- Every satellite fire outside 60 km of Delhi emits from 2 h before to 10 h after it is seen.
+  PM2.5 emitted = fire power x 0.368 kg/MJ x 8.3 g/kg.
+- A fire adds to the arriving air by a Gaussian of width 15 km + 15% of the distance travelled,
+  mixed through 1000 m, with a 48 h lifetime.
+- A day is "farm smoke" when the estimate averages 10 ug/m3 or more.
+
+Truth: the share printed in newspapers from the government's DSS model
+(`reference/dss_daily.csv`). DSS is a model too, with known faults, so agreeing with it is not
+proof. The constants are not adjusted to match it. 2025 decides; 2024 is reported beside it.
+
+Pass, all on 2025:
+1. Spearman correlation of daily estimate and DSS share >= 0.5.
+2. That correlation beats 95% of placebos (same fires, trajectories rotated about Delhi or
+   shifted by 5 or more days).
+3. Flagged days: precision >= 80% and recall >= 50% against DSS >= 10%.
+
+If 1 and 2 pass and 3 fails, it may be shown as a ranking ("more or less smoke than usual"),
+never as a yes or no.
+
+## B. Exact places that burn (satellite heat)
+
+Method: VIIRS 375 m detections in the station area are grouped into places (within 500 m).
+A "repeat place" has heat on 3 or more separate days in the training year.
+Train: 1 Dec 2023 to 30 Nov 2024. Test: 1 Dec 2024 to 30 Nov 2025.
+
+Pass:
+1. At least 80% of repeat places have heat again within 750 m in the test year.
+2. That rate is at least 3 times the rate at placebo places (the same places moved 3 km in 8 directions).
+
+This proves heat at a place on named dates. It does not prove what burned or who did it.
+
+## C. Does a named place make the air worse?
+
+Method: for a place and a station within 10 km, compare the station's excess over the city median
+at the same hour when wind blows from the place (within 30 degrees, wind >= 1 m/s) with other hours,
+after removing the station's own hour-of-day pattern. The season is split into two halves.
+A place is "linked" when the rise is positive and p < 0.05 after false-discovery control (10%) in
+the first half, positive with p < 0.05 in the second half, and at 2 or more stations in different
+directions. p comes from sliding the wind series against the air series by whole days.
+
+Pass:
+1. On placebo places (moved 3 km or more, to spots with no listed site), at most 5% are linked.
+2. A synthetic plume of 20 ug/m3 added to the real series at real places is found at least 50% of the time.
+3. Real places are linked more often than placebo places.
+
+If C fails, no page or complaint may say a named place caused a station's reading.
+
+## What each result allows
+
+| Result | A complaint may say |
+|---|---|
+| B only | "Satellites saw heat at these coordinates on these dates. Please inspect." |
+| B and C | the above, plus "readings at stations X and Y rise when wind blows from there" |
+| neither | nothing about a named place; the "unverified guess" wording stays |
+
+Existing email gates do not change.

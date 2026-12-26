@@ -1,0 +1,49 @@
+date,share_pct,note,source
+2024-10-19,1.3,,https://latest.sundayguardianlive.com/top-five/stubble-burning-declines-but-delhis-air-quality-stays-poor
+2024-10-21,3.19,,https://www.timesnownews.com/delhi/delhi-air-pollution-stubble-burning-share-rose-by-30-pc-in-10-days-7518-farm-fires-in-just-one-day-article-114934701
+2024-10-22,7.9,,same as 2024-10-21
+2024-10-23,15.9,,same as 2024-10-21
+2024-10-24,14.5,,same as 2024-10-21
+2024-10-25,14.6,,same as 2024-10-21
+2024-10-26,5.5,,same as 2024-10-21
+2024-10-27,3.3,,same as 2024-10-21
+2024-10-30,8.4,,same as 2024-10-21
+2024-10-31,27.6,,same as 2024-10-21
+2024-11-01,35.17,,same as 2024-10-21
+2024-11-02,14.9,,same as 2024-10-21
+2024-11-04,23.3,,https://www.hindustantimes.com/cities/delhi-news/punjab-haryana-farm-fires-account-for-20-of-delhi-pm2-5-from-nov-4-6-dss-data-101731001096428.html
+2024-11-05,20.38,,same as 2024-11-04
+2024-11-06,22.77,,same as 2024-11-04
+2024-11-13,14.82,revised by DSS from 30.8,https://www.hindustantimes.com/cities/delhi-news/50-firecrackers-per-wedding-dss-s-science-behind-stubble-fire-rethink-101732040076320.html
+2024-11-14,24.51,revised by DSS from 33.33,same as 2024-11-13
+2024-11-15,21.56,revised by DSS from 37.5,same as 2024-11-13
+2024-11-16,25.10,,same as 2024-11-13
+2024-11-17,13.06,,same as 2024-11-13
+2024-11-22,26.2,,https://timesofindia.indiatimes.com/city/delhi/farm-fires-at-record-low-but-impact-on-delhi-air-still-high/articleshow/115857151.cms
+2024-11-26,5.8,,https://preprod.indianexpress.com/article/cities/delhi/aqi-at-331-in-capital-very-poor-for-6th-day-vehicular-pollution-plagues-delhi-despite-dip-in-farm-fires-9698040/
+2025-10-05,0.22,,https://indianexpress.com/article/cities/delhi/delhi-air-pollution-winter-system-track-sources-switched-back-on-10290370/
+2025-10-06,0,,same as 2025-10-05
+2025-10-17,2.62,,https://www.ndtv.com/india-news/delhi-air-pollution-delhi-air-delhi-smog-whos-polluting-delhis-air-data-shows-farm-fires-are-just-part-of-problem-9705344
+2025-10-19,2.06,,https://www.hindustantimes.com/cities/delhi-news/external-factors-behind-capital-s-very-poor-aqi-dss-report-101760898909087.html
+2025-10-20,0.83,,https://www.envirocatalysts.com/media-articles/share-of-stubble-fires-in-city-s-air-pollution-still-low-for-now
+2025-10-21,1.0,,same as 2025-10-20
+2025-10-22,1.62,,same as 2025-10-20
+2025-10-30,0.5,,https://www.indiatoday.in/environment/story/october-pollution-delhi-farm-burning-aqi-climate-change-emissions-impacts-diwali-imd-research-pollution-2812565-2025-11-03
+2025-10-31,1.6,,same as 2025-10-30
+2025-11-01,9.03,Hindustan Times says DSS had no data this day,same as 2025-10-30
+2025-11-02,3.45,Hindustan Times says DSS had no data this day,same as 2025-10-30
+2025-11-03,4.06,,https://www.hindustantimes.com/india-news/key-delhi-air-monitor-went-dark-in-peak-farm-fire-week-101762304357535.html
+2025-11-04,1.74,,same as 2025-11-03
+2025-11-05,1.26,,https://indianexpress.com/article/cities/delhi/transport-farm-fires-keep-air-very-poor-in-delhi-no-improvement-likely-soon-10352683/
+2025-11-06,9.48,,same as 2025-11-05
+2025-11-07,8.68,,same as 2025-11-05
+2025-11-09,5.38,,https://www.thestatesman.com/cities/stubble-share-dips-to-5-but-delhis-air-remains-very-poor-amid-winter-chill-1503509647.html
+2025-11-10,13.68,,https://www.hindustantimes.com/cities/delhi-news/farm-fires-drive-delhi-s-severe-smog-as-stubble-share-touches-season-high-of-22-101762975881763.html
+2025-11-11,15.45,,same as 2025-11-10
+2025-11-12,22.47,,same as 2025-11-10
+2025-11-13,12,rounded in the article,https://indianexpress.com/article/cities/delhi/aqi-likely-to-stay-between-severe-and-very-poor-in-coming-week-in-delhi-10366687/
+2025-11-14,8.54,,same as 2025-11-13
+2025-11-15,16.48,,https://theprint.in/india/65-pc-of-delhis-air-pollution-in-2025-originated-from-outside-city-cse/2818074/
+2025-11-17,16.14,,same as 2025-11-15
+2025-11-20,2.88,,https://www.hindustantimes.com/cities/delhi-news/farm-fire-impact-on-delhi-pollution-drops-as-paddy-burning-season-ends-101763922838614.html
+2025-11-22,2.66,,same as 2025-11-20
