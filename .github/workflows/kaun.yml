@@ -3,6 +3,7 @@ name: Kaun hourly attribution
 on:
   schedule:
     - cron: "17 * * * *"   # hourly at :17 (off the :00 rush; CPCB hours land by then)
+    - cron: "47 * * * *"   # GitHub drops many scheduled runs; `gate` skips this one if the site is fresh
   workflow_dispatch:
     inputs:
       region:
@@ -28,11 +29,36 @@ permissions:
   issues: write
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      go: ${{ steps.age.outputs.go }}
+    steps:
+      - id: age
+        env:
+          EVENT: ${{ github.event_name }}
+          FEED: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/latest.json
+        run: |
+          go=true
+          if [ "$EVENT" = "schedule" ]; then
+            made=$(curl -fsS -m 20 "$FEED" | jq -r '.generated_at // empty' || true)
+            if [ -n "$made" ] && t=$(date -d "$made" +%s); then
+              age=$(( $(date +%s) - t )); echo "site is ${age}s old"
+              if [ "$age" -lt 2700 ]; then go=false; fi
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   run:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
       published: ${{ steps.check.outputs.published }}
+      stations: ${{ steps.check.outputs.stations }}
+      measured: ${{ steps.check.outputs.measured }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,6 +107,10 @@ jobs:
           echo "feed age ${age}s"
           test "$age" -lt 1800 || { echo "feed is stale"; exit 1; }
           echo "published=true" >> "$GITHUB_OUTPUT"
+          # A run can pass while the stations send nothing (25 Dec 2026), so report that separately.
+          t="$(dirname "$f")/today.json"
+          echo "stations=$(jq -r '.health.status' "$t")" >> "$GITHUB_OUTPUT"
+          echo "measured=$(jq -r '.health.latest_measured' "$t")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -100,6 +130,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # One issue per outage: opened when the station feed goes down, closed when it returns.
+  station-feed:
+    needs: run
+    if: needs.run.outputs.published == 'true' && (!inputs.region || inputs.region == 'delhi-ncr')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          STATUS: ${{ needs.run.outputs.stations }}
+          MEASURED: ${{ needs.run.outputs.measured }}
+        with:
+          script: |
+            const title = "Station data feed is down";
+            const {STATUS, MEASURED} = process.env;
+            const {data: issues} = await github.rest.issues.listForRepo({...context.repo, state: "open", labels: "kaun-alert"});
+            const hit = issues.find(i => i.title === title);
+            if (STATUS === "down" && !hit) {
+              await github.rest.issues.create({...context.repo, title, labels: ["kaun-alert"], body:
+                `Newest hour measured by the median station: ${MEASURED}. The runs work, but OpenAQ is sending nothing new.\n\n` +
+                "The CPCB fallback needs a valid `DATA_GOV_IN_API_KEY` repo secret (data.gov.in). This issue closes itself when data returns."});
+            } else if (STATUS === "ok" && hit) {
+              await github.rest.issues.createComment({...context.repo, issue_number: hit.number, body: `Data is back. Newest hour: ${MEASURED}.`});
+              await github.rest.issues.update({...context.repo, issue_number: hit.number, state: "closed"});
+            }
 
   alert:
     needs: [run, deploy]
