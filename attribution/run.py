@@ -10,6 +10,7 @@ Exit codes: 0 ok, 1 auth/config failure (fix needed), 75 rate-limited
 """
 
 import argparse
+import json
 import logging
 import os
 import sys
@@ -174,7 +175,7 @@ def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tupl
     city["farm_smoke"] = _farm_smoke(store, now)
     paths.append(today.write(city, root=root))
     if REGION["id"] == regions.DEFAULT:
-        paths.append(_heat(store, now, run_meta, root))
+        paths += _heat(store, now, run_meta, root)
     paths += _forecast(stations, obs, now, root)
 
     month = f"gte.{(now - timedelta(days=board.WINDOW_DAYS + 1)).isoformat()}"
@@ -207,16 +208,26 @@ def _farm_smoke(store, now: datetime):
     return smoke.compared(wind, fires)
 
 
-def _heat(store, now: datetime, run_meta: dict, root: str = None) -> str:
-    """Places that keep burning, and a queued report for any that is hot again."""
+def _heat(store, now: datetime, run_meta: dict, root: str = None) -> list[str]:
+    """Places that keep burning and exact fires, with queued reports for the fresh ones."""
     from .ingest import heat as source
-    from .publish import heat, today
+    from .publish import heat, pins, today
 
     snap = source.snapshot()
     live = store.select("fire_points", {"acq_time": f"gte.{snap['built']}T00:00:00+00:00"})
     feed = heat.build(snap, live, now)
     run_meta["queued_heat"] = len(heat.enqueue(feed, store, now))
-    return today.write(feed, "heat.json", root=root)
+
+    names_path = os.path.join(STATE_DIR, "pin_names.json")
+    names = {}
+    if os.path.exists(names_path):
+        with open(names_path, encoding="utf-8") as f:
+            names = json.load(f)
+    exact = pins.build(pins.refresh(now), snap, now, names)
+    with open(names_path, "w", encoding="utf-8") as f:
+        json.dump(names, f)
+    run_meta["queued_pins"] = len(pins.enqueue(exact, store, now))
+    return [today.write(pins.attach(feed, exact), "heat.json", root=root), today.write(exact, "pins.json", root=root)]
 
 
 def _heal(store, ckpt: Checkpoint, frames: tuple, now: datetime):

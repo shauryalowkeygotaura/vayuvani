@@ -104,3 +104,44 @@ C2 on PM2.5 found the fake plume 89% of the time and linked no real place. SO2 c
 coal, furnace oil and kilns, so one factory should stand out more. Same test, period and pass marks,
 with a 10 ug/m3 fake plume. Candidates: industrial, power, kiln, landfill and repeat-heat places only.
 This is the third try at the question. If it fails, the claim is dropped, not re-cut.
+
+## D. Exact fire pins from Sentinel-2 (written 2026-12-26, before scoring)
+Seen while designing: eight places, 15 Oct to 26 Dec 2026. Deciding data: Oct and Nov 2025, whole NCR box, never opened.
+- **Pin:** touching 20 m pixels where band 12 beats band 11 by 1,000 (reflectance x 10,000) and by 1.3 times,
+  not in cloud. Pin = heat-weighted centre.
+- **D1, real fires:** pins with a same-day VIIRS fire within 500 m, against the same pins moved 3 km in
+  eight directions. Pass: at least 5 times more often, and at least 30 pins. Many small fires are too weak for
+  VIIRS, so the raw rate is reported but not judged.
+- **D2, it burned:** pins on farmland-like ground (band 8A over red above 1.2 before). The next clear image
+  within 15 days must be darker in band 8A at the pin than the ring 100 to 200 m away changed. Pass: true for 70% of
+  pins, and for no more than 55% of moved pins.
+- **Precision claim:** from pins of fixed hot sites seen on 3+ days, the spread of the pin (median distance to
+  its own centre). The site may state that figure plus the ESA geolocation error, never 5 m.
+- If D1 fails, no pin is published. If only D2 fails, pins are published without the word "field".
+
+### Round 1 result (Oct and Nov 2025): fails
+3,783 pins. Same-day VIIRS match 0.3%, 4.2 times the moved pins (needs 5) and only 12 matches. Ground darker
+afterwards 59% (needs 70%), moved pins 48%. Pictures showed why: weak pins are roof edges, and about 40% of pins
+are painted metal roofs that look the same on every pass.
+
+### Round 2 (written before opening the data: Oct and Nov 2024, Apr and May 2026)
+- **Pin:** as before, but band 12 must beat band 11 by 2,000 and be at least twice band 8A at the brightest pixel.
+- **D1b:** same-day VIIRS within 500 m at least 5 times the moved pins, with at least 8 matches.
+- **D2b:** the pin pixel itself darker in band 8A than its ring, next clear image: at least 65% of 200 pins, and at
+  least 12 points above moved pins.
+- **D3b, blind look:** 40 random pins shuffled with 20 moved pins, unlabelled heat pictures. At least 36 of the 40
+  called fire, at most 2 of the 20. The judge is the same assistant that built the detector, so this is a weak check.
+- Published if D1b and D3b pass. Called "burned ground" only if D2b passes too. There is no third round on these seasons.
+
+### Round 2 result (Oct and Nov 2024, Apr and May 2026): fails
+5,587 pins. D1b: 71 matches, 3.7 times the moved pins (needs 5). D2b: 63% darker (needs 65%) against 43%.
+D3b: 19 of 40 called fire (needs 36), 0 of 19 moved pins (one picture did not load). In spring, factory roofs pass the test, and the same
+roofs pass on many days. Useful by-product: 472 spots seen on 3+ days sit a median 3 m from their own centre,
+90% within 17 m. That is repeatability, not absolute accuracy.
+
+### Round 3, the last (written before opening the data: Oct and Nov 2023, Apr and May 2025)
+- **Pin:** round 2, and the spot must have changed. Against the median of its last 3 clear images within 35 days
+  (brightest of 3 by 3 pixels), band 12 is at least 2.2 times as bright, and band 12 minus band 11 was zero or less.
+  No clear earlier image, no pin. Set on 100 pictures from Oct and Nov 2025 and Apr and May 2026.
+- **D1c, D2c, D3c:** same marks as round 2 (5 times with 8 matches; 65% and 12 points; 36 of 40 and at most 2 of 20).
+- Published if D1c and D3c pass; "burned ground" only if D2c passes. If this fails, exact pins are dropped.
