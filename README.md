@@ -1,8 +1,10 @@
 # VayuVani (वायुवाणी)
 
-Delhi air, and who is dirtying it. Every hour it reads all 54 CPCB/DPCC stations, wind and satellite fires, and guesses the cause of each PM2.5 spike. It only names a source when it is 95% sure. Otherwise it says "unsure".
+Delhi air, and who is dirtying it. Every hour it reads all 54 CPCB/DPCC stations, wind and satellite fires, and suggests a possible source for each PM2.5 spike. Every guess is marked unverified. A second check, built on measured answer keys, speaks only when it is 95% sure and otherwise says "unsure".
 
-Live map: https://shauryalowkeygotaura.github.io/vayuvani/
+Live site (Hindi and English): https://shauryalowkeygotaura.github.io/vayuvani/
+
+Test results, good and bad: [docs/RESULTS.md](docs/RESULTS.md).
 
 How it works and where it fails: [docs/KAUN.md](docs/KAUN.md). Near IIT Delhi it is right about 97% of the time on held-out data. Farther out it is not proven yet.
 

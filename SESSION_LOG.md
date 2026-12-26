@@ -119,3 +119,11 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - Withdrawn: "MRIU traffic precision falls as the cutoff rises" (class-balancing artefact; see `docs/PAPER.md`).
 - Verified: table cells match the reports; citations, refs and table columns check out; validation tests pass. Not verified: PDF compile (CI does it on push).
 - Next: push to build the PDF, proofread it, then episode-level CV and radius sensitivity.
+
+## 2026-12-26: finish pass
+- Found: OpenAQ has had no Indian station data since 05:00 UTC 25 Dec, while hourly runs stayed green. Runs now skip dead stations, the site says the feed is down, and the workflow opens an issue. The CPCB fallback needs a real key.
+- Built: Oct-Nov 2025 backtest (84,089 station-hours, 2,596 spikes), PM2.5 outlook with a live score, gap refill from the archive, report board, share pages, new Hindi/English site with near-me and browser voice, second cron slot with a guard.
+- Fixed: Noida, Ghaziabad and Faridabad spikes were routed to Delhi agencies. Tests could write fake pages into `public/` just before CI published it; tests are now walled off from the site folder and the network.
+- Honest negatives: farm-fire smoke rule cannot fire in winter; the outlook is not proven better than "same as the last day".
+- Verified: full test suite; full run on live reads with writes held in memory (715 attributions, 558 cards, 11 min including a one-time refill); pages checked in Chrome at phone and desktop size. Voice input was not tested with a real microphone.
+- Next: data.gov.in key, then the wind-aloft smoke test.

@@ -59,8 +59,8 @@ Unticked = needs live data, a human, or time (backtest numbers, DSS outputs, 7-d
 - [x] Queue it (`complaint_queue` table) with a one-tap approve link. Sending (WhatsApp / email / agency portal) happens only after approval.
 
 ### Phase 5: validation (the research part)
-- [ ] Backtest against published DSS outputs and CSE's seasonal source shares. (Code done: `attribution/validation/backtest.py`. Needs the Oct-Nov 2025 backfill run, and DSS bulletins copied into `reference/dss_outputs.csv`.)
-- [ ] Known-event checks: Diwali 2025 (firecrackers), the Oct-Nov 2025 stubble window. (Code + `reference/known_events.csv` done; needs backfilled data.)
+- [ ] Backtest against published DSS outputs and CSE's seasonal source shares. (Code done: `attribution/validation/backtest.py`. Needs the Oct-Nov 2025 backfill run, and DSS bulletins copied into `reference/dss_outputs.csv`.) (2026-12-26: season backtest done; DSS half impossible without DSS data.)
+- [x] Known-event checks: Diwali 2025 (firecrackers), the Oct-Nov 2025 stubble window. (Code + `reference/known_events.csv` done; needs backfilled data.) (2026-12-26: Diwali hit; stubble untestable with the current wind rule, `SEASON_REPORT.md`.)
 - [ ] Headline target: "Agrees with DSS where DSS is right, catches X spikes DSS's 10 km grid misses."
 - [x] Honest limits section (`docs/KAUN.md`, and in every generated REPORT.md): ratio fingerprints are proven for CO/PM2.5 (traffic vs bushfire smoke); separating 3+ sources from station data alone is fuzzy. Report confidence, don't oversell.
 - [ ] Email Dr Shahzad Gani (IIT Delhi CERCA) with the first results. Doubles as a summer 2027 internship ask. (Draft: `docs/outreach/gani_email_draft.md`; send after real numbers exist.)

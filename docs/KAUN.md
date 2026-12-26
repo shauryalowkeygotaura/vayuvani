@@ -93,6 +93,24 @@ Every attribution stores each term's contribution (`evidence.fusion.terms`), so 
 source. More terms do not mean more truth. Every term has a physical reason to exist, and the backtest is the
 check.
 
+### Public site (`public/`, feeds written by `attribution/run.py publish`)
+
+| File | What | Module |
+|---|---|---|
+| `today.json` | station feed health; city average against the week before, and why | `publish/today.py` |
+| `forecast.json` | PM2.5 range for up to 3 days; modelled stand-in when stations are silent | `publish/forecast.py` |
+| `reports.json` | board cards for 28 days, weekly count per agency | `publish/board.py` |
+| `r/<id>.html`, `.png` | one shareable page and preview image per card | `publish/share.py` |
+
+- `index.html` and `reports.html` read these files only. Voice questions use the browser's own speech engine
+  (Chrome sends audio to Google); there is no server of ours.
+- Cards lead with the measurement and call the source an "unverified guess" (see the deployment gate below).
+- Spikes outside Delhi go to the UP or Haryana pollution board, not to MCD, DPCC or Delhi Traffic Police.
+- **Gaps:** `attribution/heal.py` refills thin days from the OpenAQ archive once they are 4 to 16 days old.
+  Spikes found that way appear on the board but are never queued for an agency.
+- **Outages:** the workflow opens "Station data feed is down" when the median station is 8 h silent, and closes it
+  when data returns.
+
 ## Setup (one time)
 
 1. Supabase SQL editor: run `supabase/migrations/002_kaun.sql`, `003_voice_reporting.sql`, `004_fusion_vars.sql`.
@@ -151,6 +169,13 @@ The checkpoint lives in `.kaun_state/checkpoint.json`, carried between runs by `
   sites (map facts). The test also found the factor analysis labelling almost every factor "burning"
   (absolute fine-fraction cut-off); fixed to station-relative, which spread the calls but did not make
   the checks pass.
+- **Farm-fire smoke is almost never detected (backtest, 26 Dec 2026).** The transport rule needs a 24 h mean
+  surface wind of 2 m/s. In Oct-Nov 2025 only 2.1% of spikes had one, so the rule never fired in 2,594 spikes.
+  A zero here means "not tested", not "no stubble smoke". Next: wind at 100 m or higher, with the pass rule
+  written down before scoring (`attribution/validation/SEASON_REPORT.md`).
+- **The PM2.5 outlook is not proven better than "same as the last day".** Average error is lower at every lead
+  (37.7 against 39.7 ug/m3 one day ahead), but every interval includes zero
+  (`attribution/validation/FORECAST_REPORT.md`). The live record is `live_score` in `forecast.json`.
 - **Calm air** gives no direction. The neighbourhood prior then only says what the station is surrounded by.
 - **NMF is not PMF:** no per-reading uncertainties exist for CPCB data. NMF only corroborates.
 - **Firecrackers** have no class; they show up as fine-mode combustion with SO2.
