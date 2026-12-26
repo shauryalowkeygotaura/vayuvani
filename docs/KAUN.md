@@ -91,6 +91,14 @@ Each hourly run reads any new Sentinel-2 image (free, no key, at most 6 images o
 20 m in `pins.json`. State lives in `.kaun_state/pins.json`, seeded from `fixtures/pins_ncr.json`. Up to 3 reports per
 agency per day are queued (kind `pin`) at medium confidence, so they always wait for a person's approval.
 
+### Factories over their limit (`ingest/stacks.py`, `publish/stacks.py`, 2026-12-26)
+The Delhi and Haryana boards publish readings from monitors on factory chimneys, with each unit's limit, on open pages.
+Each hourly run reads Delhi in one request and a slow rotation of NCR Haryana units (about 60 s). A unit is listed after
+going over its own limit in 3 separate hours of a day and in most readings. Stuck and absurd values, and outdoor-air
+monitors, are left out. Reports (kind `stack`) are medium confidence: a person approves each one.
+Limits: units run their own monitors, many list no limit, small units have none, coordinates are often wrong (so none are
+shown), and UP has no page we could find. The boards' raw answers carry staff contact details: never store or print them.
+
 ### Farm smoke (`engine/smoke.py`, `ingest/aloft.py`, 2026-12-26)
 Air is traced back 72 h through 925 hPa wind past satellite fires as far as west Punjab. The site shows only
 more, usual, less or almost none against the past month. That ranking passed its test; a yes/no did not.

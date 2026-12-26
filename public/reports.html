@@ -36,6 +36,14 @@
       <tbody id="agencies"></tbody>
     </table></div>
   </section>
+  <section aria-labelledby="stackTitle" id="stacks" hidden>
+    <h2 id="stackTitle" data-hi="सीमा से ऊपर चल रही फ़ैक्टरियाँ">Factories over their limit</h2>
+    <p data-hi="बड़ी फ़ैक्टरियाँ अपनी चिमनी के मीटर की रीडिंग दिल्ली और हरियाणा के बोर्ड को भेजती हैं, और बोर्ड उन्हें सबके लिए दिखाते हैं। यहाँ वही नाम हैं जो एक दिन में कम से कम 3 अलग घंटों में अपनी सीमा से ऊपर रहे। मीटर फ़ैक्टरी खुद चलाती है, इसलिए यह जाँच की वजह है, अपराध का सबूत नहीं।">Large factories send chimney readings to the Delhi and Haryana boards, which publish them. A name appears here after going over its own limit in at least 3 separate hours in a day. Factories run these monitors themselves, so this is a reason to inspect, not proof of an offence.</p>
+    <p class="muted" id="stackCount" role="status"></p>
+    <div class="cards" id="stackList"></div>
+    <details id="silentBox" style="margin-top:16px"><summary id="silentTitle"></summary>
+      <p class="muted" data-hi="फ़ैक्टरी बंद हो सकती है, या डेटा का लिंक टूटा हो सकता है। कई की रीडिंग एक ही मिनट पर रुकी।">The factory may be closed, or its data link may have failed. Several stopped at the same minute.</p><ul id="silentList"></ul></details>
+  </section>
   <section aria-labelledby="pinTitle" id="pins" hidden>
     <h2 id="pinTitle" data-hi="आग की सटीक जगह">Fires pinned to the spot</h2>
     <p data-hi="उपग्रह की तस्वीर में दिखी खुली आग, लगभग 20 मीटर तक सटीक। उपग्रह हर 2 से 5 दिन में सुबह करीब 11 बजे गुज़रता है, इसलिए रात की और बादलों के नीचे की आग छूट जाती है। इससे यह पता नहीं चलता कि आग किसने लगाई।">Open fires seen in satellite images, placed to about 20 m. The satellite passes every 2 to 5 days at about 11 am, so it misses night fires and anything under cloud. It does not show who lit the fire.</p>
@@ -81,7 +89,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-let board, today, heat, heatLimit = 6, pins, pinLimit = 6, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
+let board, today, heat, heatLimit = 6, pins, pinLimit = 6, stacks, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
 const AGENCY_HI = { MCD: "दिल्ली नगर निगम (MCD)", DPCC: "दिल्ली प्रदूषण नियंत्रण समिति (DPCC)", "Delhi Traffic Police": "दिल्ली ट्रैफ़िक पुलिस",
   UPPCB: "उत्तर प्रदेश प्रदूषण नियंत्रण बोर्ड (UPPCB)", HSPCB: "हरियाणा राज्य प्रदूषण नियंत्रण बोर्ड (HSPCB)" };
 const AGENCY_EN = { UPPCB: "UP Pollution Control Board", HSPCB: "Haryana Pollution Control Board" };
@@ -149,6 +157,26 @@ function heatCard(p) {
       ${p.agency && !p.expected ? `<button type="button" data-heat="${esc(p.id)}">${esc(L("Copy complaint", "शिकायत कॉपी करें"))}</button>` : ""}</div></article>`;
 }
 
+function stackComplaint(f) {
+  const b = f.breaches[0];
+  return L(
+    `To: ${agencyName(f.agency)}\nSubject: Request to inspect ${f.name}\n\nYour public monitoring page shows ${f.name} (${f.address}) above its listed ${b.gas} limit: ${b.value} against ${b.limit} mg/Nm3 on ${when(b.at)}. It was over the limit in ${b.over} of ${b.readings} readings seen in 24 hours.\nPlease verify the reading and inspect the unit.\nSource: ${f.source}`,
+    `सेवा में: ${agencyName(f.agency)}\nविषय: ${f.name} की जाँच का अनुरोध\n\nआपके सार्वजनिक पेज पर ${f.name} (${f.address}) की ${b.gas} रीडिंग तय सीमा से ऊपर है: ${when(b.at)} को ${b.value}, जबकि सीमा ${b.limit} mg/Nm3 है। 24 घंटों में देखी गई ${b.readings} में से ${b.over} रीडिंग सीमा से ऊपर थीं।\nकृपया रीडिंग की पुष्टि करें और इकाई की जाँच करें।\nस्रोत: ${f.source}`);
+}
+
+function renderStacks() {
+  $("stacks").hidden = !stacks?.boards?.length;
+  if ($("stacks").hidden) return;
+  $("stackCount").textContent = L(`${stacks.over.length} over their limit, ${stacks.reporting} reporting`, `${stacks.over.length} सीमा से ऊपर, ${stacks.reporting} रीडिंग भेज रही हैं`);
+  $("stackList").innerHTML = stacks.over.map(f => `<article class="card"><h3>${esc(f.name)}</h3><p class="muted">${esc(f.address)}</p>
+    ${f.breaches.map(b => `<p>${esc(b.gas)}: <b>${esc(b.value)}</b> ${esc(L(`against a limit of ${b.limit} mg/Nm3`, `(सीमा ${b.limit} mg/Nm3)`))}</p><p class="muted">${esc(L(`Over in ${b.over} of ${b.readings} readings. Highest: ${when(b.at)}`, `${b.readings} में से ${b.over} रीडिंग सीमा से ऊपर। सबसे ज़्यादा: ${when(b.at)}`))}</p>`).join("")}
+    <div class="row"><a class="button" href="${esc(f.source)}" rel="noopener">${esc(L("See the board's page", "बोर्ड का पेज देखें"))}</a>
+      <button type="button" data-stack="${esc(f.id)}">${esc(L("Copy complaint", "शिकायत कॉपी करें"))}</button></div></article>`).join("");
+  $("silentBox").hidden = !stacks.silent.length;
+  $("silentTitle").textContent = L(`No readings for over a week: ${stacks.silent.length} factories`, `एक हफ़्ते से ज़्यादा से रीडिंग नहीं: ${stacks.silent.length} फ़ैक्टरियाँ`);
+  $("silentList").innerHTML = stacks.silent.map(s => `<li>${esc(s.name)} <span class="muted">${esc(s.address)}. ${esc(L("Last reading", "आखिरी रीडिंग"))}: ${esc(when(s.last))}</span></li>`).join("");
+}
+
 function pinComplaint(f) {
   const at = `${f.lat}, ${f.lon}`, seen = when(f.time);
   return L(
@@ -184,6 +212,7 @@ function renderHeat() {
 }
 
 function render() {
+  renderStacks();
   renderPins();
   renderHeat();
   if (!board) return;
@@ -218,6 +247,13 @@ $("list").onclick = async e => {
   setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
 };
 
+$("stackList").onclick = async e => {
+  const b = e.target.closest("button"), f = b && stacks.over.find(x => x.id === b.dataset.stack);
+  if (!f) return;
+  try { await navigator.clipboard.writeText(stackComplaint(f)); b.textContent = L("Copied", "कॉपी हुआ"); }
+  catch { b.textContent = L("Copy failed", "कॉपी नहीं हुआ"); }
+  setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
+};
 $("pinMore").onclick = () => { pinLimit = Infinity; renderPins(); };
 $("pinList").onclick = async e => {
   const b = e.target.closest("button"), f = b && pins.fires.find(x => x.id === b.dataset.pin);
@@ -236,6 +272,7 @@ $("heatList").onclick = async e => {
 };
 
 applyLang(render);
+maybe("data/stacks.json").then(s => { stacks = s; renderStacks(); });
 maybe("data/pins.json").then(p => { pins = p; renderPins(); });
 maybe("data/heat.json").then(h => { heat = h; renderHeat(); });
 Promise.all([getJSON("data/reports.json"), maybe("data/today.json")]).then(([b, t]) => { board = b; today = t; render(); })

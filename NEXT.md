@@ -155,6 +155,8 @@ after every change and append the table to the report.
 - [x] Farm smoke from wind 750 m up, shown as more or less than usual. (2026-12-26)
 - [x] Open fires pinned to about 20 m from Sentinel-2, with queued reports. (2026-12-26)
 - [ ] Visit or photograph 10 pins to get a real accuracy figure.
+- [x] Named factories over their own chimney limit, from the DPCC and HSPCB public pages. (2026-12-26)
+- [ ] Find a public page for UP factories (Ghaziabad, Noida).
 - [ ] Hour-of-week baseline (weekday vs Sunday) instead of same-hour.
 - [ ] Learn the fusion weights from the labelled set (logistic regression over the term contributions) instead of hand priors; calibrate probabilities (isotonic) on held-out labels.
 - [ ] **Abstain:** publish a local source only when calibrated P(source) >= the threshold that gives >= 95% precision on held-out labels; else "unclear". Cards and phone line show "unclear" honestly.

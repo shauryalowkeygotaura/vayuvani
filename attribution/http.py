@@ -103,16 +103,17 @@ def get_json(url: str, **kwargs) -> Any:
 def post_json(
     url: str,
     data: Optional[dict] = None,
+    json_body: Optional[dict] = None,
     headers: Optional[dict] = None,
     timeout: float = 60.0,
     retries: int = 2,
 ) -> Any:
-    """Form-encoded POST (Overpass wants the query in a `data` field), same checks as get()."""
+    """POST, form-encoded `data` (Overpass) or `json_body`, same checks as get()."""
     headers = {"User-Agent": USER_AGENT, **(headers or {})}
     last_exc: Optional[Exception] = None
     for attempt in range(retries):
         try:
-            resp = requests.post(url, data=data, headers=headers, timeout=timeout)
+            resp = requests.post(url, data=data, json=json_body, headers=headers, timeout=timeout)
         except requests.RequestException as e:
             last_exc = e
             logger.warning(_hide(f"POST {url} network error (attempt {attempt + 1}): {e}"))

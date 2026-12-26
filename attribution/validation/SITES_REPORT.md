@@ -33,3 +33,16 @@ as the cause of a reading.
 
 ## What would change this
 Monitors within about 1 km of a suspect site, on two sides of it, or a dated photo.
+
+## Brick kilns: the satellites used here cannot see them firing (2026-12-26)
+Idea: NCR kilns may run only from 1 March to 30 June, so a kiln seen firing in winter would be a violation on its own.
+Exploratory check, no rule written first. 830 kiln spots from SentinelKilnDB (CC BY-NC 4.0; positions approximate) against:
+
+| Heat source | Period | On a kiln | Moved 1 km |
+|---|---|---|---|
+| Sentinel-2 hot spots, within 120 m | Apr-May 2026 (allowed) | 0.1% | 0.2% |
+| Sentinel-2 hot spots, within 120 m | Oct-Dec 2026 (not allowed) | 0.7% | 0.7% |
+| VIIRS, within 350 m | Apr 2026 (allowed) | 5.1% | 4.9% |
+| VIIRS, within 350 m | May 2026 (allowed) | 4.3% | 3.8% |
+
+No excess even in the legal season, so silence in winter proves nothing and no kiln report is made.

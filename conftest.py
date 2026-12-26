@@ -12,7 +12,7 @@ def _isolated(tmp_path, monkeypatch):
     # CI runs tests just before it publishes public/: a test that writes there would go live.
     for m in SITE:
         monkeypatch.setattr(f"attribution.publish.{m}.PUBLIC_DIR", str(tmp_path / "public"))
-    for m in ("attribution.run", "attribution.publish.pins"):
+    for m in ("attribution.run", "attribution.publish.pins", "attribution.publish.stacks"):
         monkeypatch.setattr(f"{m}.STATE_DIR", str(tmp_path))
     monkeypatch.setattr("attribution.publish.pins.SEED", str(tmp_path / "no-seed.json"))
 
