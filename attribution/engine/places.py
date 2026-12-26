@@ -10,7 +10,7 @@ import numpy as np
 from ..ingest.firms import bearing_deg, haversine_km
 
 PLACE_KM = 0.5
-MIN_DAYS = 3
+MIN_DAYS = 5
 LINK_KM = 10.0
 HALF_ANGLE = 30.0
 MIN_WIND_MS = 1.0

@@ -17,7 +17,8 @@ from ..ingest.aloft import LATS, LONS
 BACK_HOURS = 72
 MIN_DIST_KM = 60.0               # nearer fires are local burning, not transport
 EMIT_BEFORE_H, EMIT_AFTER_H = 2, 10
-GRAMS_PER_MJ = 0.368 * 8.3       # kg straw per MJ x g PM2.5 per kg straw
+GFAS_CORRECTION = 3.4            # published correction, Kaiser et al. 2012, doi:10.5194/bg-9-527-2012
+GRAMS_PER_MJ = 0.368 * 8.3 * GFAS_CORRECTION   # kg straw per MJ x g PM2.5 per kg straw
 SIGMA0_KM, SIGMA_PER_KM = 15.0, 0.15
 MIX_M = 1000.0
 LIFETIME_H = 48.0

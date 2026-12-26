@@ -32,34 +32,39 @@ def named_sites() -> list[dict]:
     return list(seen.values())
 
 
-def _again(pts, xy, km=0.75):
-    return np.array([(np.hypot(*(xy - P._xy([a], [o])).T) <= km).any() for a, o in pts])
+def heat_sites() -> list[dict]:
+    ncr = [f for f in pickle.loads((DIR / "fires.pkl").read_bytes())["ncr"]
+           if f["confidence"] != "low" and "2023-12-01" <= f["acq_time"].strftime("%Y-%m-%d") <= "2024-11-30"]
+    return [{"name": f"heat on {len(p['days'])} days", "feature": "heat", "lat": p["lat"], "lon": p["lon"]} for p in P.group(ncr)]
+
+
+def _days(pts, rows, km=0.75):
+    """Separate days with heat within km of each point."""
+    xy = P._xy([f["latitude"] for f in rows], [f["longitude"] for f in rows])
+    day = np.array([f["acq_time"].strftime("%Y-%m-%d") for f in rows])
+    return np.array([len(set(day[np.hypot(*(xy - P._xy([a], [o])).T) <= km])) for a, o in pts])
 
 
 def burn():
-    ncr = pickle.loads((DIR / "fires.pkl").read_bytes())["ncr"]
+    ncr = [f for f in pickle.loads((DIR / "fires.pkl").read_bytes())["ncr"] if f["confidence"] != "low"]
+    w, s, e, n = NCR_BOX
     out = {}
-    for label, rows in (("every detection (the rule)", ncr),
-                        ("low confidence dropped", [f for f in ncr if f["confidence"] != "low"])):
-        tr = [f for f in rows if f["acq_time"].strftime("%Y-%m-%d") <= "2024-11-30"]
-        te = [f for f in rows if f["acq_time"].strftime("%Y-%m-%d") > "2024-11-30"]
-        xy = P._xy([f["latitude"] for f in te], [f["longitude"] for f in te])
-        pl = P.group(tr)
-        real = _again([(p["lat"], p["lon"]) for p in pl], xy)
-        w, s, e, n = NCR_BOX
+    for y in (2022, 2023, 2024):       # 2022 -> 2023 is the test in rule B2; the others were partly seen
+        tr, te = ([f for f in ncr if f"{k - 1}-12-01" <= f["acq_time"].strftime("%Y-%m-%d") <= f"{k}-11-30"] for k in (y, y + 1))
+        pl = P.group(tr, P.MIN_DAYS)
+        real = _days([(p["lat"], p["lon"]) for p in pl], te) >= 3
         fake = [q for p in pl for b in range(0, 360, 45) for q in [P.move(p["lat"], p["lon"], 3.0, b)]
                 if s <= q[0] <= n and w <= q[1] <= e]
-        fk = _again(fake, xy)
-        out[label] = {"places": len(pl), "again": float(real.mean()), "placebo": float(fk.mean()),
-                      "ratio": float(real.mean() / max(fk.mean(), 1e-9)),
-                      "by_days": {k: [int(sum(m)), round(float(real[m].mean()), 2)] for k in (3, 5, 10)
-                                  if (m := np.array([len(p["days"]) >= k for p in pl])).any()}}
-    print(json.dumps(out, indent=1))
+        fk = _days(fake, te) >= 3
+        out[f"{y} to {y + 1}"] = {"places": len(pl), "again": round(float(real.mean()), 3), "placebo": round(float(fk.mean()), 3),
+                                  "ratio": round(float(real.mean() / max(fk.mean(), 1e-9)), 1),
+                                  "missed": [(p["lat"], p["lon"], len(p["days"])) for p, r in zip(pl, real) if not r]}
+    print(json.dumps(out))
     return out
 
 
 def _load():
-    obs, wind = (pd.read_pickle(SEASON / f"{n}.pkl") for n in ("obs", "wind"))
+    obs, wind = (pd.read_pickle(DIR / f"{n}.pkl") for n in ("obs", "wind"))
     st = json.loads((SEASON / "meta.json").read_text(encoding="utf-8"))["stations"]
     hrs = pd.date_range(obs.hour.min().normalize() + pd.Timedelta(days=1), obs.hour.max().normalize(), freq="h", inclusive="left")
     pm = obs.pivot_table(index="hour", columns="station_id", values="pm25").reindex(hrs)
@@ -100,7 +105,7 @@ def linked(t: pd.DataFrame) -> set:
 
 def air():
     st, data = _load()
-    sites = named_sites()
+    sites = named_sites() + heat_sites()
     real = [(s["lat"], s["lon"]) for s in sites]
     xy = P._xy(*zip(*real))
     fake = [q for a, o in real for b in (0, 90, 180, 270) for q in [P.move(a, o, 3.5, b)]

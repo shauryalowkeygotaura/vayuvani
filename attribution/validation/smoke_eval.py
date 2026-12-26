@@ -1,5 +1,5 @@
 """
-Score the farm smoke detector against the rule in SITE_RULES.md, part A.
+Score the farm smoke detector against the rules in SITE_RULES.md.
 
     python -m attribution.validation.smoke_eval
 """
@@ -16,8 +16,6 @@ from ..engine import smoke
 from .site_data import DIR
 
 HERE = Path(__file__).parent
-ROTATE = [(d, 0) for d in range(30, 360, 30)]
-SHIFT = [(0, 24 * d) for d in (-25, -20, -15, -12, -9, -7, -5, 5, 7, 9, 12, 15, 20, 25)]
 
 
 def daily(arrive, ugm3) -> pd.Series:
@@ -35,31 +33,42 @@ def score(est: pd.Series, dss: pd.Series) -> float:
     return float(spearmanr(j.iloc[:, 0], j.iloc[:, 1]).statistic)
 
 
+def _year(ex, every, y, turns):
+    w = pickle.loads((DIR / f"aloft_{y}.pkl").read_bytes())
+    fires, paths = smoke.fire_arrays([f for f in every if f["acq_time"].year == y]), smoke.back_paths(w)
+    return list(ex.map(_run, [(paths, fires, r, 0) for r in turns]))
+
+
 def main():
-    dss = pd.read_csv(HERE / "reference/dss_daily.csv").set_index("date")["share_pct"]
+    """Round 2 (SITE_RULES.md A2). Round 1 is reproduced by commit 0dc6763."""
+    truth = {n: pd.read_csv(HERE / f"reference/{n}_daily.csv").set_index("date")["share_pct"] for n in ("safar", "dss")}
     every = pickle.loads((DIR / "fires.pkl").read_bytes())["farm"]
-    L = ["# Farm smoke detector: results", "", "Rule: SITE_RULES.md part A, fixed before scoring. 2025 decides.", "",
-         "| Year | Days with a DSS figure | Correlation | Best placebo | Placebos beaten | Fire power alone | Flagged days right | DSS smoke days found |",
-         "|---|---|---|---|---|---|---|---|"]
+    turns = [0] + list(range(60, 301, 30))
+    slides = [d for d in range(-25, 26) if abs(d) >= 5]
     with ProcessPoolExecutor(4) as ex:
-        for y in (2024, 2025):
-            w = pickle.loads((DIR / f"aloft_{y}.pkl").read_bytes())
-            mine = [f for f in every if f["acq_time"].year == y]
-            fires, paths = smoke.fire_arrays(mine), smoke.back_paths(w)
-            runs = list(ex.map(_run, [(paths, fires, r, s) for r, s in [(0, 0)] + ROTATE + SHIFT]))
-            real, truth = runs[0], dss[dss.index.str.startswith(str(y))]
-            rho, fake = score(real, truth), [score(r, truth) for r in runs[1:]]
-            frp = pd.Series({d: g for d, g in pd.Series([f["frp"] or 0 for f in mine]).groupby(
-                [str((pd.Timestamp(f["acq_time"]) + pd.Timedelta(hours=5.5)).date()) for f in mine]).sum().items()})
-            j = pd.concat([real.rename("est"), truth.rename("dss")], axis=1).dropna()
-            flag, pos = j.est >= smoke.SMOKE_DAY_UGM3, j.dss >= 10
-            hit = int((flag & pos).sum())
-            L.append(f"| {y} | {len(j)} | {rho:.2f} | {np.nanmax(fake):.2f} | {np.mean([rho > f for f in fake]):.0%} of {len(fake)} "
-                     f"| {score(frp, truth):.2f} | {hit} of {int(flag.sum())} | {hit} of {int(pos.sum())} |")
-            j.round(2).to_csv(DIR / f"smoke_{y}.csv")
-            print(j.round(1).T.to_string())
-            print("season mean ug/m3", round(real.mean(), 1), "days flagged", int((real >= 10).sum()), "of", len(real))
-    (HERE / "SMOKE_REPORT.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+        est = {y: _year(ex, every, y, turns) for y in (2021, 2022, 2024, 2025)}
+    L = ["| Years | Judge | Days | Correlation | Placebos beaten | Flagged days right | Smoke days found | Days under 10% |",
+         "|---|---|---|---|---|---|---|---|"]
+    for years, name in (((2021, 2022), "safar"), ((2024, 2025), "dss")):
+        t = {y: truth[name][truth[name].index.str.startswith(str(y))] for y in years}
+
+        def both(i=0, slide=0):
+            out = []
+            for y in years:
+                e = est[y][i]
+                e = e if not slide else pd.Series(np.roll(e.to_numpy(), slide), index=e.index)
+                out.append(score(e, t[y]))
+            return float(np.nanmean(out))
+
+        rho, fake = both(), [both(i) for i in range(1, len(turns))] + [both(0, d) for d in slides]
+        j = pd.concat([pd.concat([est[y][0].rename("est"), t[y].rename("share")], axis=1).dropna() for y in years])
+        print(j.round(1).T.to_string())
+        flag, pos = j.est >= smoke.SMOKE_DAY_UGM3, j.share >= 10
+        hit = int((flag & pos).sum())
+        L.append(f"| {years[0]}, {years[1]} | {name.upper()} | {len(j)} | {rho:.2f} | {np.mean([rho > f for f in fake]):.0%} of {len(fake)} "
+                 f"| {hit} of {int(flag.sum())} | {hit} of {int(pos.sum())} | {int((~pos).sum())} |")
+        for y in years:
+            print(y, "mean", round(est[y][0].mean(), 1), "flagged", int((est[y][0] >= 10).sum()), "of", len(est[y][0]))
     print("\n".join(L))
 
 
