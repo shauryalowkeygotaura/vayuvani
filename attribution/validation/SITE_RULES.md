@@ -98,3 +98,9 @@ of the time. Each change below is tested only on years not looked at before.
 Changed 2026-12-26, before scoring C2: OpenAQ's archive holds one station for Dec 2023 to Nov 2024,
 so the test cannot run on that year. It moves to 1 Mar to 30 Nov 2026 (about 53 stations, not used
 by this test before). Repeat-heat places come from 1 Dec 2024 to 30 Nov 2025. Nothing else changes.
+
+## C3. Last attempt, SO2 (written after C2 failed, before running)
+C2 on PM2.5 found the fake plume 89% of the time and linked no real place. SO2 comes mostly from
+coal, furnace oil and kilns, so one factory should stand out more. Same test, period and pass marks,
+with a 10 ug/m3 fake plume. Candidates: industrial, power, kiln, landfill and repeat-heat places only.
+This is the third try at the question. If it fails, the claim is dropped, not re-cut.

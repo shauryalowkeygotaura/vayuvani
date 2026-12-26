@@ -1,7 +1,7 @@
 """
 Score the exact-place detector against SITE_RULES.md, parts B and C.
 
-    python -m attribution.validation.sites_eval burn|air
+    python -m attribution.validation.sites_eval burn|air|so2
 """
 
 import json
@@ -21,7 +21,7 @@ from .site_data import DIR, NCR_BOX
 
 HERE = Path(__file__).parent
 SEASON = Path(".kaun_state/season")
-FDR, ALPHA, PLUME = 0.10, 0.05, 20.0
+FDR, ALPHA, PLUME = 0.10, 0.05, {"pm25": 20.0, "so2": 10.0}
 
 
 def named_sites() -> list[dict]:
@@ -63,11 +63,11 @@ def burn():
     return out
 
 
-def _load():
+def _load(gas: str = "pm25"):
     obs, wind = (pd.read_pickle(DIR / f"{n}.pkl") for n in ("obs", "wind"))
     st = json.loads((SEASON / "meta.json").read_text(encoding="utf-8"))["stations"]
     hrs = pd.date_range(obs.hour.min().normalize() + pd.Timedelta(days=1), obs.hour.max().normalize(), freq="h", inclusive="left")
-    pm = obs.pivot_table(index="hour", columns="station_id", values="pm25").reindex(hrs)
+    pm = obs.pivot_table(index="hour", columns="station_id", values=gas).reindex(hrs)
     ex = pm.sub(pm.median(axis=1), axis=0)
     ex = ex - ex.groupby(ex.index.hour).transform("median")
     wd = wind.pivot_table(index="hour", columns="station_id", values="wind_dir").reindex(hrs)
@@ -103,14 +103,16 @@ def linked(t: pd.DataFrame) -> set:
             if any(abs((a - b + 180) % 360 - 180) >= P.HALF_ANGLE for a in g.brg for b in g.brg)}
 
 
-def air():
-    st, data = _load()
+def air(gas: str = "pm25"):
+    st, data = _load(gas)
     sites = named_sites() + heat_sites()
+    if gas == "so2":
+        sites = [x for x in sites if x["feature"] in ("industrial", "power", "kiln", "landfill", "heat")]
     real = [(s["lat"], s["lon"]) for s in sites]
     xy = P._xy(*zip(*real))
     fake = [q for a, o in real for b in (0, 90, 180, 270) for q in [P.move(a, o, 3.5, b)]
             if np.hypot(*(xy - P._xy([q[0]], [q[1]])).T).min() >= 1.0]
-    chunks = [(part, st, data, pl) for pts, pl in ((real, 0.0), (fake, 0.0), (real, PLUME))
+    chunks = [(part, st, data, pl) for pts, pl in ((real, 0.0), (fake, 0.0), (real, PLUME[gas]))
               for part in [pts]]
     with ProcessPoolExecutor(3) as ex:
         t = list(ex.map(_tests, chunks))
@@ -126,4 +128,4 @@ def air():
 
 
 if __name__ == "__main__":
-    {"burn": burn, "air": air}[sys.argv[1]]()
+    {"burn": burn, "air": air, "so2": lambda: air("so2")}[sys.argv[1]]()
