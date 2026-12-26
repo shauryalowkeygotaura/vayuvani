@@ -9,6 +9,7 @@ Every number links to the report that produced it. Checked 26 Dec 2026.
 - **Local spikes:** 272 of 2,596 spikes (10%) in Oct-Nov 2025 had no matching spike at any station within 10 km.
 
 - **Places that keep burning, by coordinates:** 23 of 28 burned again the next year, against 7% of random spots nearby. ([SITES_REPORT](../attribution/validation/SITES_REPORT.md))
+- **Open fires placed to about 20 m:** 40 of 40 pins looked like fires in a blind check, 0 of 20 decoys. Passed on the third design, after two failed. ([PINS_REPORT](../attribution/validation/PINS_REPORT.md))
 - **Farm smoke, more or less than usual:** correlation 0.56 with SAFAR on 14 days of 2021 and 2022, ahead of 96% of placebos. A small test. ([SMOKE_REPORT](../attribution/validation/SMOKE_REPORT.md))
 
 ## What does not

@@ -36,6 +36,13 @@
       <tbody id="agencies"></tbody>
     </table></div>
   </section>
+  <section aria-labelledby="pinTitle" id="pins" hidden>
+    <h2 id="pinTitle" data-hi="आग की सटीक जगह">Fires pinned to the spot</h2>
+    <p data-hi="उपग्रह की तस्वीर में दिखी खुली आग, लगभग 20 मीटर तक सटीक। उपग्रह हर 2 से 5 दिन में सुबह करीब 11 बजे गुज़रता है, इसलिए रात की और बादलों के नीचे की आग छूट जाती है। इससे यह पता नहीं चलता कि आग किसने लगाई।">Open fires seen in satellite images, placed to about 20 m. The satellite passes every 2 to 5 days at about 11 am, so it misses night fires and anything under cloud. It does not show who lit the fire.</p>
+    <p class="muted" id="pinCount" role="status"></p>
+    <div class="cards" id="pinList"></div>
+    <p style="margin-top:16px"><button id="pinMore" type="button" hidden></button></p>
+  </section>
   <section aria-labelledby="heatTitle" id="heat" hidden>
     <h2 id="heatTitle" data-hi="वे जगहें जो बार-बार जलती हैं">Places that keep burning</h2>
     <p data-hi="उपग्रह ने इन जगहों पर एक साल में 5 या ज़्यादा अलग-अलग दिन गर्मी देखी। इससे जगह और तारीख पता चलती है, यह नहीं कि क्या जला, किसने जलाया, या वह गैरकानूनी था।">Satellites saw heat at each of these spots on 5 or more separate days in a year. That gives a place and dates. It does not show what burned, who did it, or whether it was allowed.</p>
@@ -74,7 +81,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-let board, today, heat, heatLimit = 6, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
+let board, today, heat, heatLimit = 6, pins, pinLimit = 6, agency = q.get("agency") || "", status = q.get("status") || "", limit = 12;
 const AGENCY_HI = { MCD: "दिल्ली नगर निगम (MCD)", DPCC: "दिल्ली प्रदूषण नियंत्रण समिति (DPCC)", "Delhi Traffic Police": "दिल्ली ट्रैफ़िक पुलिस",
   UPPCB: "उत्तर प्रदेश प्रदूषण नियंत्रण बोर्ड (UPPCB)", HSPCB: "हरियाणा राज्य प्रदूषण नियंत्रण बोर्ड (HSPCB)" };
 const AGENCY_EN = { UPPCB: "UP Pollution Control Board", HSPCB: "Haryana Pollution Control Board" };
@@ -127,8 +134,8 @@ const mapLink = p => `https://www.google.com/maps?q=${Number(p.lat)},${Number(p.
 function heatComplaint(p) {
   const named = p.map.map(m => m.name).filter(Boolean).slice(0, 2).join(", "), dates = p.dates.slice(-5).map(day).join(", ");
   return L(
-    `To: ${agencyName(p.agency)}\nSubject: Request to inspect repeated burning at ${p.lat}, ${p.lon}\n\nNASA satellites detected heat at ${p.lat}, ${p.lon} (${heatPlace(p)}) on ${p.days} separate days in the past year. Latest dates: ${dates}.${named ? ` The map lists ${named} within 300 m.` : ""}\nEach detection is accurate to about 400 m. It does not show what was burning or whether it was permitted.\nPlease inspect the spot.\nMap: ${mapLink(p)}\nData: NASA FIRMS, VIIRS 375 m`,
-    `सेवा में: ${agencyName(p.agency)}\nविषय: ${p.lat}, ${p.lon} पर बार-बार जलने की जाँच का अनुरोध\n\nनासा के उपग्रहों ने ${p.lat}, ${p.lon} (${heatPlace(p)}) पर पिछले एक साल में ${p.days} अलग-अलग दिन गर्मी दर्ज की। हाल की तारीखें: ${dates}।${named ? ` नक्शे में 300 मीटर के भीतर: ${named}।` : ""}\nहर रीडिंग लगभग 400 मीटर तक सटीक है। इससे यह पता नहीं चलता कि क्या जल रहा था या उसकी अनुमति थी।\nकृपया जगह की जाँच करें।\nनक्शा: ${mapLink(p)}\nडेटा: NASA FIRMS, VIIRS 375 m`);
+    `To: ${agencyName(p.agency)}\nSubject: Request to inspect repeated burning at ${p.lat}, ${p.lon}\n\nNASA satellites detected heat at ${p.lat}, ${p.lon} (${heatPlace(p)}) on ${p.days} separate days in the past year. Latest dates: ${dates}.${named ? ` The map lists ${named} within 300 m.` : ""}\nEach detection is accurate to about 400 m. It does not show what was burning or whether it was permitted.\n${p.exact?.length ? `A sharper image placed a fire at ${p.exact[0].lat}, ${p.exact[0].lon} on ${when(p.exact[0].time)}, accurate to about 20 m.\n` : ""}Please inspect the spot.\nMap: ${mapLink(p.exact?.[0] || p)}\nData: NASA FIRMS, VIIRS 375 m`,
+    `सेवा में: ${agencyName(p.agency)}\nविषय: ${p.lat}, ${p.lon} पर बार-बार जलने की जाँच का अनुरोध\n\nनासा के उपग्रहों ने ${p.lat}, ${p.lon} (${heatPlace(p)}) पर पिछले एक साल में ${p.days} अलग-अलग दिन गर्मी दर्ज की। हाल की तारीखें: ${dates}।${named ? ` नक्शे में 300 मीटर के भीतर: ${named}।` : ""}\nहर रीडिंग लगभग 400 मीटर तक सटीक है। इससे यह पता नहीं चलता कि क्या जल रहा था या उसकी अनुमति थी।\n${p.exact?.length ? `एक ज़्यादा साफ़ तस्वीर में ${when(p.exact[0].time)} को ${p.exact[0].lat}, ${p.exact[0].lon} पर आग दिखी, लगभग 20 मीटर तक सटीक।\n` : ""}कृपया जगह की जाँच करें।\nनक्शा: ${mapLink(p.exact?.[0] || p)}\nडेटा: NASA FIRMS, VIIRS 375 m`);
 }
 
 function heatCard(p) {
@@ -142,6 +149,30 @@ function heatCard(p) {
       ${p.agency && !p.expected ? `<button type="button" data-heat="${esc(p.id)}">${esc(L("Copy complaint", "शिकायत कॉपी करें"))}</button>` : ""}</div></article>`;
 }
 
+function pinComplaint(f) {
+  const at = `${f.lat}, ${f.lon}`, seen = when(f.time);
+  return L(
+    `To: ${agencyName(f.agency)}\nSubject: Request to inspect a fire at ${at}\n\nA Sentinel-2 satellite image shows an open fire at ${at} (${heatPlace(f)}) on ${seen}. The position is accurate to about ${pins.accuracy_m} m.\nThe image does not show who lit it or whether it was permitted.\nPlease inspect the spot for burnt ground or waste.\nMap: ${mapLink(f)}\nData: Copernicus Sentinel-2, bands 11 and 12`,
+    `सेवा में: ${agencyName(f.agency)}\nविषय: ${at} पर आग की जाँच का अनुरोध\n\nSentinel-2 उपग्रह की तस्वीर में ${seen} को ${at} (${heatPlace(f)}) पर खुली आग दिखी। जगह लगभग ${pins.accuracy_m} मीटर तक सटीक है।\nतस्वीर से यह पता नहीं चलता कि आग किसने लगाई या उसकी अनुमति थी।\nकृपया जगह पर जली ज़मीन या कचरे की जाँच करें।\nनक्शा: ${mapLink(f)}\nडेटा: Copernicus Sentinel-2, बैंड 11 और 12`);
+}
+
+const photoLink = f => `https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&zoom=19&center=${Number(f.lat)},${Number(f.lon)}`;
+
+function renderPins() {
+  const all = pins?.fires || [];
+  $("pins").hidden = !all.length;
+  if (!all.length) return;
+  $("pinCount").textContent = L(`${all.length} fires in ${pins.days} days. Latest image: ${when(pins.last_image)}`, `${pins.days} दिनों में ${all.length} आग। आखिरी तस्वीर: ${when(pins.last_image)}`);
+  $("pinList").innerHTML = all.slice(0, pinLimit).map(f => `<article class="card"><h3>${esc(heatPlace(f))}</h3>
+    <p>${esc(when(f.time))}</p>
+    <p class="muted">${esc(f.lat)}, ${esc(f.lon)}${f.days_here > 1 ? `. <b>${esc(L(`Fire here on ${f.days_here} days`, `यहाँ ${f.days_here} दिन आग दिखी`))}</b>` : ""}</p>
+    <div class="row"><a class="button" href="${esc(mapLink(f))}" rel="noopener">${esc(L("Open map", "नक्शा खोलें"))}</a>
+      <a class="button" href="${esc(photoLink(f))}" rel="noopener">${esc(L("See the plot", "ज़मीन देखें"))}</a>
+      ${f.agency ? `<button type="button" data-pin="${esc(f.id)}">${esc(L("Copy complaint", "शिकायत कॉपी करें"))}</button>` : ""}</div></article>`).join("");
+  $("pinMore").hidden = all.length <= pinLimit;
+  $("pinMore").textContent = L("Show all fires", "सभी आग दिखाएं");
+}
+
 function renderHeat() {
   const all = heat?.places || [];
   $("heat").hidden = !all.length;
@@ -153,6 +184,7 @@ function renderHeat() {
 }
 
 function render() {
+  renderPins();
   renderHeat();
   if (!board) return;
   $("outage").innerHTML = outageHTML(today?.health); $("outage").hidden = !$("outage").innerHTML;
@@ -186,6 +218,14 @@ $("list").onclick = async e => {
   setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
 };
 
+$("pinMore").onclick = () => { pinLimit = Infinity; renderPins(); };
+$("pinList").onclick = async e => {
+  const b = e.target.closest("button"), f = b && pins.fires.find(x => x.id === b.dataset.pin);
+  if (!f) return;
+  try { await navigator.clipboard.writeText(pinComplaint(f)); b.textContent = L("Copied", "कॉपी हुआ"); }
+  catch { b.textContent = L("Copy failed", "कॉपी नहीं हुआ"); }
+  setTimeout(() => { b.textContent = L("Copy complaint", "शिकायत कॉपी करें"); }, 1800);
+};
 $("heatMore").onclick = () => { heatLimit = Infinity; renderHeat(); };
 $("heatList").onclick = async e => {
   const b = e.target.closest("button"), p = b && heat.places.find(x => x.id === b.dataset.heat);
@@ -196,6 +236,7 @@ $("heatList").onclick = async e => {
 };
 
 applyLang(render);
+maybe("data/pins.json").then(p => { pins = p; renderPins(); });
 maybe("data/heat.json").then(h => { heat = h; renderHeat(); });
 Promise.all([getJSON("data/reports.json"), maybe("data/today.json")]).then(([b, t]) => { board = b; today = t; render(); })
   .catch(e => { $("count").textContent = L("Reports could not be loaded. Check your connection and reload.", "रिपोर्ट नहीं खुलीं। इंटरनेट देखें और पेज दोबारा खोलें।"); console.error(e); });

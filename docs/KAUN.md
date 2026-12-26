@@ -86,6 +86,11 @@ Power plants and cremation grounds are listed but never queued. Sending stays be
 `reporting/digest.py`. The queue marks these rows high confidence: that means heat at the place, not who or what.
 Refresh the snapshot every few months: `doppler run -- python -m attribution.ingest.heat`.
 
+### Exact fires (`engine/pins.py`, `ingest/sentinel.py`, `publish/pins.py`, 2026-12-26)
+Each hourly run reads any new Sentinel-2 image (free, no key, at most 6 images or about 150 s) and pins open fires to about
+20 m in `pins.json`. State lives in `.kaun_state/pins.json`, seeded from `fixtures/pins_ncr.json`. Up to 3 reports per
+agency per day are queued (kind `pin`) at medium confidence, so they always wait for a person's approval.
+
 ### Farm smoke (`engine/smoke.py`, `ingest/aloft.py`, 2026-12-26)
 Air is traced back 72 h through 925 hPa wind past satellite fires as far as west Punjab. The site shows only
 more, usual, less or almost none against the past month. That ranking passed its test; a yes/no did not.

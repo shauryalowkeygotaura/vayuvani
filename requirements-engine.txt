@@ -6,6 +6,8 @@ numpy>=2.0
 pandas>=2.2
 pytest>=8.0
 scikit-learn>=1.5   # attribution/validation: benchmark, signal and stress tests
+scipy>=1.14
+rasterio>=1.4      # attribution/ingest/sentinel.py: reads parts of satellite images over HTTP
 pillow>=10.1        # attribution/publish/share.py: preview images (scalable built-in font)
 # Legacy 15-min pipeline and LLM advisory (advisory/, pipeline/)
 supabase==2.9.1

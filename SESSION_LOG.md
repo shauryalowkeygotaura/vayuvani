@@ -134,3 +134,10 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - Failed and dropped: linking a station's reading to a named site, on PM2.5 and SO2.
 - Snapshot today: 43 places, 8 hot in the last 48 h, 28 of them in Haryana. The busiest had heat on 109 nights in a year (28.74381, 76.9282, Bahadurgarh).
 - Next: a field photo at two or three of these spots, and verified agency addresses.
+
+## 2026-12-26 (evening): fires pinned to about 20 m
+- PR #21 merged (contains #20). Live hourly run 51938385326 passed: 43 burning places on the site.
+- Built: every new Sentinel-2 image is scanned for open fires, shown on the reports page and queued for approval.
+- Two designs failed on unseen seasons (roofs). The third compares a spot with its own past and passed on Oct-Nov 2023 and Apr-May 2025: 40 of 40 against 0 of 20 in a blind look, 10.1 times the same-day VIIRS matches, ground darker after at 84% against 47%.
+- Not possible with free data: 5 m accuracy, night fires, naming the owner.
+- Next: photograph 10 pins.
