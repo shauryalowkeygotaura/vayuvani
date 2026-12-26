@@ -146,4 +146,6 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - PR #23 merged; live run 51951048416 passed with 640 exact fires on the site.
 - Checked brick kilns: the satellites used here show no more heat on kilns than 1 km away, even in the legal season. No kiln reports.
 - Built: named factories over their own chimney limit, from the public DPCC and HSPCB pages. First live read: 163 units reporting, 1 over at that moment, 32 silent for a week or more. A GitHub runner can reach both sites.
-- Not tested: the new step inside the real hourly run.
+- PR #24 merged. Live run 51956008257 passed: factory step 67 s, 163 units reporting, 0 listed, 32 silent. The run took 17 minutes because OpenAQ was slow (about 10 of them).
+- Tightened the Haryana time limit: it is now checked before every request, not only between factories.
+- Next: look at the first day of names for false alarms before approving any factory report.

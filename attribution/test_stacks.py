@@ -45,6 +45,26 @@ def test_haryana_rechecks_a_unit_over_its_limit_first():
     assert sorted([ok, none, over, {}], key=lambda u: source._rank(u, NOW)) == [over, {}, ok, none]
 
 
+def test_haryana_stops_at_its_time_budget_inside_a_unit(monkeypatch):
+    clock, asked = [0.0], []
+    monkeypatch.setattr(source.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(source.time, "sleep", lambda s: None)
+
+    def post(board, path, body, *a):
+        if path.startswith("get-all"):
+            return [{"id": 3, "name": "Slow", "region_name": "Sonipat", "industry_status_id": 1, "parameter": "pm",
+                     "last_update_date": "2026-12-26 18:00:00"}]
+        if path.startswith("get-industry"):
+            return {"ind_3": {str(i): {"station_id": i, "station_name": "s"} for i in range(50)}}
+        clock[0] += 9
+        asked.append(body["station_id"])
+        return {}
+    monkeypatch.setattr(source, "_post", post)
+    units = {}
+    source._haryana(units, NOW, 60)
+    assert len(asked) == 7 and "checked" not in units["HSPCB-3"]
+
+
 def test_breach_needs_repeats_and_a_working_monitor():
     assert stacks.breach(rows([70, 80, 75, 60]), NOW)["value"] == 80
     assert stacks.breach(rows([10, 10, 90, 12]), NOW) is None              # one blip
