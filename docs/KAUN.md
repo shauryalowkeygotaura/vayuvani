@@ -200,6 +200,20 @@ The burning model is now trained on every answer key (Rai Xact, Wang VOC at IIT 
 
 During the 2020 lockdown (25 Mar to 14 Apr), the live model's traffic calls fell at 29 of 39 NCR stations. The median share of hours called traffic dropped from 5.6% in 2019 to 0%. That shows the direction is right across NCR, but it is not a precision number (`LOCKDOWN_REPORT.md`).
 
+## First test outside Delhi NCR: Kanpur (2026-12-20)
+
+The live 12-feature model could not be tested, because the public Kanpur data has no PM10 or NO. A reduced model
+(PM2.5 + NO2, CO, SO2, O3) trained at IIT Delhi **did not pass** the transfer rule fixed beforehand.
+
+- Burning: 8/9 and 10/10 elevated calls right (elemental and organic keys), but in only 4 and 3 episodes; the rule needed 5.
+  PM2.5 alone ranks the hours nearly as well (AUC 0.90 and 0.91 against 0.94 and 0.96).
+- Traffic: no confident calls.
+- Adding black carbon did not improve burning-share prediction.
+- 12 winter days at one site, from calibrated low-cost sensors. Not evidence for source verdicts in other regions.
+
+Reports: `attribution/validation/KANPUR_REPORT.md`, `attribution/validation/SHARE_LOCAL_REPORT.md`. Nothing in the live
+engine or the deployment gate below changes because of this test.
+
 ## Deployment gate for source calls (2026-12-14)
 
 Two levels. A call moves up only when every condition of the next level passes, with the numbers fixed in writing before the evaluation that tests them.

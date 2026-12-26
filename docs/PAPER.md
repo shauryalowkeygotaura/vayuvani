@@ -1,6 +1,6 @@
 # Paper plan: hourly source calls from routine monitors, with abstention
 
-Status (2026-12-12): benchmark table built (`attribution/validation/BENCHMARK_REPORT.md`). 4-page draft in `paper/main.tex` (PDF built by the `Build paper PDF` workflow), figure from `paper/make_figure.py`, references in `paper/refs.bib` (each resolved via Crossref or Zenodo; two Crossref mismatches fixed by hand).
+Status (2026-12-21): `paper/main.tex` rewritten around elevated-call counts, the PM2.5-only and gas-only controls, the average-mix baseline, Kanpur and black carbon, with the narrower claim below. Class-balanced precision is gone from the text, tables and figure. References in `paper/refs.bib` were resolved via Crossref or Zenodo. The PDF is built by the `Build paper PDF` workflow on push.
 
 ## Outside critique and stress tests (2026-12-14): read this first
 An independent critique (Shaurya pasted it 2026-12-14) asked for counts, baselines and leakage checks. `attribution/validation/stress.py` -> `STRESS_REPORT.md` answers them. What changed:
@@ -14,7 +14,7 @@ An independent critique (Shaurya pasted it 2026-12-14) asked for counts, baselin
 7. **Shipped model `pooled-v2` was refit on all keys including Rai 2019,** after the 2019 test, so any further 2019 claim is in-sample.
 8. **Label mapping:** Rai traffic = the "Non-exhaust" factor (brake, tyre and road elements), not exhaust. Rai is PM10 elements (Xact). Wang = Traffic1+Traffic2 and SFC1+SFC2 (VOC). ASAP = "Biomass burning" only. A harmonisation table is still to write.
 
-Fixed now: card wording changed from "95%+" to "about 9 in 10" (`answer_key.text`). Still to do before any submission: rewrite `paper/main.tex` around elevated-call counts with intervals, the PM-only baseline, and the narrower claim; episode-level CV; label threshold sensitivity (1.25x, 2x); spatial radius sensitivity.
+Fixed now: card wording changed from "95%+" to "about 9 in 10" (`answer_key.text`). Done 2026-12-21: `paper/main.tex` rewritten around elevated-call counts with episode intervals, the PM-only baseline and the narrower claim. Label thresholds 1.25x and 2x are in `SIGNAL_REPORT.md`. Still to do before any submission: episode-level CV; spatial radius sensitivity.
 
 ## Burning signal or dirty air? (protocol frozen in commit bdb394f before the run; `SIGNAL_REPORT.md`)
 All planned comparisons are reported. LR trained on Rai only, cutoff 0.95, thresholds 1.25 / 1.5 / 2.0x.
@@ -27,28 +27,32 @@ All planned comparisons are reported. LR trained on Rai only, cutoff 0.95, thres
 - ASAP share of CPCB PM2.5 (the secondary, unit-compatible check) agrees: AUC 0.45 to 0.62, no usable calls.
 
 ## The claim (one sentence)
-Routine regulatory monitors (CPCB hourly PM, CO, NO2, SO2), with no XRF or VOC instrument, can say when
-biomass burning or traffic is elevated, if the model is allowed to say "unsure": trained on one measured
-source-apportionment dataset, it holds up on three it never saw.
+Near a site where sources have been measured, routine government monitors can say when a traffic-related factor is
+elevated. For burning, they mostly say the air is dirtier than usual. Neither ability has been shown to carry to a new
+site without a local reference.
+
+(Replaced 2026-12-21. The earlier claim, that the model "holds up" for burning and traffic on three keys it never saw,
+was too broad.)
 
 ## Why it is new (the cross-field part)
 Source apportionment (PMF on Xact XRF / PTR-MS) is accurate but needs a lab instrument at one site.
 Selective classification (a model that abstains below a confidence cutoff) comes from ML reliability work.
-Applying it here turns 54 cheap stations into a source sensor that is right when it speaks, and
-says how often it speaks (coverage).
+Applying it here, with controls for "is this only dirty air?", shows what routine stations add beyond PM2.5 and where
+that stops.
 
 ## Contributions
 1. A benchmark: 4 published answer keys (Rai 2020 Xact, Wang 2020 PTR-MS at IITD and MRIU, ASAP-Delhi PMF)
    paired hour-by-hour with CPCB data at the nearest stations. Code + pairing public.
 2. The comparison table: ratio rule vs logistic regression vs random forest vs gradient boosting,
-   AUC / balanced accuracy / selective precision and coverage, trained on Rai only.
+   AUC and elevated-call counts with episode intervals, trained on Rai only, against PM2.5-only, gas-only and average-mix controls.
 3. Evidence beyond the table: Rai 2019 temporal hold-out (`NCR_REPORT.md`), 2020 lockdown direction check
    (`LOCKDOWN_REPORT.md`), and the honest negative: the first rule-based engine failed a blind test (`BLIND_REPORT.md`).
 
-## Headline numbers (from BENCHMARK_REPORT.md, all out-of-sample)
-- Burning, logistic regression: AUC 0.91 (Rai held-out weeks), 0.95 (Wang IITD), 0.79 (ASAP), 0.97 (MRIU).
-  At 0.95 confidence: 97.5% / 100% / 88.4% / 99.3% precision at 40% / 32% / 22% / 42% coverage.
-- Traffic, logistic regression: AUC 0.86 / 0.90 / 0.79 (Rai / Wang IITD / MRIU); selective 97.0% / 99.1% / 80.5%.
+## Headline numbers (elevated calls right, cutoff 0.95, trained on Rai)
+- Burning: Rai held-out 81/90, Wang IITD 79/79, ASAP 36/45, MRIU 18/20. Always saying "elevated" is right 32%, 39%,
+  37%, 14% of the time. PM2.5 alone has AUC 0.91 / 0.91 / 0.78 / 0.96 against 0.91 / 0.95 / 0.79 / 0.97 for the full model.
+- Traffic: Rai held-out 84/86, Wang IITD 84/84, MRIU 75/127 (fails).
+- Do not quote the class-balanced figures in `BENCHMARK_REPORT.md` (97.5% / 100% / 88.4% / 99.3%) as call accuracy.
 - The classic single-ratio rule: AUC 0.53 to 0.63, and NO2/PM for traffic points the wrong way at IITD (0.36).
 - Gradient boosting has the highest coverage but its 0.95 calls are much less precise (poorly calibrated
   confidence): a finding for the paper, not a tuning target.
@@ -86,12 +90,14 @@ says how often it speaks (coverage).
 - Student science fairs (IRIS / ISEF track) use the same work; dates come from the organiser only.
 
 ## Found while drafting
-- At MRIU (6-10 km from its input stations) traffic precision falls as the cutoff rises: confidence does not
-  transfer there. Supports the engine's rule of naming traffic only within 5 km of IIT Delhi.
+- **Withdrawn 2026-12-21:** "at MRIU, traffic precision falls as the cutoff rises". That came from class-balanced
+  scoring. Counting elevated calls, it goes from 43% (cutoff 0.50) to 59% (0.95) and 63% (0.97), then 55% (0.99). The
+  conclusion stands for a simpler reason: traffic calls at MRIU are not reliable at any cutoff, so the engine still
+  names traffic only within 5 km of IIT Delhi.
 
 ## Next steps
 1. Read the closest prior paper and 5 cited-by papers; fill Related work.
-2. Draft 4 pages (CCAI workshop length): intro, data pairing, method, the table, threats.
+2. Check the PDF built by CI, then cut to the length of the chosen venue.
 3. Send the draft to Dr Gani with the outreach email: ask for feedback and, if he thinks it is ready, arXiv endorsement.
 4. Post to arXiv with the repo link and the exact commit that produced the table.
 
@@ -102,3 +108,18 @@ says how often it speaks (coverage).
 - Result: BTX does not add burning signal by the pre-set rule (needed +0.05 AUC and >= 0.70 on Rai and one more key). Absolute, Rai, UP 1.5: Full 0.93, Full + BTX 0.94. Share stays near chance with BTX.
 - Dominance (target C) is untestable with Rai as the training key: burning is never Rai's largest factor. In Wang's VOC solution burning is largest on 464 of 1041 hours, in ASAP's on 61 of 424, so a dominance test needs a protocol that trains on a key where it happens.
 - Paper framing: this is a measurement limit of the routine network for burning, not a modelling gap.
+
+## Average mix, Kanpur and black carbon (2026-12-20)
+
+Protocol in the `kanpur.py` docstring, written before any model was scored. Reports: `KANPUR_REPORT.md` and
+`SHARE_LOCAL_REPORT.md` (exploratory). Kanpur data: Chakraborty et al. 2026, https://zenodo.org/records/24308604, CC BY 4.0.
+
+- **Average-mix baseline** (trained inside each key): burning share beats it on Rai, Wang IITD, MRIU and Kanpur organic,
+  not on ASAP or Kanpur elemental. Traffic share beats it only on Rai and Kanpur organic.
+- **Delhi model on Kanpur: did not pass.** Burning AUC 0.94 (elemental) and 0.96 (organic), but 8/9 and 10/10 calls in
+  only 4 and 3 episodes (the rule needed 5). PM2.5 alone gets 0.90 and 0.91. No confident traffic calls.
+- **Black carbon: no gain** for burning share (organic 0.87 to 0.86, elemental 0.49 to 0.48).
+- **Exploratory:** trained at the same site, chemistry predicts burning share better than the hour of day on 3 of 6 keys.
+  So "Kaun cannot tell when burning is a bigger part of the mix" (above) holds for the Rai-trained model, not for routine
+  inputs in general. The Delhi model's ranking of Kanpur organic burning share is reversed (AUC 0.09).
+- Limits: 12 days, one site, low-cost sensors, no PM10 or NO, so a reduced model was tested, not the live one.

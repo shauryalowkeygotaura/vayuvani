@@ -113,3 +113,9 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - New finding: at MRIU traffic precision falls as the cutoff rises (confidence does not transfer 6-10 km away). Overlap with Rai training: Wang IITD 439/983 h, ASAP 138/327 h (stated in Limitations).
 - PR #11 and #12 merged.
 - Dr Gani already replied 25 Nov (Notes/todos.md): end of semester, asked to email again in early March 2027 in the SAME thread. The new-thread Gmail draft was deleted; send the paper then, as the reply, with the MRIU/away-from-IITD results as the new thing.
+
+## 2026-12-21: paper rewritten around the narrower claim (uncommitted, branch `kanpur-soot-baseline`)
+- `paper/main.tex`, Figure 1, `docs/PAPER.md`, `docs/KAUN.md`: elevated-call counts with episode intervals, PM2.5-only and gas-only controls, average mix, Kanpur (did not pass), black carbon (no gain).
+- Withdrawn: "MRIU traffic precision falls as the cutoff rises" (class-balancing artefact; see `docs/PAPER.md`).
+- Verified: table cells match the reports; citations, refs and table columns check out; validation tests pass. Not verified: PDF compile (CI does it on push).
+- Next: push to build the PDF, proofread it, then episode-level CV and radius sensitivity.
