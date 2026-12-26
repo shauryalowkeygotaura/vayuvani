@@ -1,9 +1,9 @@
 """
 Score the exact fire pins. Rules: SITE_RULES.md, part D.
 
-    python -m attribution.ingest.sentinel .kaun_state/t24.json 2024-10-01 2024-11-30
-    python -m attribution.ingest.sentinel .kaun_state/t26.json 2026-04-01 2026-05-31
-    doppler run -- python -m attribution.validation.pins_eval viirs|burned|look|spread
+    python -m attribution.ingest.sentinel .kaun_state/r23.json 2023-10-01 2023-11-30
+    python -m attribution.ingest.sentinel .kaun_state/r25.json 2025-04-01 2025-05-31
+    python -m attribution.validation.pins_eval viirs|burned|look|spread
 """
 
 import os
@@ -18,9 +18,9 @@ import numpy as np
 from ..engine import places
 from ..ingest import sentinel
 from ..engine.pins import is_fire
-from .site_data import DIR, NCR_BOX
+from .site_data import DIR
 
-SEASONS = {".kaun_state/t24.json": ("2024-10-01", "2024-11-30"), ".kaun_state/t26.json": ("2026-04-01", "2026-05-31")}
+SEASONS = {".kaun_state/r23.json": ("2023-10-01", "2023-11-30"), ".kaun_state/r25.json": ("2025-04-01", "2025-05-31")}
 SAMPLE, SEED = 200, 7
 
 
@@ -30,15 +30,12 @@ def load():
 
 
 def _fires():
-    """NCR fires for 2024 are on disk; spring 2026 comes from the near-real-time archive."""
-    from ..ingest import firms
+    """The two satellites' own archive for past years, the shipped snapshot for the last 365 days."""
+    from ..ingest import heat
     with open(DIR / "fires.pkl", "rb") as f:
         rows = pickle.load(f)["ncr"]
-    a, b = (datetime.fromisoformat(x) for x in SEASONS[".kaun_state/t26.json"])
-    jobs = [((a + timedelta(days=d)).date().isoformat(), s) for d in range(0, (b - a).days + 1, 5)
-            for s in ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT")]
-    with ThreadPoolExecutor(4) as ex:
-        return rows + [f for r in ex.map(lambda j: firms.fetch(5, j[0], (j[1],), NCR_BOX, None, True), jobs) for f in r]
+    snap = heat.snapshot()
+    return rows + heat.detections(snap, [], datetime.fromisoformat(snap["built"] + "T23:59:59+00:00"))
 
 
 def viirs():

@@ -13,10 +13,16 @@ BLOCK = 50                       # 1 km
 CLOUD = (3, 8, 9, 10)            # scene classes: shadow and cloud
 MAX_CLOUD, HAZE = 0.3, 3000      # skip a 1 km block that is this cloudy, or this bright in band 12
 MAX_PIXELS = 400                 # larger than 16 ha is haze or a sensor fault, not one fire
+CHANGE = 2.2                     # times its usual brightness; a sunlit factory roof stays near 1
+
+
+def is_hot(p: dict) -> bool:
+    return p["excess"] >= FIRE_EXCESS and p["b12"] >= FIRE_NIR * p["nir"]
 
 
 def is_fire(p: dict) -> bool:
-    return p["excess"] >= FIRE_EXCESS and p["b12"] >= FIRE_NIR * p["nir"]
+    """Hot now, on ground that was not. `was` and `was_gap` come from ingest/sentinel.py `usual`."""
+    return is_hot(p) and p.get("was") is not None and p["b12"] >= CHANGE * p["was"] and p["was_gap"] <= 0
 
 
 def _blocks(a, fn):

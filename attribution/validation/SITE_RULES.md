@@ -132,3 +132,16 @@ are painted metal roofs that look the same on every pass.
 - **D3b, blind look:** 40 random pins shuffled with 20 moved pins, unlabelled heat pictures. At least 36 of the 40
   called fire, at most 2 of the 20. The judge is the same assistant that built the detector, so this is a weak check.
 - Published if D1b and D3b pass. Called "burned ground" only if D2b passes too. There is no third round on these seasons.
+
+### Round 2 result (Oct and Nov 2024, Apr and May 2026): fails
+5,587 pins. D1b: 71 matches, 3.7 times the moved pins (needs 5). D2b: 63% darker (needs 65%) against 43%.
+D3b: 19 of 40 called fire (needs 36), 0 of 19 moved pins (one picture did not load). In spring, factory roofs pass the test, and the same
+roofs pass on many days. Useful by-product: 472 spots seen on 3+ days sit a median 3 m from their own centre,
+90% within 17 m. That is repeatability, not absolute accuracy.
+
+### Round 3, the last (written before opening the data: Oct and Nov 2023, Apr and May 2025)
+- **Pin:** round 2, and the spot must have changed. Against the median of its last 3 clear images within 35 days
+  (brightest of 3 by 3 pixels), band 12 is at least 2.2 times as bright, and band 12 minus band 11 was zero or less.
+  No clear earlier image, no pin. Set on 100 pictures from Oct and Nov 2025 and Apr and May 2026.
+- **D1c, D2c, D3c:** same marks as round 2 (5 times with 8 matches; 65% and 12 points; 36 of 40 and at most 2 of 20).
+- Published if D1c and D3c pass; "burned ground" only if D2c passes. If this fails, exact pins are dropped.
