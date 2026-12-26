@@ -93,7 +93,7 @@ def build(rec: dict, root: Optional[str] = None) -> dict:
         f"- Ratios: {json.dumps(ev.get('ratios'))}",
         f"- Factor analysis (PM2.5 shares): {json.dumps(ev.get('nmf_pm25_shares'))}",
         f"- Upwind fires: {json.dumps(ev.get('upwind_fires'))}",
-        f"- Suggested agency: {', '.join(agencies_for(top)) or 'none'}",
+        f"- Suggested agency: {', '.join(agencies_for(top, rec['station_name'])) or 'none'}",
         "",
         "![chart](chart.svg)",
         "",

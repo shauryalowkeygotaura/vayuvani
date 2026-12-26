@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -89,8 +90,6 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     monkeypatch.setenv("KAUN_STORE", "local")
     monkeypatch.setattr("attribution.store.STATE_DIR", str(tmp_path))
     monkeypatch.setattr("attribution.checkpoint.STATE_DIR", str(tmp_path))
-    monkeypatch.setattr("attribution.publish.feed.PUBLIC_DIR", str(tmp_path / "public"))
-    monkeypatch.setattr("attribution.publish.now.PUBLIC_DIR", str(tmp_path / "public"))
     monkeypatch.setattr("reporting.evidence.STATE_DIR", str(tmp_path))
 
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -105,8 +104,28 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "ingest", fake_ingest)
     monkeypatch.setattr(run, "DEFAULT_LOOKBACK_HOURS", 72)  # synthetic spikes are 1-2 days back; keep them in the window at any hour
     monkeypatch.setattr("attribution.ingest.landuse.refresh", lambda store, stations, **k: 0)  # no network in tests
+    monkeypatch.setattr("attribution.ingest.archive.fetch", lambda *a, **k: ([], [], {"found": 0, "missing": 0, "failed": 0}))
+    hours = [now + timedelta(hours=h) for h in range(-24 * 14, 72)]
+    monkeypatch.setattr("attribution.ingest.cams.fetch", lambda stations, **k: [
+        {"station_id": s["id"], "hour": h, "model": 60.0} for s in stations for h in hours])
+    # Fires upwind on a steady west wind, and one place inside the city that burned on six days.
+    from attribution.ingest import aloft
+    def steady(past_days):
+        h = np.arange(np.datetime64(now.replace(tzinfo=None), "h") - 24 * past_days, np.datetime64(now.replace(tzinfo=None), "h"))
+        shape = (h.size, len(aloft.LATS), len(aloft.LONS))
+        return {"hours": h, "u": np.full(shape, 5.0), "v": np.zeros(shape)}
+    monkeypatch.setattr("attribution.ingest.aloft.fetch", steady)
+    monkeypatch.setattr("attribution.ingest.heat.snapshot", lambda: {
+        "built": "2020-01-01", "states": {"Delhi": [[[76.9, 28.4], [77.4, 28.4], [77.4, 28.9], [76.9, 28.9]]]},
+        "about": [], "detections": []})
+    seen = {"source": "VIIRS_SNPP_NRT", "confidence": "nominal", "frp": 9.0, "daynight": "N", "bearing_from_delhi": 0.0}
+    LocalStore(str(tmp_path / "db")).upsert("fire_points", [
+        {**seen, "latitude": 28.7, "longitude": 77.2, "dist_km": 9.0, "acq_time": (now - timedelta(days=d, hours=1)).isoformat()}
+        for d in (0, 2, 4, 6, 8, 10)])
     args = type("A", (), {"skip_preflight": True})()
     assert run.hourly(args) == 0
+    heat_rows = [r for r in LocalStore(str(tmp_path / "db")).select("complaint_queue") if r["kind"] == "heat"]
+    assert len(heat_rows) == 1 and "MCD" in heat_rows[0]["agencies"] and heat_rows[0]["status"] == "pending"
 
     import json
     feed = json.loads((tmp_path / "public" / "data" / "latest.json").read_text())
@@ -114,6 +133,12 @@ def test_hourly_end_to_end_offline(tmp_path, monkeypatch):
     assert all(a["confidence"] in ("low", "medium", "high") for a in feed["attributions"])
     now_feed = json.loads((tmp_path / "public" / "data" / "now.json").read_text())
     assert now_feed["stations"] and all(s["aqi"] for s in now_feed["stations"])
+    data = {n: json.loads((tmp_path / "public" / "data" / f"{n}.json").read_text(encoding="utf-8"))
+            for n in ("today", "forecast", "reports", "heat")}
+    assert [p["days"] for p in data["heat"]["places"]] == [6] and data["today"]["farm_smoke"]["level"] == "little"
+    assert data["today"]["health"]["status"] == "ok" and data["forecast"]["stations"]
+    assert data["reports"]["cards"]
+    assert all((tmp_path / "public" / "r" / f"{c['id']}.html").exists() for c in data["reports"]["cards"])
     ck = Checkpoint(str(tmp_path / "checkpoint.json"))
     assert ck.get("ingest") == now and ck.get("publish") == now
     q = LocalStore(str(tmp_path / "db")).select("complaint_queue")

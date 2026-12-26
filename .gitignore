@@ -6,6 +6,7 @@ __pycache__/
 .kaun_state/
 public/data/
 public/evidence/
+public/r/
 .pytest_cache/
 .venv/
 supabase/.temp/

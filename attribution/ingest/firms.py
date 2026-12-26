@@ -58,7 +58,7 @@ def _confidence(raw: str) -> Optional[str]:
     return "low" if v < 30 else "high" if v >= 80 else "nominal"
 
 
-def parse_csv(text: str, source: str) -> list[dict]:
+def parse_csv(text: str, source: str, radius_km: Optional[float] = FIRE_RADIUS_KM) -> list[dict]:
     if not text.strip():
         return []
     reader = csv.DictReader(io.StringIO(text))
@@ -75,7 +75,7 @@ def parse_csv(text: str, source: str) -> list[dict]:
         except (KeyError, ValueError):
             continue
         dist = haversine_km(DELHI_LAT, DELHI_LON, lat, lon)
-        if dist > FIRE_RADIUS_KM:
+        if radius_km is not None and dist > radius_km:
             continue
         out.append({
             "source": source, "latitude": lat, "longitude": lon, "acq_time": acq,
@@ -99,12 +99,17 @@ ARCHIVE_SOURCES = ("VIIRS_SNPP_SP", "MODIS_SP")  # standard-processing archive f
 
 
 def fetch(day_range: int = FIRMS_DAY_RANGE, date: Optional[str] = None,
-          sources: tuple = FIRMS_SOURCES) -> list[dict]:
-    """date: optional YYYY-MM-DD start for historical pulls (use ARCHIVE_SOURCES)."""
+          sources: tuple = FIRMS_SOURCES, box: tuple = FIRMS_BBOX,
+          radius_km: Optional[float] = FIRE_RADIUS_KM, strict: bool = False) -> list[dict]:
+    """
+    date: optional YYYY-MM-DD start for historical pulls (use ARCHIVE_SOURCES).
+    box is west, south, east, north. strict raises on a failed source instead of
+    skipping it, so a study cannot mistake a missing file for a day with no fires.
+    """
     key = os.environ.get("FIRMS_MAP_KEY", "").strip()
     if not key:
         raise http.AuthError("FIRMS_MAP_KEY not set")
-    bbox = ",".join(str(v) for v in FIRMS_BBOX)
+    bbox = ",".join(str(float(v)) for v in box)
     fires: list[dict] = []
     if date is not None:
         datetime.strptime(date, "%Y-%m-%d")  # whitelist: must be a real date
@@ -115,10 +120,12 @@ def fetch(day_range: int = FIRMS_DAY_RANGE, date: Optional[str] = None,
         except (http.AuthError, http.RateLimited):
             raise
         except http.ExternalError as e:
+            if strict:
+                raise
             logger.warning(f"FIRMS {src}: {e}")
             continue
         if "invalid" in text[:80].lower() and "map_key" in text[:80].lower():
             raise http.AuthError(f"FIRMS rejected MAP_KEY: {text[:80]!r}")
-        fires.extend(parse_csv(text, src))
-    logger.info(f"FIRMS: {len(fires)} fire points within {FIRE_RADIUS_KM:.0f} km")
+        fires.extend(parse_csv(text, src, radius_km))
+    logger.info(f"FIRMS: {len(fires)} fire points")
     return fires

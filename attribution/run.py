@@ -20,7 +20,7 @@ import pandas as pd
 
 from . import http, regions
 from .checkpoint import Checkpoint
-from .config import DEFAULT_LOOKBACK_HOURS, MAX_BACKFILL_HOURS, NMF_WINDOW_DAYS, PUBLIC_DIR, REGION
+from .config import DEFAULT_LOOKBACK_HOURS, FARM_BBOX, FIRE_RADIUS_KM, MAX_BACKFILL_HOURS, NMF_WINDOW_DAYS, REGION, STATE_DIR
 from .store import LocalStore, get_store
 
 logger = logging.getLogger("kaun")
@@ -103,7 +103,7 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
         fires = firms.fetch(day_range=min(5, max(1, (until - since).days)), date=since.strftime("%Y-%m-%d"),
                             sources=firms.ARCHIVE_SOURCES)
     else:
-        fires = firms.fetch()
+        fires = firms.fetch(box=FARM_BBOX, radius_km=None)
     store.upsert("fire_points", fires)
     return {"stations": len(all_stations), "obs": len(obs), "wind": len(w), "fires": len(fires)}
 
@@ -134,19 +134,27 @@ def _this_region(df: pd.DataFrame, stations: dict[str, dict]) -> pd.DataFrame:
     return df.loc[df["station_id"].isin(set(stations))]
 
 
-def attribute(store, now: datetime, since: datetime) -> list[dict]:
-    from .engine import attribute as engine
-
+def load_frames(store, now: datetime) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
+    """(stations, obs, wind) for the engine's window. Read once per run: this is most of the database traffic."""
     start = (now - timedelta(days=NMF_WINDOW_DAYS + 1)).isoformat()
     stations = load_stations(store)
     obs = _this_region(_frame(store.select("hourly_obs", {"hour": f"gte.{start}"})), stations)
     wind = _this_region(_frame(store.select("wind_obs", {"hour": f"gte.{start}"})), stations)
-    fires = store.select("fire_points", {"acq_time": f"gte.{(now - timedelta(days=3)).isoformat()}"})
+    return stations, obs, wind
+
+
+def attribute(store, now: datetime, since: datetime, frames: tuple = None) -> list[dict]:
+    from .engine import attribute as engine
+
+    stations, obs, wind = frames or load_frames(store, now)
+    fires = store.select("fire_points", {"acq_time": f"gte.{(min(now, since) - timedelta(days=3)).isoformat()}"})
     for f in fires:
         if "bearing_from_delhi" not in f or f["bearing_from_delhi"] is None:
             from .config import DELHI_LAT, DELHI_LON
             from .ingest.firms import bearing_deg
             f["bearing_from_delhi"] = bearing_deg(DELHI_LAT, DELHI_LON, float(f["latitude"]), float(f["longitude"]))
+    # fire_points also holds west Punjab for the smoke estimate; the engine's rules were set on 300 km.
+    fires = [f for f in fires if f.get("dist_km") is None or float(f["dist_km"]) <= FIRE_RADIUS_KM]
     from .ingest import landuse
     recs = engine.run(obs, wind, fires, stations, since=pd.Timestamp(since),
                       landuse=landuse.load(store))
@@ -154,16 +162,89 @@ def attribute(store, now: datetime, since: datetime) -> list[dict]:
     return recs
 
 
-def publish(store, now: datetime, run_meta: dict, root: str = None) -> list[str]:
-    from .publish import feed
+def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tuple = None) -> list[str]:
+    from .publish import board, feed, share, today
     from .publish import now as now_feed
 
-    stations = load_stations(store)
-    rows = store.select("attributions", {"window_start": f"gte.{(now - timedelta(days=8)).isoformat()}"})
+    stations, obs, wind = frames or load_frames(store, now)
+    rows = feed.distinct(store.select("attributions", {"window_start": f"gte.{(now - timedelta(days=8)).isoformat()}"}))
     paths = feed.write(feed.build(rows, stations, now=now, run_meta=run_meta), root=root)
-    obs = _frame(store.select("hourly_obs", {"hour": f"gte.{(now - timedelta(hours=26)).isoformat()}"}))
     paths.append(now_feed.write(now_feed.build(obs, stations, now=now), root=root))
+    city = today.build(obs, wind, rows, stations, now=now)
+    city["farm_smoke"] = _farm_smoke(store, now)
+    paths.append(today.write(city, root=root))
+    if REGION["id"] == regions.DEFAULT:
+        paths.append(_heat(store, now, run_meta, root))
+    paths += _forecast(stations, obs, now, root)
+
+    month = f"gte.{(now - timedelta(days=board.WINDOW_DAYS + 1)).isoformat()}"
+    known = [r for r in feed.distinct(store.select("attributions", {"window_start": month, "confidence": "neq.low"}))
+             if r["station_id"] in stations]
+    reports = board.build(known, store.select("complaint_queue", {"created_at": month, "kind": "eq.citizen"}),
+                          obs, now=now)
+    paths.append(today.write(reports, "reports.json", root=root))
+    logger.info(f"Board: {len(reports['cards'])} cards, {share.write(reports['cards'], root=root)} share pages")
     return paths
+
+
+def _farm_smoke(store, now: datetime):
+    """Is more farm smoke arriving than usual? None when the upper wind is unavailable."""
+    from .engine import smoke
+    from .ingest import aloft
+
+    if REGION["id"] != regions.DEFAULT:
+        return None
+    try:
+        wind = aloft.fetch(past_days=smoke.USUAL_DAYS + 4)
+    except http.ExternalError as e:
+        logger.warning(f"Farm smoke skipped: {e}")
+        return None
+    since = (now - timedelta(days=smoke.USUAL_DAYS + 5)).isoformat()
+    fires = [f for f in store.select("fire_points", {"acq_time": f"gte.{since}"})
+             if str(f.get("source", "")).startswith(smoke.SATELLITES)]
+    for f in fires:
+        f["acq_time"] = pd.Timestamp(f["acq_time"]).tz_convert("UTC").to_pydatetime()
+    return smoke.compared(wind, fires)
+
+
+def _heat(store, now: datetime, run_meta: dict, root: str = None) -> str:
+    """Places that keep burning, and a queued report for any that is hot again."""
+    from .ingest import heat as source
+    from .publish import heat, today
+
+    snap = source.snapshot()
+    live = store.select("fire_points", {"acq_time": f"gte.{snap['built']}T00:00:00+00:00"})
+    feed = heat.build(snap, live, now)
+    run_meta["queued_heat"] = len(heat.enqueue(feed, store, now))
+    return today.write(feed, "heat.json", root=root)
+
+
+def _heal(store, ckpt: Checkpoint, frames: tuple, now: datetime):
+    """Refill thin days; a failure here must not cost the live hours."""
+    from . import heal
+
+    try:
+        return heal.run(store, ckpt, frames[0], frames[1], now)
+    except http.ExternalError as e:
+        logger.warning(f"Heal skipped: {e}")
+        return None
+
+
+def _forecast(stations: dict, obs: pd.DataFrame, now: datetime, root: str = None) -> list[str]:
+    """Forecast and modelled 'now'. The model host being down must not cost the measured feeds."""
+    from .ingest import cams
+    from .publish import forecast, today
+
+    try:
+        rows = cams.fetch([{"id": k, **v} for k, v in stations.items()], past_days=forecast.HISTORY_DAYS)
+        log_path = os.path.join(STATE_DIR, "forecast_log.json")
+        log = forecast.load_log(log_path)
+        payload = forecast.build(stations, rows, obs, now=now, log=log)
+        forecast.save_log(log_path, log)
+        return [today.write(payload, "forecast.json", root=root)]
+    except http.ExternalError as e:
+        logger.warning(f"Forecast skipped: {e}")
+        return []
 
 
 def hourly(args) -> int:
@@ -195,13 +276,20 @@ def hourly(args) -> int:
             logger.warning(f"Land-use refresh skipped: {e}")
 
         a_last = ckpt.get("attribute") or since
-        recs = attribute(store, now, a_last - timedelta(hours=6))
+        fresh = a_last - timedelta(hours=6)
+        frames = load_frames(store, now)
+        healed = _heal(store, ckpt, frames, now)
+        if healed:
+            frames = load_frames(store, now)
+        recs = attribute(store, now, min(fresh, healed or fresh), frames)
+        # Spikes found in refilled days belong on the board, not in an agency's inbox weeks late.
+        recs = [r for r in recs if pd.Timestamp(r["window_end"]) >= pd.Timestamp(fresh)]
         meta["attributions_this_run"] = len(recs)
         ckpt.set("attribute", until)
 
         meta["queued"] = len(queue.enqueue(recs, store=store))
         meta["queued_citizen"] = len(citizen.enqueue_clusters(store=store, now=now))
-        publish(store, now, meta)
+        publish(store, now, meta, frames=frames)
         ckpt.set("publish", until)
     except http.RateLimited as e:
         logger.error(f"Rate limited, stopping; next run resumes from checkpoint: {e}")

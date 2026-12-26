@@ -10,6 +10,7 @@ Rules it enforces (CLAUDE.md, "validate every external response"):
 
 import json
 import logging
+import re
 import time
 from typing import Any, Optional
 
@@ -38,6 +39,14 @@ class BadResponse(ExternalError):
     """Unexpected status, empty body, or unparseable payload."""
 
 
+_KEY = re.compile(r"\b[0-9a-f]{32}\b")
+
+
+def _hide(text) -> str:
+    """FIRMS puts the key in the URL path, so no URL reaches a log or an error unmasked."""
+    return _KEY.sub("KEY", str(text))
+
+
 def _snippet(text: str, n: int = 200) -> str:
     return (text or "")[:n].replace("\n", " ")
 
@@ -58,33 +67,33 @@ def get(
             resp = s.get(url, params=params, headers=headers, timeout=timeout)
         except requests.RequestException as e:
             last_exc = e
-            logger.warning(f"GET {url} network error (attempt {attempt + 1}): {e}")
+            logger.warning(_hide(f"GET {url} network error (attempt {attempt + 1}): {e}"))
             time.sleep(2 ** attempt)
             continue
 
         code = resp.status_code
         if code in (401, 403):
-            raise AuthError(f"{code} from {url}: {_snippet(resp.text)}")
+            raise AuthError(_hide(f"{code} from {url}: {_snippet(resp.text)}"))
         if code in (429, 451):
-            raise RateLimited(f"{code} from {url}: {_snippet(resp.text)}")
+            raise RateLimited(_hide(f"{code} from {url}: {_snippet(resp.text)}"))
         if 500 <= code < 600:
-            last_exc = BadResponse(f"{code} from {url}")
-            logger.warning(f"GET {url} -> {code} (attempt {attempt + 1})")
+            last_exc = BadResponse(_hide(f"{code} from {url}"))
+            logger.warning(_hide(f"GET {url} -> {code} (attempt {attempt + 1})"))
             time.sleep(2 ** attempt)
             continue
         if code != 200:
-            raise BadResponse(f"{code} from {url}: {_snippet(resp.text)}")
+            raise BadResponse(_hide(f"{code} from {url}: {_snippet(resp.text)}"))
         return resp
-    raise BadResponse(f"GET {url} failed after {retries} attempts: {last_exc}")
+    raise BadResponse(_hide(f"GET {url} failed after {retries} attempts: {last_exc}"))
 
 
 def _parse_json(resp: requests.Response, url: str) -> Any:
     if not resp.text.strip():
-        raise BadResponse(f"empty body from {url}")
+        raise BadResponse(_hide(f"empty body from {url}"))
     try:
         return resp.json()
     except (ValueError, json.JSONDecodeError) as e:
-        raise BadResponse(f"non-JSON from {url}: {_snippet(resp.text)}") from e
+        raise BadResponse(_hide(f"non-JSON from {url}: {_snippet(resp.text)}")) from e
 
 
 def get_json(url: str, **kwargs) -> Any:
@@ -106,23 +115,23 @@ def post_json(
             resp = requests.post(url, data=data, headers=headers, timeout=timeout)
         except requests.RequestException as e:
             last_exc = e
-            logger.warning(f"POST {url} network error (attempt {attempt + 1}): {e}")
+            logger.warning(_hide(f"POST {url} network error (attempt {attempt + 1}): {e}"))
             time.sleep(2 ** attempt)
             continue
         code = resp.status_code
         if code in (401, 403):
-            raise AuthError(f"{code} from {url}: {_snippet(resp.text)}")
+            raise AuthError(_hide(f"{code} from {url}: {_snippet(resp.text)}"))
         if code in (429, 451):
-            raise RateLimited(f"{code} from {url}: {_snippet(resp.text)}")
+            raise RateLimited(_hide(f"{code} from {url}: {_snippet(resp.text)}"))
         if 500 <= code < 600:
-            last_exc = BadResponse(f"{code} from {url}")
-            logger.warning(f"POST {url} -> {code} (attempt {attempt + 1})")
+            last_exc = BadResponse(_hide(f"{code} from {url}"))
+            logger.warning(_hide(f"POST {url} -> {code} (attempt {attempt + 1})"))
             time.sleep(2 ** attempt)
             continue
         if code != 200:
-            raise BadResponse(f"{code} from {url}: {_snippet(resp.text)}")
+            raise BadResponse(_hide(f"{code} from {url}: {_snippet(resp.text)}"))
         return _parse_json(resp, url)
-    raise BadResponse(f"POST {url} failed after {retries} attempts: {last_exc}")
+    raise BadResponse(_hide(f"POST {url} failed after {retries} attempts: {last_exc}"))
 
 
 def get_text(url: str, **kwargs) -> str:

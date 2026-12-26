@@ -78,6 +78,18 @@ Cached in `station_landuse` for 30 days and committed as `attribution/ingest/fix
 (`python -m attribution.ingest.landuse snapshot`), so an hourly run never depends on Overpass being up.
 Several Overpass mirrors are tried in turn (the public ones 502 for much of the day).
 
+### Places that keep burning (`ingest/heat.py`, `publish/heat.py`, 2026-12-26)
+A place is a spot where VIIRS saw heat on 5 or more separate days in the past year. `heat.json` lists each
+with coordinates, dates, what the map shows within 300 m, and the agency for the state the point is in.
+A place that is hot again in the last 48 h gets one `complaint_queue` row (kind `heat`) at most once a week.
+Power plants and cremation grounds are listed but never queued. Sending stays behind the gates in
+`reporting/digest.py`. The queue marks these rows high confidence: that means heat at the place, not who or what.
+Refresh the snapshot every few months: `doppler run -- python -m attribution.ingest.heat`.
+
+### Farm smoke (`engine/smoke.py`, `ingest/aloft.py`, 2026-12-26)
+Air is traced back 72 h through 925 hPa wind past satellite fires as far as west Punjab. The site shows only
+more, usual, less or almost none against the past month. That ranking passed its test; a yes/no did not.
+
 ### Regions (`attribution/regions.py`)
 
 `KAUN_REGION` picks the airshed (default `delhi-ncr`; Mumbai, Kolkata, Bengaluru, Chennai, Hyderabad,
@@ -92,6 +104,26 @@ The weights (`fusion.W`) are engineering priors, not fitted values: there is no 
 Every attribution stores each term's contribution (`evidence.fusion.terms`), so you can audit why it chose a
 source. More terms do not mean more truth. Every term has a physical reason to exist, and the backtest is the
 check.
+
+### Public site (`public/`, feeds written by `attribution/run.py publish`)
+
+| File | What | Module |
+|---|---|---|
+| `today.json` | station feed health; city average against the week before, and why | `publish/today.py` |
+| `forecast.json` | PM2.5 range for up to 3 days; modelled stand-in when stations are silent | `publish/forecast.py` |
+| `reports.json` | board cards for 28 days, weekly count per agency | `publish/board.py` |
+| `r/<id>.html`, `.png` | one shareable page and preview image per card | `publish/share.py` |
+
+- `index.html` and `reports.html` read these files only. Voice questions use the browser's own speech engine
+  (Chrome sends audio to Google); there is no server of ours.
+- Cards lead with the measurement and call the source an "unverified guess" (see the deployment gate below).
+- Spikes outside Delhi go to the UP or Haryana pollution board, not to MCD, DPCC or Delhi Traffic Police.
+- **Gaps:** `attribution/heal.py` refills thin days from the OpenAQ archive once they are 4 to 16 days old.
+  Spikes found that way appear on the board but are never queued for an agency.
+- **Outages:** the workflow opens "Station data feed is down" when the median station is 8 h silent, and closes it
+  when data returns.
+
+A named site may not be given as the cause of a reading: that test failed three times (`validation/SITES_REPORT.md`).
 
 ## Setup (one time)
 
@@ -151,6 +183,13 @@ The checkpoint lives in `.kaun_state/checkpoint.json`, carried between runs by `
   sites (map facts). The test also found the factor analysis labelling almost every factor "burning"
   (absolute fine-fraction cut-off); fixed to station-relative, which spread the calls but did not make
   the checks pass.
+- **Farm-fire smoke is almost never detected (backtest, 26 Dec 2026).** The transport rule needs a 24 h mean
+  surface wind of 2 m/s. In Oct-Nov 2025 only 2.1% of spikes had one, so the rule never fired in 2,594 spikes.
+  A zero here means "not tested", not "no stubble smoke". Next: wind at 100 m or higher, with the pass rule
+  written down before scoring (`attribution/validation/SEASON_REPORT.md`).
+- **The PM2.5 outlook is not proven better than "same as the last day".** Average error is lower at every lead
+  (37.7 against 39.7 ug/m3 one day ahead), but every interval includes zero
+  (`attribution/validation/FORECAST_REPORT.md`). The live record is `live_score` in `forecast.json`.
 - **Calm air** gives no direction. The neighbourhood prior then only says what the station is surrounded by.
 - **NMF is not PMF:** no per-reading uncertainties exist for CPCB data. NMF only corroborates.
 - **Firecrackers** have no class; they show up as fine-mode combustion with SO2.
@@ -199,6 +238,20 @@ IIT Delhi therefore name burning only, and say it was 18 of 20 at a second site.
 The burning model is now trained on every answer key (Rai Xact, Wang VOC at IIT Delhi and MRIU, ASAP). When a spike lasts 3 or more hours, it is called at P >= 0.85 instead of 0.95. Trained on 2018 and tested on 2019, those calls were right 99.2% of the time and covered 69% of clear episodes (the old model covered 40%). Traffic stays on Rai only at 0.95, because pooling it fell below 95% on 2019. Reports: `attribution/validation/NCR_REPORT.md`.
 
 During the 2020 lockdown (25 Mar to 14 Apr), the live model's traffic calls fell at 29 of 39 NCR stations. The median share of hours called traffic dropped from 5.6% in 2019 to 0%. That shows the direction is right across NCR, but it is not a precision number (`LOCKDOWN_REPORT.md`).
+
+## First test outside Delhi NCR: Kanpur (2026-12-20)
+
+The live 12-feature model could not be tested, because the public Kanpur data has no PM10 or NO. A reduced model
+(PM2.5 + NO2, CO, SO2, O3) trained at IIT Delhi **did not pass** the transfer rule fixed beforehand.
+
+- Burning: 8/9 and 10/10 elevated calls right (elemental and organic keys), but in only 4 and 3 episodes; the rule needed 5.
+  PM2.5 alone ranks the hours nearly as well (AUC 0.90 and 0.91 against 0.94 and 0.96).
+- Traffic: no confident calls.
+- Adding black carbon did not improve burning-share prediction.
+- 12 winter days at one site, from calibrated low-cost sensors. Not evidence for source verdicts in other regions.
+
+Reports: `attribution/validation/KANPUR_REPORT.md`, `attribution/validation/SHARE_LOCAL_REPORT.md`. Nothing in the live
+engine or the deployment gate below changes because of this test.
 
 ## Deployment gate for source calls (2026-12-14)
 

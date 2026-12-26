@@ -52,6 +52,20 @@ def _as_dict(v):
     return v or {}
 
 
+def distinct(records: list[dict]) -> list[dict]:
+    """
+    One record per spike. A window whose missing hours arrived later is stored
+    again under its new start: keep the longest of any that overlap at a station.
+    """
+    kept: dict[str, list[tuple]] = {}
+    for r in sorted(records, key=lambda r: (-(r.get("n_hours") or 0), str(r["window_start"]))):
+        s, e = (datetime.fromisoformat(str(r[k])) for k in ("window_start", "window_end"))
+        mine = kept.setdefault(r["station_id"], [])
+        if all(e <= a or s >= b for a, b, _ in mine):
+            mine.append((s, e, r))
+    return [r for v in kept.values() for _, _, r in v]
+
+
 def build(records: list[dict], stations: dict[str, dict], now: Optional[datetime] = None,
           run_meta: Optional[dict] = None) -> dict:
     now = now or datetime.now(timezone.utc)

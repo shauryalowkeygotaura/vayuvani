@@ -113,3 +113,24 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - New finding: at MRIU traffic precision falls as the cutoff rises (confidence does not transfer 6-10 km away). Overlap with Rai training: Wang IITD 439/983 h, ASAP 138/327 h (stated in Limitations).
 - PR #11 and #12 merged.
 - Dr Gani already replied 25 Nov (Notes/todos.md): end of semester, asked to email again in early March 2027 in the SAME thread. The new-thread Gmail draft was deleted; send the paper then, as the reply, with the MRIU/away-from-IITD results as the new thing.
+
+## 2026-12-21: paper rewritten around the narrower claim (uncommitted, branch `kanpur-soot-baseline`)
+- `paper/main.tex`, Figure 1, `docs/PAPER.md`, `docs/KAUN.md`: elevated-call counts with episode intervals, PM2.5-only and gas-only controls, average mix, Kanpur (did not pass), black carbon (no gain).
+- Withdrawn: "MRIU traffic precision falls as the cutoff rises" (class-balancing artefact; see `docs/PAPER.md`).
+- Verified: table cells match the reports; citations, refs and table columns check out; validation tests pass. Not verified: PDF compile (CI does it on push).
+- Next: push to build the PDF, proofread it, then episode-level CV and radius sensitivity.
+
+## 2026-12-26: finish pass
+- Found: OpenAQ has had no Indian station data since 05:00 UTC 25 Dec, while hourly runs stayed green. Runs now skip dead stations, the site says the feed is down, and the workflow opens an issue. The CPCB fallback needs a real key.
+- Built: Oct-Nov 2025 backtest (84,089 station-hours, 2,596 spikes), PM2.5 outlook with a live score, gap refill from the archive, report board, share pages, new Hindi/English site with near-me and browser voice, second cron slot with a guard.
+- Fixed: Noida, Ghaziabad and Faridabad spikes were routed to Delhi agencies. Tests could write fake pages into `public/` just before CI published it; tests are now walled off from the site folder and the network.
+- Honest negatives: farm-fire smoke rule cannot fire in winter; the outlook is not proven better than "same as the last day".
+- Verified: full test suite; full run on live reads with writes held in memory (715 attributions, 558 cards, 11 min including a one-time refill); pages checked in Chrome at phone and desktop size. Voice input was not tested with a real microphone.
+- Next: data.gov.in key, then the wind-aloft smoke test.
+
+## 2026-12-26 (later): exact places and farm smoke
+- Built: places that keep burning (satellite heat, coordinates, dates, right state's agency, queued report when hot again), farm smoke from 925 hPa wind, FIRMS key masking in logs.
+- Rules were committed before scoring. Round 1 failed on all three parts. Round 2 on unseen years: burning places pass (23 of 28), farm smoke passes as a ranking only (0.56 on 14 days).
+- Failed and dropped: linking a station's reading to a named site, on PM2.5 and SO2.
+- Snapshot today: 43 places, 8 hot in the last 48 h, 28 of them in Haryana. The busiest had heat on 109 nights in a year (28.74381, 76.9282, Bahadurgarh).
+- Next: a field photo at two or three of these spots, and verified agency addresses.

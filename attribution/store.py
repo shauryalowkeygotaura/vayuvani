@@ -245,7 +245,7 @@ class LocalStore:
             else:
                 series = series.astype(str)
             mask = {
-                "eq": series == val, "gte": series >= val, "lte": series <= val,
+                "eq": series == val, "neq": series != val, "gte": series >= val, "lte": series <= val,
                 "gt": series > val, "lt": series < val,
             }.get(op)
             if mask is None:

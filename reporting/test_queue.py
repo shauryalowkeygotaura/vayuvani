@@ -76,3 +76,18 @@ def test_routing_uses_the_local_part_of_the_cause():
     assert routing_source(rec) == "regional_background"
     assert routing_source({"top_source": "traffic"}) == "traffic"
     assert routing_source({"top_source": "dust", "cause": "{not json"}) == "dust"
+
+
+def test_state_board_routing_never_unlocks_email():
+    assert agencies.agencies_for("traffic", "Sector 11, Faridabad - HSPCB") == ("HSPCB",)
+    assert agencies.agencies_for("regional_background", "Sector 11, Faridabad - HSPCB") == ()
+    assert agencies.recipients("HSPCB", {"MCD": {"verified": True, "emails": ["a@b.in"]}}) == ([], "HSPCB")
+
+
+def test_citizen_report_takes_the_state_of_its_nearest_station():
+    from reporting.citizen import _nearest_station
+    st = [{"name": "Sector 30, Faridabad - HSPCB", "latitude": 28.44, "longitude": 77.32},
+          {"name": "ITO, Delhi - CPCB", "latitude": 28.63, "longitude": 77.24}]
+    at = lambda lat, lon: agencies.agencies_for("biomass_burning", _nearest_station({"latitude": lat, "longitude": lon}, st))
+    assert at(28.42, 77.31) == ("HSPCB",) and at(28.64, 77.23) == ("MCD",)
+    assert _nearest_station({"latitude": 1, "longitude": 1}, []) is None

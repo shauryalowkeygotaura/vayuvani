@@ -9,6 +9,11 @@ Built: `voice/` + `api/` (VAPI webhook), `reporting/` (citizen clusters, daily d
 New manual steps for Shaurya: run migration 003; verify emails in `reporting/contacts.json`; SMTP secrets;
 repo variable `KAUN_AUTO_SEND=1`; Vercel deploy + VAPI assistant + phone number.
 
+## 2026-12-26: where things stand
+- [ ] **Shaurya: a working data.gov.in key.** OpenAQ has received nothing from Indian stations since 05:00 UTC on 25 Dec. The `DATA_GOV_IN_API_KEY` secret is empty, so there is no fallback.
+- [ ] Farm-fire smoke: replace the surface-wind rule with wind at 100 m or higher. Write the pass rule first, then score it on Oct-Nov 2025.
+- [ ] Check `live_score` in `forecast.json` after about 30 days. If it does not beat "same as the last day", drop the outlook.
+
 ## Already done (from Shaurya's laptop, 2026-11-01)
 - [x] Repo secrets set: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_KEY` (verified `role: service_role`), `FIRMS_MAP_KEY` (live-tested HTTP 200), `OPENAQ_API_KEY`, `GROQ_API_KEYS` (2 accounts), `LOG_LEVEL`.
 - [x] GitHub Pages enabled, `build_type=workflow`. URL: https://shauryalowkeygotaura.github.io/vayuvani/ (the site is public even though the repo is private; only `public/data/*` and the page should be deployed, never raw tables or the complaint queue).
@@ -33,12 +38,12 @@ repo variable `KAUN_AUTO_SEND=1`; Vercel deploy + VAPI assistant + phone number.
 - [ ] Keep the existing auto-drop-on-disagreement guard.
 
 ## Step 4: backfill + backtest (Oct-Nov 2025)
-- [ ] `python -m attribution.run backfill --start 2025-10-01 --end 2025-11-30` (checkpointed; resume on 429).
-- [ ] `python -m attribution.validation.backtest --start 2025-10-01 --end 2025-11-30`.
-- [ ] Known events: Diwali 20 Oct 2025 (firecracker/burning signal expected that night), stubble peak window. Report hit/miss honestly.
-- [ ] Compare against CSE's 2025 seasonal shares (stubble 4.9%). Report the gap, don't tune the engine to match it.
+- [x] `python -m attribution.run backfill --start 2025-10-01 --end 2025-11-30` (checkpointed; resume on 429). (2026-12-26: done from the OpenAQ archive instead, `python -m attribution.validation.season fetch`.)
+- [x] `python -m attribution.validation.backtest --start 2025-10-01 --end 2025-11-30`. (2026-12-26: `season run` and `season report`.)
+- [x] Known events: Diwali 20 Oct 2025 (firecracker/burning signal expected that night), stubble peak window. Report hit/miss honestly. (Diwali: hit. Stubble: untestable with the current rule.)
+- [x] Compare against CSE's 2025 seasonal shares (stubble 4.9%). Report the gap, don't tune the engine to match it. (0.0%, a dead test: see SEASON_REPORT.md.)
 - [ ] DSS: there's no public API. List exactly which DSS bulletins/dates Shaurya should transcribe into `attribution/validation/reference/dss_outputs.csv` (keep it short, ~10 dates max), and leave the template.
-- [ ] Write `docs/RESULTS.md`: numbers, charts, and limits. No "beats DSS" claim without DSS rows.
+- [x] Write `docs/RESULTS.md`: numbers, charts, and limits. No "beats DSS" claim without DSS rows. (No charts.)
 
 ## Step 5: harden the weak classes
 - [ ] "Industry" rests on SO2 only and "dust" on the PM2.5/PM10 ratio only. Add a second signal for each or keep them capped at low/medium confidence. Document which.
@@ -66,8 +71,8 @@ repo variable `KAUN_AUTO_SEND=1`; Vercel deploy + VAPI assistant + phone number.
 - [ ] Calibration plan for co-location at the R K Puram DPCC station.
 
 ## Step 9: polish (only after 1-8)
-- [ ] Public page: mobile-first, Hindi/English toggle, "how this works + limits" section. Lighthouse check if a browser is available.
-- [ ] `README.md` rewrite: what Kaun is, screenshot, how to run, limits.
+- [x] Public page: mobile-first, Hindi/English toggle, "how this works + limits" section. Lighthouse check if a browser is available. (2026-12-26. Lighthouse not run.)
+- [x] `README.md` rewrite: what Kaun is, screenshot, how to run, limits. (No screenshot.)
 - [ ] Open GitHub issues for anything left unfinished, one issue per item, with exact next steps.
 
 ---
@@ -101,11 +106,11 @@ Rules for this run:
 - [ ] `--selftest` mode with text in/out so tests run without audio. Retire `voice/vapi.py`, `voice/assistant.json`, `voice/setup_vapi.py` and `api/vapi.py` to `legacy/`.
 
 ## Step 11: public report board (primary reporting)
-- [ ] `public/reports.html` (+ link from the map): one card per high/medium attribution and per citizen-report cluster: station, time window, source + confidence, responsible agency, evidence pack (SVG chart + numbers), status (open / repeated / resolved-by-data when the spike stops recurring).
-- [ ] Per-agency pages (`reports.html?agency=MCD`) and a weekly summary ("MCD: 14 burning spikes in East Delhi, 9 repeated at the same station").
-- [ ] Data from `public/data/reports.json`, written by the hourly run. Caller numbers stay hashed; never publish raw phone numbers or free-text that could identify a caller.
-- [ ] Share-friendly: each card has a permalink and an OG image so it can be posted on X/WhatsApp by Shaurya (posting stays manual).
-- [ ] Email digest code stays but is opt-in; the board must work with zero secrets.
+- [x] `public/reports.html` (+ link from the map): one card per high/medium attribution and per citizen-report cluster: station, time window, source + confidence, responsible agency, evidence pack (SVG chart + numbers), status (open / repeated / resolved-by-data when the spike stops recurring). (2026-12-26)
+- [x] Per-agency pages (`reports.html?agency=MCD`) and a weekly summary ("MCD: 14 burning spikes in East Delhi, 9 repeated at the same station"). (2026-12-26)
+- [x] Data from `public/data/reports.json`, written by the hourly run. Caller numbers stay hashed; never publish raw phone numbers or free-text that could identify a caller. (2026-12-26)
+- [x] Share-friendly: each card has a permalink and an OG image so it can be posted on X/WhatsApp by Shaurya (posting stays manual). (2026-12-26)
+- [x] Email digest code stays but is opt-in; the board must work with zero secrets. (2026-12-26)
 
 ## Decisions 2026-11-13 (Shaurya): the cause, not the share
 
@@ -145,10 +150,13 @@ after every change and append the table to the report.
 
 ### 12c. Better method
 - [ ] **Use the network, not one station.** For each spike, fit which OSM source (or source class at a location) best explains the pattern of excesses across ALL stations given the wind field: a Gaussian-plume / footprint inversion over the land-use inventory. A real source lights up the downwind stations in order; a single-station ratio cannot see that. This is the biggest expected gain.
+  - Tried 2026-12-26 as a wind test per named site (PM2.5 and SO2, 9 months): finds a fake plume over 80% of the time, links no real site. See `attribution/validation/SITES_REPORT.md`. Do not re-cut it; it needs monitors within 1 km of a site.
+- [x] Exact places from satellite heat, with a queued report when one is hot again. (2026-12-26)
+- [x] Farm smoke from wind 750 m up, shown as more or less than usual. (2026-12-26)
 - [ ] Hour-of-week baseline (weekday vs Sunday) instead of same-hour.
 - [ ] Learn the fusion weights from the labelled set (logistic regression over the term contributions) instead of hand priors; calibrate probabilities (isotonic) on held-out labels.
 - [ ] **Abstain:** publish a local source only when calibrated P(source) >= the threshold that gives >= 95% precision on held-out labels; else "unclear". Cards and phone line show "unclear" honestly.
-- [ ] Until 12a has labels: cards tag the local source "unverified" and lead with the measured parts (spike, local vs region-wide split, stagnation numbers, named sites).
+- [x] Until 12a has labels: cards tag the local source "unverified" and lead with the measured parts (spike, local vs region-wide split, stagnation numbers, named sites). (2026-12-26)
 
 ### Done when
 - Blind test passes the twins check and at least 3 of the witness checks (p < 0.05).

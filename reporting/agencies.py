@@ -5,6 +5,9 @@ Routing (PLAN.md Phase 4): open burning -> MCD, industry -> DPCC, congestion ->
 Delhi Traffic Police, construction/road dust -> DPCC. Each item has ONE
 primary agency so a report is sent once, not duplicated across inboxes.
 
+Those are Delhi bodies. For a place in another state the item goes to that
+state's pollution control board (UPPCB, HSPCB), whatever the source.
+
 Recipients come from reporting/contacts.json; only verified addresses are
 returned. If the primary agency has none, the CPCB central air-complaint
 intake is used (when verified) and the report names the intended agency.
@@ -13,6 +16,7 @@ KAUN_AGENCY_CONTACTS (JSON) can override contacts.json from a secret.
 
 import json
 import os
+import re
 from typing import Optional
 
 PRIMARY_AGENCY = {
@@ -29,9 +33,24 @@ HERE = os.path.dirname(__file__)
 MIN_LOCAL_SHARE_TO_ROUTE = 0.4
 
 
-def agencies_for(source: Optional[str]) -> tuple[str, ...]:
+# Station names end in the board that runs them; CPCB, IMD and IITM run stations in every state.
+_BOARD = re.compile(r"-\s*([A-Z]{2,4}PCB)\s*$")
+_NCR_TOWNS = (("UPPCB", re.compile(r"\b(Noida|Ghaziabad|Loni|Meerut|Hapur|Bulandshahr|Baghpat)\b", re.I)),
+              ("HSPCB", re.compile(r"\b(Faridabad|Gurugram|Gurgaon|Bahadurgarh|Ballabgarh|Manesar|Sonipat|Rohtak)\b", re.I)))
+
+
+def state_board(place: Optional[str]) -> Optional[str]:
+    """The state pollution board for a station outside Delhi, else None."""
+    m = _BOARD.search(place or "")
+    if m and m.group(1) != "CPCB":
+        return m.group(1)
+    return next((board for board, towns in _NCR_TOWNS if towns.search(place or "")), None)
+
+
+def agencies_for(source: Optional[str], place: Optional[str] = None) -> tuple[str, ...]:
+    """place: station name. Without it, Delhi is assumed."""
     a = PRIMARY_AGENCY.get(source or "")
-    return (a,) if a else ()
+    return (state_board(place) or a,) if a else ()
 
 
 def routing_source(rec: dict) -> Optional[str]:

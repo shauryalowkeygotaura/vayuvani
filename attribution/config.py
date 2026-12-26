@@ -24,6 +24,8 @@ FIRMS_BBOX = (
     round(DELHI_LON + FIRE_RADIUS_KM / _KM_PER_DEG_LON, 2),   # east
     round(DELHI_LAT + FIRE_RADIUS_KM / 111.0, 2),             # north
 )
+# Wider than FIRE_RADIUS_KM: west Punjab, where most straw burns, is 300 to 450 km out (engine/smoke.py).
+FARM_BBOX = (71.5, 25.9, 81.0, 33.0)
 FIRMS_SOURCES = ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "MODIS_NRT")
 FIRMS_DAY_RANGE = 2
 
