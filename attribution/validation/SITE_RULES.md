@@ -118,3 +118,17 @@ Seen while designing: eight places, 15 Oct to 26 Dec 2026. Deciding data: Oct an
 - **Precision claim:** from pins of fixed hot sites seen on 3+ days, the spread of the pin (median distance to
   its own centre). The site may state that figure plus the ESA geolocation error, never 5 m.
 - If D1 fails, no pin is published. If only D2 fails, pins are published without the word "field".
+
+### Round 1 result (Oct and Nov 2025): fails
+3,783 pins. Same-day VIIRS match 0.3%, 4.2 times the moved pins (needs 5) and only 12 matches. Ground darker
+afterwards 59% (needs 70%), moved pins 48%. Pictures showed why: weak pins are roof edges, and about 40% of pins
+are painted metal roofs that look the same on every pass.
+
+### Round 2 (written before opening the data: Oct and Nov 2024, Apr and May 2026)
+- **Pin:** as before, but band 12 must beat band 11 by 2,000 and be at least twice band 8A at the brightest pixel.
+- **D1b:** same-day VIIRS within 500 m at least 5 times the moved pins, with at least 8 matches.
+- **D2b:** the pin pixel itself darker in band 8A than its ring, next clear image: at least 65% of 200 pins, and at
+  least 12 points above moved pins.
+- **D3b, blind look:** 40 random pins shuffled with 20 moved pins, unlabelled heat pictures. At least 36 of the 40
+  called fire, at most 2 of the 20. The judge is the same assistant that built the detector, so this is a weak check.
+- Published if D1b and D3b pass. Called "burned ground" only if D2b passes too. There is no third round on these seasons.
