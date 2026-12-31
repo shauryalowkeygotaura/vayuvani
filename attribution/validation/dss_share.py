@@ -22,12 +22,20 @@ DIR = Path(STATE_DIR) / "dss_share"
 LAT, LON = 28.6315, 77.2167
 START, END = date(2021, 10, 2), date(2022, 2, 26)
 WINTER = pd.Timestamp("2021-12-01")
-CORE_KM, EDGE_KM, SECTOR, MIN_WIND, MIN_STEADY = 10, 20, 45, 2.0, 0.5
+CORE_KM, EDGE_KM, FAR_KM, SECTOR, MIN_WIND, MIN_STEADY = 10, 20, 70, 45, 2.0, 0.5
+OUTSIDE = [                # round 2: stations beyond Delhi's border that the repo does not otherwise use
+    ("sonipat", "Murthal, Sonipat - HSPCB", 29.0272, 77.0621, 10906),
+    ("baghpat", "New Collectorate, Baghpat - UPPCB", 28.9748, 77.2134, 6979),
+    ("manesar", "Sector-2 IMT, Manesar - HSPCB", 28.3607, 76.9361, 6953),
+    ("dharuhera", "Municipal Corporation Office, Dharuhera - HSPCB", 28.2068, 76.7997, 6949),
+    ("meerut", "Jai Bhim Nagar, Meerut - UPPCB", 28.9536, 77.7623, 6976),
+]
 HOURS = (18, 12)          # hours a station-day needs; the second only if the first leaves under 60 days
 
 
 def fetch(meta: str) -> None:
     st = json.loads(Path(meta).read_text(encoding="utf-8"))["stations"]
+    st += [dict(zip(("id", "name", "latitude", "longitude", "openaq_location_id"), s)) for s in OUTSIDE]
     DIR.mkdir(parents=True, exist_ok=True)
     archive.MIN_SAMPLES = 1        # amendment 1: these months hold about two samples an hour, not four
     obs, _, stats = archive.fetch(st, START, END, cache=str(DIR / "files"))
@@ -63,7 +71,8 @@ def weather(h: pd.DataFrame) -> pd.DataFrame:
 def place(st: pd.DataFrame) -> pd.DataFrame:
     dy, dx = (st.latitude - LAT) * 111.0, (st.longitude - LON) * 111.0 * np.cos(np.radians(LAT))
     return pd.DataFrame({"km": np.hypot(dx, dy).values, "deg": (np.degrees(np.arctan2(dx, dy)) % 360).values,
-                         "noida": st.name_.str.contains("Noida").values}, index=st.id.values)
+                         "noida": st.name_.str.contains("Noida").values,
+                         "delhi": st.name_.str.contains("Delhi").values}, index=st.id.values)
 
 
 def table(pm: pd.DataFrame, w: pd.DataFrame, pos: pd.DataFrame, dss: pd.Series) -> pd.DataFrame:
@@ -75,7 +84,7 @@ def table(pm: pd.DataFrame, w: pd.DataFrame, pos: pd.DataFrame, dss: pd.Series) 
             continue
         m = w.loc[day]
         off = np.abs((pos.deg - m.from_deg + 180) % 360 - 180)
-        core, up = r[pos.km <= CORE_KM].dropna(), r[(pos.km >= EDGE_KM) & (off <= SECTOR)].dropna()
+        core, up = r[pos.km <= CORE_KM].dropna(), r[pos.km.between(EDGE_KM, FAR_KM) & ~pos.delhi & (off <= SECTOR)].dropna()
         if m.speed < MIN_WIND or m.steady < MIN_STEADY or len(core) < 5 or len(up) < 1:
             continue
         c, u = core.median(), up.median()

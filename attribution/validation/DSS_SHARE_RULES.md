@@ -47,3 +47,9 @@ The scorer found no usable day. For these months the archive holds about two sam
 Only sample counts were looked at. Changes:
 - An hour counts with one sample.
 - A station-day still needs 18 hours. If that leaves fewer than 60 usable days it is 12 hours, chosen on the day count alone. Under 60 again: not scored.
+
+## Round 2 (2026-12-31, after round 1's control failed; DSS still not compared with any reading)
+Round 1's upwind stations inside Delhi were dirty in every wind. One change, made on geography alone:
+- **Edge:** stations outside Delhi's border, 20 to 70 km from the centre. This drops Narela, Alipur, Bawana and Najafgarh and adds Sonipat, Baghpat, Manesar, Dharuhera and Meerut, whose readings have not been looked at. Bahadurgarh, Ghaziabad, Greater Noida, Faridabad and Ballabgarh stay, and were seen in round 1.
+
+Control, statistic, pass and fail rules are unchanged. This is the last attempt on these days: if the control fails again, DSS stays untested.

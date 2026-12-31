@@ -20,11 +20,12 @@ def test_shared_wind_alone_is_not_a_link_but_a_real_one_is_found():
     assert d.partial(real) > .5
 
 
-def test_upwind_is_the_side_the_wind_comes_from():
+def test_upwind_is_the_side_the_wind_comes_from_and_outside_delhi():
     day = pd.Timestamp("2021-10-05")
-    pos = pd.DataFrame({"km": [2.0] * 5 + [25, 25], "deg": [0.0] * 5 + [315, 135], "noida": [False] * 6 + [True]},
-                       index=list("abcdeNS"))
-    pm = pd.DataFrame([[100.0] * 5 + [60, 120]], index=[day], columns=pos.index)
+    pos = pd.DataFrame({"km": [2.0] * 5 + [25, 25, 25], "deg": [0.0] * 5 + [315, 135, 315],
+                        "noida": [False] * 6 + [True, False], "delhi": [True] * 5 + [False, False, True]},
+                       index=list("abcdeNSD"))
+    pm = pd.DataFrame([[100.0] * 5 + [60, 120, 500]], index=[day], columns=pos.index)
     hours = pd.date_range(day, periods=24, freq="h").strftime("%Y-%m-%dT%H:%M")
     w = d.weather(pd.DataFrame({"time": hours, "wind_speed_100m": 4.0, "wind_direction_100m": [310, 320] * 12,
                                 "boundary_layer_height": 300.0}))
