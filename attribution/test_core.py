@@ -325,3 +325,26 @@ def test_cpcb_units_never_checked_are_not_stored(tmp_path, monkeypatch):
     run.ingest(store, ck, U - timedelta(hours=6), U)
     _ingest_env(monkeypatch, [], lambda: (rows, st))
     assert run.ingest(store, ck, U - timedelta(hours=6), U)["obs"] == 0
+
+
+def test_hours_delivered_after_an_outage_are_fetched(tmp_path, monkeypatch):
+    # The feed stopped 20 h ago; runs carried on, so the window is only 4 h. Now the station is back.
+    from attribution.ingest import openaq
+    real, asked = openaq.fetch_hourly, []
+    _ingest_env(monkeypatch, [{"station_id": "a", "hour": U - timedelta(hours=20), "pm25": 90.0}],
+                lambda: ([], []))
+    store, ck = LocalStore(str(tmp_path / "db")), Checkpoint(str(tmp_path / "c.json"))
+    run.ingest(store, ck, U - timedelta(hours=24), U - timedelta(hours=16))
+
+    def sensor(sid, since, until):
+        asked.append(since)
+        return {"results": [{"value": 80, "period": {"datetimeFrom": {"utc": (U - timedelta(hours=i, minutes=30)).isoformat()}}}
+                            for i in range(1, 30) if U - timedelta(hours=i, minutes=30) >= since]}
+    st = {"id": "a", "name": "A", "latitude": 28.6, "longitude": 77.2, "last": U,
+          "sensors": {"pm25": [{"id": 1, "units": "µg/m³"}]}}
+    _ingest_env(monkeypatch, [], lambda: ([], []), [st])
+    monkeypatch.setattr(openaq, "fetch_hourly", real)
+    monkeypatch.setattr(openaq, "_fetch_sensor", sensor)
+    monkeypatch.setattr(openaq.time, "sleep", lambda s: None)
+    got = run.ingest(store, ck, U - timedelta(hours=4), U)
+    assert asked == [U - timedelta(hours=20)] and got["obs"] >= 19

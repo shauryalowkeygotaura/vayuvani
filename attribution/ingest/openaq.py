@@ -177,6 +177,7 @@ def fetch_hourly(stations: list[dict], since: datetime, until: datetime) -> tupl
     """
     Returns (pollutant_rows, station_wind_rows) for [since, until). For each
     parameter, sensors are tried newest first; the first with data wins.
+    A station's own "since" reaches further back when it was silent for a while.
     AuthError/RateLimited propagate so the runner can checkpoint.
     """
     rows: dict[tuple[str, datetime], dict] = {}
@@ -191,7 +192,7 @@ def fetch_hourly(stations: list[dict], since: datetime, until: datetime) -> tupl
         for param, sensors in st["sensors"].items():
             for sensor in sensors:
                 try:
-                    payload = _fetch_sensor(sensor["id"], since, until)
+                    payload = _fetch_sensor(sensor["id"], min(since, st.get("since") or since), until)
                 except (http.AuthError, http.RateLimited):
                     raise
                 except http.ExternalError as e:
