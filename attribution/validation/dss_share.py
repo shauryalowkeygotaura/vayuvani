@@ -23,11 +23,13 @@ LAT, LON = 28.6315, 77.2167
 START, END = date(2021, 10, 2), date(2022, 2, 26)
 WINTER = pd.Timestamp("2021-12-01")
 CORE_KM, EDGE_KM, SECTOR, MIN_WIND, MIN_STEADY = 10, 20, 45, 2.0, 0.5
+HOURS = (18, 12)          # hours a station-day needs; the second only if the first leaves under 60 days
 
 
 def fetch(meta: str) -> None:
     st = json.loads(Path(meta).read_text(encoding="utf-8"))["stations"]
     DIR.mkdir(parents=True, exist_ok=True)
+    archive.MIN_SAMPLES = 1        # amendment 1: these months hold about two samples an hour, not four
     obs, _, stats = archive.fetch(st, START, END, cache=str(DIR / "files"))
     print(stats)
     if stats["failed"]:
@@ -35,7 +37,8 @@ def fetch(meta: str) -> None:
     o = pd.DataFrame(obs)
     o["day"] = pd.to_datetime(o.hour, utc=True).dt.tz_convert("Asia/Kolkata").dt.tz_localize(None).dt.normalize()
     g = o.groupby(["day", "station_id"]).pm25
-    g.mean().where(g.count() >= 18).unstack().to_pickle(DIR / "pm25.pkl")
+    for hours in HOURS:
+        g.mean().where(g.count() >= hours).unstack().to_pickle(DIR / f"pm25_{hours}h.pkl")
     pd.DataFrame(st)[["id", "name", "latitude", "longitude"]].to_pickle(DIR / "stations.pkl")
     got = http.get_json("https://archive-api.open-meteo.com/v1/archive", params={
         "latitude": LAT, "longitude": LON, "start_date": START.isoformat(), "end_date": END.isoformat(),
@@ -79,7 +82,8 @@ def table(pm: pd.DataFrame, w: pd.DataFrame, pos: pd.DataFrame, dss: pd.Series) 
         rows.append({"day": day, "dss": dss[day], "inc": (c - u) / c, "ug": c - u, "core": c, "up": u,
                      "noida": r[pos.noida].median(), "from_deg": m.from_deg, "speed": m.speed, "blh": m.blh,
                      "winter": float(day >= WINTER)})
-    return pd.DataFrame(rows).set_index("day")
+    cols = ["day", "dss", "inc", "ug", "core", "up", "noida", "from_deg", "speed", "blh", "winter"]
+    return pd.DataFrame(rows, columns=cols).set_index("day")
 
 
 def partial(d: pd.DataFrame, y: str = "inc", controls=("speed", "blh", "winter")) -> float:
@@ -106,10 +110,14 @@ def slide(dss: pd.Series, k: int) -> pd.Series:
 
 
 def main() -> None:
-    pm, h, st = (pd.read_pickle(DIR / f"{n}.pkl") for n in ("pm25", "weather", "stations"))
+    h, st = (pd.read_pickle(DIR / f"{n}.pkl") for n in ("weather", "stations"))
     s = pd.read_csv(HERE / "reference" / "dss_delhi_share.csv", parse_dates=["date"]).set_index("date").delhi_share_pct
-    d = table(pm, weather(h), place(st.rename(columns={"name": "name_"})), s)
-    print(f"usable days {len(d)} of {len(s)} (autumn {int((d.winter == 0).sum())}, winter {int(d.winter.sum())})")
+    for hours in HOURS:
+        d = table(pd.read_pickle(DIR / f"pm25_{hours}h.pkl"), weather(h), place(st.rename(columns={"name": "name_"})), s)
+        print(f"{hours} h a day: usable days {len(d)} of {len(s)} "
+              f"(autumn {int((d.winter == 0).sum())}, winter {int(d.winter.sum())})")
+        if len(d) >= 60:
+            break
     if len(d) < 60:
         raise SystemExit("under 60 usable days: not scored")
     c = d[(d.from_deg >= 270) & d.noida.notna()]

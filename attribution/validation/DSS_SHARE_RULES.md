@@ -41,3 +41,9 @@ Spearman partial correlation of DSS share and increment, controlling for wind sp
 - Values are read from a picture (about 0.15 points of error) and are forecasts.
 - Several edge stations lie inside Delhi's border and beside local sources. No station covers the south-west (Gurugram).
 - DSS is a model that takes in monitor data, so agreement does not prove either right.
+
+## Amendment 1 (2026-12-31, after download, before any PM2.5 value or score was seen)
+The scorer found no usable day. For these months the archive holds about two samples an hour, and the repo's loader needs three.
+Only sample counts were looked at. Changes:
+- An hour counts with one sample.
+- A station-day still needs 18 hours. If that leaves fewer than 60 usable days it is 12 hours, chosen on the day count alone. Under 60 again: not scored.
