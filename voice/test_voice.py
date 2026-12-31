@@ -73,6 +73,14 @@ def test_air_quality_failures():
     assert not service.get_air_quality("Xyzzyville", "en", allow_network=False)["ok"]
 
 
+def test_old_feed_is_not_spoken_as_current(monkeypatch):
+    # The hourly job died a day ago: every `stale` flag in the file still says False.
+    old = [dict(s, latest_hour=(NOW - timedelta(hours=24)).isoformat()) for s in STATIONS]
+    monkeypatch.setattr(feeds, "load", lambda name, timeout=1.0: {"now.json": {"stations": old}}.get(name))
+    out = service.get_air_quality("Anand Vihar", "en", allow_network=False)
+    assert not out["ok"] and "412" not in out["speech"] and "not available" in out["speech"]
+
+
 def test_air_quality_fast():
     t = time.perf_counter()
     for _ in range(50):
