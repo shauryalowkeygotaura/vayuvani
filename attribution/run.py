@@ -107,11 +107,9 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
     obs = merge_sources(oa_rows, cp_rows)
     obs = [r for r in obs if begin <= r["hour"] < until]
     store.upsert("hourly_obs", obs)
-    if not archive:
-        for r in obs:
-            if any(r.get(p) is not None for p in POLLUTANTS):
-                newest[r["station_id"]] = max(newest.get(r["station_id"], ""), r["hour"].isoformat())
-        ckpt.note("station_newest", newest)
+    # Hours an outage held back: older than this run's window, newer than anything the station had sent.
+    measured = [r for r in obs if any(r.get(p) is not None for p in POLLUTANTS)]
+    late = [r["hour"] for r in measured if r["hour"] < since and r["hour"].isoformat() > newest.get(r["station_id"], "~")]
 
     if archive:
         w = wind.fetch_archive(all_stations, since.strftime("%Y-%m-%d"), (until - timedelta(hours=1)).strftime("%Y-%m-%d"))
@@ -135,10 +133,15 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
             logger.error(f"Fires skipped: {e}")
             fires = None
     store.upsert("fire_points", fires or [])
+    if not archive:   # last, so a run that stops on wind or fires asks for the same late hours again
+        for r in measured:
+            newest[r["station_id"]] = max(newest.get(r["station_id"], ""), r["hour"].isoformat())
+        ckpt.note("station_newest", newest)
     seen = (ckpt.data.get("notes") or {}).get("fires_checked")
     known = archive or bool(seen and until - datetime.fromisoformat(seen) <= timedelta(hours=FIRES_FRESH_HOURS))
     return {"stations": len(all_stations), "obs": len(obs), "wind": len(w),
-            "fires": None if fires is None else len(fires), "fires_known": known}
+            "fires": None if fires is None else len(fires), "fires_known": known,
+            "late_from": min(late).isoformat() if late else None}
 
 
 def _frame(rows: list[dict], col: str = "hour") -> pd.DataFrame:
@@ -334,9 +337,10 @@ def hourly(args) -> int:
         healed = _heal(store, ckpt, frames, now)
         if healed:
             frames = load_frames(store, now)
-        recs = attribute(store, now, min(fresh, healed or fresh), frames,
+        late = meta["ingest"].get("late_from")
+        recs = attribute(store, now, min(fresh, healed or fresh, datetime.fromisoformat(late) if late else fresh), frames,
                          fires_known=meta["ingest"].get("fires_known", True))
-        # Spikes found in refilled days belong on the board, not in an agency's inbox weeks late.
+        # Spikes found in refilled or late hours belong on the board, not in an agency's inbox weeks late.
         recs = [r for r in recs if pd.Timestamp(r["window_end"]) >= pd.Timestamp(fresh)]
         meta["attributions_this_run"] = len(recs)
         ckpt.set("attribute", until)

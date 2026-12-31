@@ -373,3 +373,39 @@ def test_unknown_fires_reach_the_record_and_the_smoke_line_as_unknown(tmp_path, 
     recs = engine.run(obs, wind, [], synthetic.STATIONS, fires_known=False)
     assert recs and all(r["cause"]["regional"]["upwind_fires"] is None for r in recs)
     assert run._farm_smoke(None, U, fires_known=False) is None
+
+
+def test_late_hours_are_attributed_and_survive_a_failed_run(tmp_path, monkeypatch):
+    # Round 1 fetched an outage's hours when a station came back, but only the last hours were searched for spikes.
+    from attribution.ingest import wind
+    st = {"id": "a", "name": "A", "latitude": 28.6, "longitude": 77.2, "last": U}
+    store, ck = LocalStore(str(tmp_path / "db")), Checkpoint(str(tmp_path / "c.json"))
+    old, new = U - timedelta(hours=40), U - timedelta(hours=2)
+    _ingest_env(monkeypatch, [{"station_id": "a", "hour": old, "pm25": 90.0}], lambda: ([], []), [dict(st, last=old)])
+    assert run.ingest(store, ck, old - timedelta(hours=4), old + timedelta(hours=1))["late_from"] is None
+    back = [{"station_id": "a", "hour": old + timedelta(hours=h), "pm25": 90.0} for h in range(39)]
+    _ingest_env(monkeypatch, back, lambda: ([], []), [st])
+
+    def limited(*a, **k):
+        raise http.RateLimited("429")
+    monkeypatch.setattr(wind, "fetch", limited)
+    with pytest.raises(http.RateLimited):
+        run.ingest(store, ck, U - timedelta(hours=4), U)
+    monkeypatch.setattr(wind, "fetch", lambda *a, **k: [])
+    assert run.ingest(store, ck, U - timedelta(hours=4), U)["late_from"] == (old + timedelta(hours=1)).isoformat()
+    assert run.ingest(store, ck, U - timedelta(hours=4), U)["late_from"] is None      # delivered once, searched once
+
+
+def test_hourly_searches_the_late_hours(tmp_path, monkeypatch):
+    late = (datetime.now(timezone.utc) - timedelta(hours=40)).isoformat()
+    monkeypatch.setenv("KAUN_STORE", "local")
+    monkeypatch.setattr("attribution.store.STATE_DIR", str(tmp_path))
+    monkeypatch.setattr("attribution.checkpoint.STATE_DIR", str(tmp_path))
+    monkeypatch.setattr("attribution.ingest.landuse.refresh", lambda *a, **k: 0)
+    monkeypatch.setattr(run, "ingest", lambda *a, **k: {"late_from": late})
+    monkeypatch.setattr(run, "_heal", lambda *a: None)
+    monkeypatch.setattr(run, "publish", lambda *a, **k: [])
+    seen = []
+    monkeypatch.setattr(run, "attribute", lambda store, now, since, *a, **k: seen.append(since) or [])
+    assert run.hourly(type("A", (), {"skip_preflight": True})()) == 0
+    assert seen == [datetime.fromisoformat(late)]
