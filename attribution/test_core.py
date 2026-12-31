@@ -348,3 +348,28 @@ def test_hours_delivered_after_an_outage_are_fetched(tmp_path, monkeypatch):
     monkeypatch.setattr(openaq.time, "sleep", lambda s: None)
     got = run.ingest(store, ck, U - timedelta(hours=4), U)
     assert asked == [U - timedelta(hours=20)] and got["obs"] >= 19
+
+
+def test_fire_satellites_down_does_not_stop_the_run_or_read_as_no_fires(tmp_path, monkeypatch):
+    from attribution.ingest import firms
+    row = [{"station_id": "a", "hour": U - timedelta(hours=2), "pm25": 90.0}]
+    store, ck = LocalStore(str(tmp_path / "db")), Checkpoint(str(tmp_path / "c.json"))
+    _ingest_env(monkeypatch, row, lambda: ([], []))
+    assert run.ingest(store, ck, U - timedelta(hours=6), U)["fires_known"] is True
+
+    def down(*a, **k):
+        raise http.BadResponse("503")
+    monkeypatch.setattr(firms, "fetch", down)
+    soon = run.ingest(store, ck, U - timedelta(hours=6), U + timedelta(hours=3))
+    assert soon["fires"] is None and soon["fires_known"] is True             # stored fires still cover the last passes
+    assert run.ingest(store, ck, U - timedelta(hours=6), U + timedelta(hours=30))["fires_known"] is False
+    with pytest.raises(http.BadResponse):                                    # a backfill must not store a gap as fire-free
+        run.ingest(store, ck, U - timedelta(hours=6), U, archive=True)
+
+
+def test_unknown_fires_reach_the_record_and_the_smoke_line_as_unknown(tmp_path, monkeypatch):
+    obs, wind = synthetic.generate()
+    from attribution.engine import attribute as engine
+    recs = engine.run(obs, wind, [], synthetic.STATIONS, fires_known=False)
+    assert recs and all(r["cause"]["regional"]["upwind_fires"] is None for r in recs)
+    assert run._farm_smoke(None, U, fires_known=False) is None

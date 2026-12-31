@@ -105,12 +105,14 @@ def fetch(day_range: int = FIRMS_DAY_RANGE, date: Optional[str] = None,
     date: optional YYYY-MM-DD start for historical pulls (use ARCHIVE_SOURCES).
     box is west, south, east, north. strict raises on a failed source instead of
     skipping it, so a study cannot mistake a missing file for a day with no fires.
+    Every source failing always raises: an empty list means the satellites saw nothing.
     """
     key = os.environ.get("FIRMS_MAP_KEY", "").strip()
     if not key:
         raise http.AuthError("FIRMS_MAP_KEY not set")
     bbox = ",".join(str(float(v)) for v in box)
     fires: list[dict] = []
+    failed: list[http.ExternalError] = []
     if date is not None:
         datetime.strptime(date, "%Y-%m-%d")  # whitelist: must be a real date
     suffix = f"/{date}" if date else ""
@@ -123,9 +125,12 @@ def fetch(day_range: int = FIRMS_DAY_RANGE, date: Optional[str] = None,
             if strict:
                 raise
             logger.warning(f"FIRMS {src}: {e}")
+            failed.append(e)
             continue
         if "invalid" in text[:80].lower() and "map_key" in text[:80].lower():
             raise http.AuthError(f"FIRMS rejected MAP_KEY: {text[:80]!r}")
         fires.extend(parse_csv(text, src, radius_km))
+    if sources and len(failed) == len(sources):
+        raise http.BadResponse(f"FIRMS: all {len(sources)} sources failed, last: {failed[-1]}")
     logger.info(f"FIRMS: {len(fires)} fire points")
     return fires

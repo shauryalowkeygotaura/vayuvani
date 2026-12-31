@@ -178,13 +178,15 @@ def attribution_id(station_id: str, start) -> str:
 
 
 def run(obs: pd.DataFrame, wind: pd.DataFrame, fires: list[dict], stations: dict[str, dict],
-        since: Optional[pd.Timestamp] = None, landuse: Optional[dict] = None) -> list[dict]:
+        since: Optional[pd.Timestamp] = None, landuse: Optional[dict] = None,
+        fires_known: bool = True) -> list[dict]:
     """
     obs: hourly_obs rows (>= 7 days history recommended).
     stations: {station_id: {"name", "latitude", "longitude"}}.
     since: only attribute windows that END at or after this hour (the rest were
     attributed by earlier runs); None = all.
     landuse: {station_id: inventory} from ingest/landuse.py (optional).
+    fires_known: False when the satellite feed has been down, so few fires is not a finding.
     """
     grids = landuse or {}
     fleet_near = _landuse.fleet_near_mean(grids)
@@ -242,6 +244,8 @@ def run(obs: pd.DataFrame, wind: pd.DataFrame, fires: list[dict], stations: dict
 
         reg = regional.regional_share(d.get("pm25"), w["hours"], bg)
         fires_up = regional.upwind_fires(fires, wind_all, w["end"])
+        if not fires_known:
+            fires_up.update(checked=False, note="satellite fire feed down")
         transported = regional.is_transported(reg, fires_up)
 
         shares = {k: v * (1 - (reg or 0.0)) for k, v in local.items()}
