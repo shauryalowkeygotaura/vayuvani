@@ -28,3 +28,19 @@ The placebos that won used fires from 5 to 25 days earlier with the true wind: m
 ## Limits
 - Both judges are models. Newspapers printed only some days, and several SAFAR figures were read from search results, not the page (marked in `reference/safar_daily.csv`).
 - One height, one path an hour, two satellites. Fires lit after the last pass are missed.
+
+## Round 3 (2023, a year never used, judge: DSS)
+
+Run: `python -m attribution.validation.smoke_2023`. Method unchanged; rules A3 and A3b were committed before scoring.
+
+| Wind | Days | Correlation | Placebos beaten |
+|---|---|---|---|
+| 925 hPa (shipped) | 20 | 0.69 (needs 0.5) | 100% of 51 (needs 95%) |
+| 100 m | 20 | 0.41 | 100% of 51 |
+
+- **The ranking passes.** 95% interval 0.29 to 0.90, p = 0.001. Still a small test.
+- **100 m wind is not better:** 0.27 lower (interval -0.57 to 0.00). 925 hPa stays.
+- Amounts are still wild (0.4 to 209 ug/m3), so no amount is published. The yes/no was not retried.
+- DSS is a model that also uses satellite fires and wind, so this is agreement with a model, not proof.
+- Shares were read from search extracts, not the article pages. 12 Nov is disputed (35 used, about 15 also quoted).
+- The fire files leave out Pakistan, unlike the earlier years.

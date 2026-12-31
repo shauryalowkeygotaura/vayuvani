@@ -20,7 +20,7 @@ FIELDS = "wind_speed_925hPa,wind_direction_925hPa"
 MIN_COVER = 0.9
 
 
-def parse(payload) -> dict:
+def parse(payload, fields: str = FIELDS) -> dict:
     """-> {"hours": datetime64 array, "u": (hour, lat, lon) m/s eastward, "v": northward}."""
     n = len(LATS) * len(LONS)
     if not isinstance(payload, list) or len(payload) != n:
@@ -28,13 +28,13 @@ def parse(payload) -> dict:
     hours, cols = None, []
     for item in payload:
         h = item.get("hourly") if isinstance(item, dict) else None
-        if not isinstance(h, dict) or not all(k in h for k in ("time", *FIELDS.split(","))):
+        if not isinstance(h, dict) or not all(k in h for k in ("time", *fields.split(","))):
             raise http.BadResponse("Open-Meteo aloft: missing hourly fields")
         t = np.array([datetime.fromisoformat(x) for x in h["time"]], dtype="datetime64[h]")
         if hours is not None and not np.array_equal(hours, t):
             raise http.BadResponse("Open-Meteo aloft: grid points disagree on hours")
         hours = t
-        spd, frm = (np.array(h[k], dtype=float) for k in FIELDS.split(","))
+        spd, frm = (np.array(h[k], dtype=float) for k in fields.split(","))
         rad = np.radians(frm)
         cols.append((-spd * np.sin(rad), -spd * np.cos(rad)))
     u = np.stack([c[0] for c in cols], 1).reshape(-1, len(LATS), len(LONS))
