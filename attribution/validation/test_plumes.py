@@ -74,3 +74,14 @@ def encode(data):
     out.append(f"{table[cur]:0{width}b}")
     s = "".join(out)
     return bytes(int(s[i:i + 8].ljust(8, "0"), 2) for i in range(0, len(s), 8))
+
+
+def test_range_read_accepts_206_and_refuses_whole_file(monkeypatch):
+    class Reply:
+        status_code, content, ok = 206, b"abc", True
+    monkeypatch.setattr("requests.get", lambda *a, **k: Reply())
+    monkeypatch.setattr("requests.Session.request", lambda *a, **k: Reply())
+    assert p._range("https://x", 0, 2) == b"abc"
+    Reply.status_code = 200
+    with pytest.raises(p.http.BadResponse):
+        p._range("https://x", 0, 2)

@@ -21,6 +21,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
+import requests
 
 from .. import http
 
@@ -103,7 +104,8 @@ def lzw(data, need):
 
 
 def _range(url, a, b):
-    r = http.get(url, headers={"Range": f"bytes={a}-{b}"}, timeout=60)
+    # Not http.get: that helper treats 206 Partial Content as an error.
+    r = requests.get(url, headers={"Range": f"bytes={a}-{b}"}, timeout=30)
     if r.status_code != 206:  # a 200 would be the whole 35 MB file
         raise http.BadResponse(f"no range support: {r.status_code}")
     return r.content
@@ -196,7 +198,7 @@ def fetch(cache, gas):
             fetch_day(day, gas, cache)
         except Exception as e:  # one bad day must not lose the rest; it is counted
             print(day, "failed:", type(e).__name__, str(e)[:120], flush=True)
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(8) as pool:
         list(pool.map(one, days))
 
 
