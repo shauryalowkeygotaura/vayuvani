@@ -39,3 +39,16 @@ def test_a_dead_job_does_not_read_as_now():
     assert ok is False and "stopped arriving" in notice
     assert "running late" in _page("outageHTML(h)", 7)
     assert _page("liveHealth(null)", 1) is None
+
+
+def _sentence(now: str) -> str:
+    with open(os.path.join(PUBLIC, "index.html"), encoding="utf-8") as f:
+        body = re.search(r"^function sentence\(s\) \{.*?^\}", f.read(), re.M | re.S).group(0)
+    return _page(f"(() => {{ {body} return sentence({{name: 'X', now: {now}}}); }})()", 2)
+
+
+@pytest.mark.skipif(not NODE, reason="needs node")
+def test_a_silent_station_is_not_reported_as_free_of_spikes():
+    assert "No unusual spike" in _sentence("{aqi: 90, category: 'Good', stale: false, latest_hour: t}")
+    silent = _sentence("undefined")
+    assert "no current reading" in silent and "No unusual spike" not in silent
