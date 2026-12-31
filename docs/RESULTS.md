@@ -26,4 +26,5 @@ Every number links to the report that produced it. Checked 26 Dec 2026.
 ## Not tested
 
 - Beating DSS. The farm-smoke ranking follows its printed daily shares (0.69 on 48 days), which is agreement with a model, not proof.
+- Whether DSS's daily Delhi share is right. On 61 days of 2021-22 it showed no link to the rise in PM2.5 from the upwind edge to the city (0.05, interval -0.25 to 0.30), but the test was too small to rule one out. ([DSS_SHARE_REPORT](../attribution/validation/DSS_SHARE_REPORT.md))
 - Any season other than winter.
