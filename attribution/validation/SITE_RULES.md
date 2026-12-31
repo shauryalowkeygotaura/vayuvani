@@ -145,3 +145,27 @@ roofs pass on many days. Useful by-product: 472 spots seen on 3+ days sit a medi
   No clear earlier image, no pin. Set on 100 pictures from Oct and Nov 2025 and Apr and May 2026.
 - **D1c, D2c, D3c:** same marks as round 2 (5 times with 8 matches; 65% and 12 points; 36 of 40 and at most 2 of 20).
 - Published if D1c and D3c pass; "burned ground" only if D2c passes. If this fails, exact pins are dropped.
+
+---
+
+# Round 3 for farm smoke (written 2026-12-31, before collecting the 2023 shares, downloading 2023 wind or fires, or scoring)
+
+## A3. Does "more or less smoke than usual" hold on a year never used?
+2021, 2022, 2024 and 2025 have all been scored already, so Oct-Nov 2025 cannot be a fresh test. **2023 decides.**
+- Method: `engine/smoke.py` exactly as shipped (925 hPa wind, no constant changed). Paths for 28 Sep to 30 Nov 2023.
+- Fires: NASA FIRMS yearly files for India, 2023, VIIRS S-NPP and NOAA-20 (free, no key), same box as before.
+  They leave out Pakistan, which the earlier years included. That is a known difference, not to be corrected after scoring.
+- Truth: every daily share of farm fires in Delhi's PM2.5 for Oct-Nov 2023 that a search finds printed with its date,
+  from DSS (IITM), saved with its link in `reference/dss2023_daily.csv` and committed before scoring. If two figures exist for
+  a day, the measured or later one is used over a forecast. No day is dropped after scoring. DSS is a model,
+  so agreement is not proof.
+- Placebos: the daily estimate slid 5 to 25 days either way (42), and paths rotated 60 to 300 degrees in steps of 30 (9).
+- **Pass, all three:** (1) at least 12 days; (2) Spearman >= 0.5; (3) above 95% of the 51 placebos.
+  Fewer than 12 days: untested, whatever the figure. Otherwise any miss is a fail.
+- Also reported, not judged: the chance (one-sided permutation p) and a 95% interval. The yes/no flag failed and is not retried.
+
+## A3b. Secondary: 100 m wind against 925 hPa
+- Same fires, days and code; only the wind changes (Open-Meteo `wind_speed_100m`, `wind_direction_100m`, same source and grid).
+- 100 m counts as better only if its Spearman is at least 0.10 higher and the 95% interval of the difference
+  (days resampled 5,000 times) is above zero. Otherwise "no difference shown", and 925 hPa stays.
+- This can never rescue a failed A3.
