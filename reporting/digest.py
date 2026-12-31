@@ -184,6 +184,7 @@ def run(store=None, now: Optional[datetime] = None, dry_run: bool = False, outbo
         groups.setdefault(recipients(a, contacts)[1], []).append(a)
     summary = {"day": day, "mode": "auto" if auto_mode() else "manual", "paused": paused(),
                "sent": [], "held": [], "skipped": []}
+    failed: Optional[Exception] = None
     os.makedirs(outbox, exist_ok=True)
     for addressed, names in sorted(groups.items()):
         queues = [sorted(by_agency[a], key=lambda r: (r.get("confidence") != "high", str(r.get("created_at"))))
@@ -219,9 +220,11 @@ def run(store=None, now: Optional[datetime] = None, dry_run: bool = False, outbo
         store.upsert("report_digests", [record])
         try:
             record["message_id"] = sender(cfg, to, subject, body)
-        except Exception:
+        except Exception as e:   # one bad address must not cost the agencies after it their digest
             store.upsert("report_digests", [{**record, "status": "failed", "sent_at": None}])
-            raise
+            logger.error(f"Digest to {addressed} failed: {type(e).__name__}")
+            failed = failed or e
+            continue
         sent_today += 1
         done.add((addressed, day))
         for i in ids:
@@ -230,6 +233,8 @@ def run(store=None, now: Optional[datetime] = None, dry_run: bool = False, outbo
         store.upsert("report_digests", [record])
         summary["sent"].append({"agency": addressed, "for": agency, "items": len(ids), "to": to})
     logger.info(f"Digest {day}: {json.dumps(summary)}")
+    if failed:
+        raise failed
     return summary
 
 

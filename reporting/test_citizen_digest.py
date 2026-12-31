@@ -193,3 +193,22 @@ def test_agencies_sharing_the_fallback_address_share_one_digest(tmp_path, monkey
     sub, body = sent[0]
     assert "VV-" + "e" * 16 in body and "DPCC" in sub and "MCD" in sub and "For: MCD" in body
     assert {r["status"] for r in s.select("complaint_queue") if r["attribution_id"] == "e" * 16} == {"sent"}
+
+
+def test_one_refused_address_does_not_stop_the_others(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAUN_AUTO_SEND", "1")
+    _smtp(monkeypatch)
+    s, sent = LocalStore(str(tmp_path)), []
+    _queue(s, agency="DPCC")
+    _queue(s, i="b" * 16, agency="MCD")
+
+    def snd(c, to, sub, body):
+        if to == ["d@x.in"]:
+            raise OSError("550 no such user")
+        sent.append(to)
+        return "<id>"
+
+    both = {**VERIFIED, "MCD": {"emails": ["m@x.in"], "verified": True}}
+    with pytest.raises(OSError):                 # still a failed run, so somebody looks
+        digest.run(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=both, sender=snd)
+    assert sent == [["m@x.in"]]
