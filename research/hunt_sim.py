@@ -40,7 +40,11 @@ STRATEGIES = {
     "pair_fixed": 2, "pair_moved": 2, "fixed_3": 3, "fixed_5": 5,
     "walk": 1, "cycle": 1, "walk_ref": 2, "cycle_ref": 2,
 }
+WALK_BAR = 6.0  # lead needed to name a site after 8 h on foot; set before any field data exists
 SCENARIOS = ("suspect", "none", "mapped", "hidden")
+
+STRESS = (dict(q=0.1), dict(duty=0.2), dict(vane_err=25), dict(place_sd=25), dict(local_sd=25),
+          dict(gain_sd=0.25), dict(decoy_min=50, decoy_max=150))
 
 
 def plume(dx, dy, toward, speed):
@@ -250,11 +254,15 @@ def score_files(log, sites):
 def main():
     print("strategy hours bar | right | wrong: none mapped hidden")
     for name in STRATEGIES:
-        for hours in (4, 8, 16):
-            r = evaluate(name, hours)
+        for hours in (4, 8):
+            r = evaluate(name, hours, 150)
             print(f"{name:11s} {hours:3d} {r['bar']:6.1f} | {r['suspect']:.0%} | "
                   f"{r['none']:.0%} {r['mapped']:.0%} {r['hidden']:.0%}", flush=True)
     print("naive pair, 8 h:", naive_pair(8))
+    print("walk, 8 h, bar", WALK_BAR)
+    print("default", evaluate("walk", 8, 1000, bar=WALK_BAR), flush=True)
+    for change in STRESS:
+        print(change, evaluate("walk", 8, 200, w=World(**change), bar=WALK_BAR), flush=True)
 
 
 if __name__ == "__main__":
