@@ -11,8 +11,9 @@ One email per agency per day, never one per spike. Guard rails:
   Unverified agency -> CPCB central intake if that is verified -> else the
   items are "held" and rendered to the outbox for a human.
 - Caps: MAX_ITEMS per digest, MAX_DIGESTS_PER_DAY overall, one digest per
-  agency per IST day (report_digests has a unique (agency, day) key, so a
-  rerun cannot double-send).
+  address per IST day; agencies without one of their own share the CPCB digest,
+  taking turns so a busy one cannot crowd out the rest (report_digests has a
+  unique (agency, day) key, so a rerun cannot double-send).
 - Kill switch: KAUN_REPORTS_PAUSED=1 stops all sending.
 - Pre-flight: auto mode without SMTP credentials fails loudly.
 Every send is recorded (report_digests + complaint_queue.status = sent). The
@@ -31,6 +32,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import make_msgid
+from itertools import zip_longest
 from typing import Optional
 
 from attribution.config import REPO_SLUG, STATE_DIR
@@ -108,6 +110,8 @@ def compose(agency: str, addressed: str, items: list[dict], day: str) -> tuple[s
     for i, it in enumerate(items, 1):
         src = LABELS_EN.get(it.get("top_source"), it.get("top_source"))
         L.append(f"{i}. {it.get('summary')}")
+        if ", " in agency:
+            L.append(f"   For: {_agencies(it)[0]}")
         if it.get("kind") == "heat":
             L.append("   Evidence: NASA FIRMS satellite heat detections (VIIRS 375 m).")
         elif it.get("kind") == "pin":
@@ -174,18 +178,27 @@ def run(store=None, now: Optional[datetime] = None, dry_run: bool = False, outbo
     for r in rows:
         for a in _agencies(r)[:1]:
             by_agency.setdefault(a, []).append(r)
+    # One digest per address: agencies that fall back to CPCB would otherwise block each other for the day.
+    groups: dict[str, list[str]] = {}
+    for a in sorted(by_agency):
+        groups.setdefault(recipients(a, contacts)[1], []).append(a)
     summary = {"day": day, "mode": "auto" if auto_mode() else "manual", "paused": paused(),
                "sent": [], "held": [], "skipped": []}
     os.makedirs(outbox, exist_ok=True)
-    for agency, items in sorted(by_agency.items()):
-        items = sorted(items, key=lambda r: (r.get("confidence") != "high", str(r.get("created_at"))))[:MAX_ITEMS]
-        to, addressed = recipients(agency, contacts)
+    for addressed, names in sorted(groups.items()):
+        queues = [sorted(by_agency[a], key=lambda r: (r.get("confidence") != "high", str(r.get("created_at"))))
+                  for a in names]
+        turns = [r for row in zip_longest(*queues) for r in row if r][:MAX_ITEMS]
+        items = [r for a in names for r in turns if _agencies(r)[0] == a]
+        names = [a for a in names if any(_agencies(r)[0] == a for r in items)]
+        agency = ", ".join(names)
+        to = recipients(names[0], contacts)[0]
         subject, body = compose(agency, addressed, items, day)
-        path = os.path.join(outbox, f"{day}_{agency.replace(' ', '_')}.txt")
+        path = os.path.join(outbox, f"{day}_{agency.replace(', ', '+').replace(' ', '_')}.txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write(f"To: {', '.join(to) or '(no verified recipient)'}\nSubject: {subject}\n\n{body}\n")
         ids = [it["attribution_id"] for it in items]
-        if (addressed, day) in done or (agency, day) in done:
+        if (addressed, day) in done:
             summary["skipped"].append({"agency": agency, "reason": "already sent today"})
             continue
         if dry_run or paused():

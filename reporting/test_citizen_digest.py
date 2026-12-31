@@ -176,3 +176,20 @@ def test_stale_items_dropped(tmp_path, monkeypatch):
     out = digest.run(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=VERIFIED,
                      sender=lambda *a: pytest.fail("stale"))
     assert out["sent"] == []
+
+
+def test_agencies_sharing_the_fallback_address_share_one_digest(tmp_path, monkeypatch):
+    # Only CPCB is verified. DPCC has more than a full digest every day; MCD has one item.
+    monkeypatch.setenv("KAUN_AUTO_SEND", "1")
+    _smtp(monkeypatch)
+    s, sent = LocalStore(str(tmp_path)), []
+    for k in range(15):
+        _queue(s, i=f"{k:016x}", agency="DPCC")
+    _queue(s, i="e" * 16, agency="MCD")
+    cpcb = {"CPCB": {"emails": ["c@x.in"], "verified": True}}
+    out = digest.run(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=cpcb,
+                     sender=lambda c, to, sub, body: sent.append((sub, body)) or "<id>")
+    assert len(sent) == 1 and out["sent"][0]["items"] == digest.MAX_ITEMS
+    sub, body = sent[0]
+    assert "VV-" + "e" * 16 in body and "DPCC" in sub and "MCD" in sub and "For: MCD" in body
+    assert {r["status"] for r in s.select("complaint_queue") if r["attribution_id"] == "e" * 16} == {"sent"}
