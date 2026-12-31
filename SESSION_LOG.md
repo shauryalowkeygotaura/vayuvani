@@ -149,3 +149,8 @@ Shaurya's ask: "pin point exactly what is causing the pollution, other than just
 - PR #24 merged. Live run 51956008257 passed: factory step 67 s, 163 units reporting, 0 listed, 32 silent. The run took 17 minutes because OpenAQ was slow (about 10 of them).
 - Tightened the Haryana time limit: it is now checked before every request, not only between factories.
 - Next: look at the first day of names for false alarms before approving any factory report.
+
+## 2026-12-31: would a complaint trial on burning places work?
+- No, not with these places: at 26 weeks the best design finds a halving about 1 time in 3 (needs 8 in 10). See docs/BURNING_TRIAL.md.
+- A quarter of places drop by about two thirds with no report, so one before-and-after story proves nothing.
+- Next: Shaurya decides whether to report every place with no hold-out. Nothing was filed.
