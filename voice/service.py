@@ -51,10 +51,10 @@ def _lang(language: Optional[str]) -> str:
     return "hi" if (language or "").lower().startswith("hi") else "en"
 
 
-def _too_old(station: dict) -> bool:
+def _too_old(iso) -> bool:
     """The feed's own `stale` flag is frozen when the feed is written: if the hourly job stops, it stays False."""
     try:
-        t = datetime.fromisoformat(str(station.get("latest_hour")).replace("Z", "+00:00"))
+        t = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
     except ValueError:
         return True
     t = t if t.tzinfo else t.replace(tzinfo=timezone.utc)
@@ -64,7 +64,7 @@ def _too_old(station: dict) -> bool:
 def nearest_station(lat: float, lon: float, now_feed: dict) -> Optional[tuple[dict, float]]:
     best = None
     for s in (now_feed or {}).get("stations", []):
-        if s.get("aqi") is None or s.get("stale") or s.get("latitude") is None or _too_old(s):
+        if s.get("aqi") is None or s.get("stale") or s.get("latitude") is None or _too_old(s.get("latest_hour")):
             continue
         d = _km(lat, lon, float(s["latitude"]), float(s["longitude"]))
         if best is None or d < best[1]:
@@ -82,6 +82,17 @@ def _sorry(lang: str, what: str) -> str:
             "far": "Sorry, there is no working monitoring station near that place."}[what]
 
 
+def _no_source(lat: float, lon: float, lang: str, feed: Optional[dict]) -> str:
+    """What to say without a source to name. "No spike" is a finding: say it only when the spikes were read."""
+    if not feed or (feed.get("generated_at") and _too_old(feed["generated_at"])):
+        return ("अभी हम यह नहीं देख पाए कि हाल में प्रदूषण अचानक बढ़ा या नहीं।" if lang == "hi"
+                else "We could not check for recent spikes right now.")
+    if kaun_answer(lat, lon, lang, records=feed.get("attributions", [])):   # low confidence: the rise is real, the source a guess
+        return ("पास में हाल में प्रदूषण अचानक बढ़ा, पर स्रोत साफ़ नहीं है।" if lang == "hi"
+                else "Pollution spiked nearby recently, but the source is not clear.")
+    return "पिछले कुछ घंटों में यहां कोई असामान्य उछाल नहीं दिखा।" if lang == "hi" else "No unusual spike nearby in the last few hours."
+
+
 def get_air_quality(location: str, language: str = "en", allow_network: bool = True) -> dict:
     lang = _lang(language)
     now_feed = feeds.load("now.json")
@@ -97,19 +108,21 @@ def get_air_quality(location: str, language: str = "en", allow_network: bool = T
         return {"ok": False, "speech": _sorry(lang, "far"), "place": place}
     st, dist = hit
     station = geocode.station_short_name(st["name"])
-    latest = (feeds.load("latest.json") or {}).get("attributions", [])
+    spikes = feeds.load("latest.json")
+    latest = (spikes or {}).get("attributions", [])
     # Phone callers hear only medium/high estimates; low ones are on the map with caveats.
     kaun = kaun_answer(place["latitude"], place["longitude"], lang, records=latest, min_confidence="medium")
+    source = kaun or _no_source(place["latitude"], place["longitude"], lang, spikes)
     advice = fallback_advisory(st["category"], lang)
     dom = st.get("dominant_pollutant")
     if lang == "hi":
         speech = (f"{place['label']} के पास, {station} स्टेशन पर हवा {CATEGORY_HI.get(st['category'], st['category'])} है, "
                   f"एक्यूआई {st['aqi']}। सबसे ज़्यादा {POLLUTANT_HI.get(dom, dom)}। "
-                  f"{kaun or 'पिछले कुछ घंटों में यहां कोई असामान्य उछाल नहीं दिखा।'} {advice}")
+                  f"{source} {advice}")
     else:
         speech = (f"Near {place['label']}, the {station} station reads AQI {st['aqi']}, which is {st['category']}. "
                   f"The main pollutant is {POLLUTANT_EN.get(dom, dom)}. "
-                  f"{kaun or 'No unusual spike nearby in the last few hours.'} {advice}")
+                  f"{source} {advice}")
     return {
         "ok": True, "speech": " ".join(speech.split()),
         "place": place, "station": st["name"], "distance_km": round(dist, 1),

@@ -66,7 +66,19 @@ def test_low_confidence_not_spoken(monkeypatch):
     monkeypatch.setattr(feeds, "load", lambda name, timeout=1.0: {"now.json": {"stations": STATIONS},
                                                                    "latest.json": {"attributions": low}}.get(name))
     out = service.get_air_quality("Anand Vihar", "en", allow_network=False)
-    assert "biomass" not in out["speech"] and "No unusual spike" in out["speech"]
+    assert "biomass" not in out["speech"] and "spiked" in out["speech"] and "No unusual" not in out["speech"]
+    out = service.get_air_quality("Anand Vihar", "hi", allow_network=False)
+    assert "असामान्य" not in out["speech"] and "स्रोत साफ़ नहीं" in out["speech"]
+
+
+@pytest.mark.parametrize("latest", [None, {"generated_at": (NOW - timedelta(hours=20)).isoformat(), "attributions": []}])
+def test_spikes_not_checked_is_not_no_spikes(monkeypatch, latest):
+    monkeypatch.setattr(feeds, "load", lambda name, timeout=1.0: {"now.json": {"stations": STATIONS},
+                                                                   "latest.json": latest}.get(name))
+    en = service.get_air_quality("Anand Vihar", "en", allow_network=False)
+    assert en["ok"] and "AQI 412" in en["speech"] and "No unusual spike" not in en["speech"]
+    assert "could not check" in en["speech"]
+    assert "असामान्य" not in service.get_air_quality("Anand Vihar", "hi", allow_network=False)["speech"]
 
 
 def test_air_quality_failures():
