@@ -11,7 +11,8 @@ repo variable `KAUN_AUTO_SEND=1`; Vercel deploy + VAPI assistant + phone number.
 
 ## 2026-12-26: where things stand
 - [ ] **Shaurya: a working data.gov.in key.** OpenAQ has received nothing from Indian stations since 05:00 UTC on 25 Dec. The `DATA_GOV_IN_API_KEY` secret is empty, so there is no fallback.
-- [ ] Farm-fire smoke: replace the surface-wind rule with wind at 100 m or higher. Write the pass rule first, then score it on Oct-Nov 2025.
+- [x] Farm-fire smoke with wind higher up: done 2026-12-26 in PR #21 (`engine/smoke.py`, 925 hPa, about 750 m), rules written first. "More or less than usual" passed on 14 days; yes/no failed and is not published (`SMOKE_REPORT.md`).
+- [ ] Still on the old surface-wind rule: the per-spike label `transported_smoke` (`engine/regional.py` `is_transported`, called in `engine/attribute.py`). It almost never fires. Drop the label or write a new rule for it; do not re-cut the failed yes/no on the same days.
 - [ ] Check `live_score` in `forecast.json` after about 30 days. If it does not beat "same as the last day", drop the outlook.
 
 ## Already done (from Shaurya's laptop, 2026-11-01)
