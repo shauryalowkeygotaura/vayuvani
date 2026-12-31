@@ -1,0 +1,39 @@
+name: Chimney archive
+
+# The hourly run forgets chimney readings after 7 days. This keeps them for good, one CSV per day, on
+# the chimney-archive branch. It only reads the hourly run's saved state, so it cannot affect the site.
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: chimney-archive
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements-engine.txt
+
+      - name: Newest state from the hourly run
+        uses: actions/cache/restore@v4
+        with:
+          path: .kaun_state
+          key: kaun-state-delhi-ncr-none
+          restore-keys: kaun-state-delhi-ncr-
+
+      - name: Save settled days
+        run: bash scripts/archive_chimneys.sh
