@@ -97,7 +97,7 @@ def _generate(neighborhood, station_name, aqi, category, pm25, pm10, no2,
                 max_tokens=200,
                 require_content=True,
             )
-            text = (resp.choices[0].message.content or "").strip()
+            text = _spoken(resp.choices[0].message.content)
             if text and _reads_clean(text, language):
                 break
             logger.warning(f"{model} gave an unusable {language} advisory; trying next model")
@@ -109,6 +109,11 @@ def _generate(neighborhood, station_name, aqi, category, pm25, pm10, no2,
     except Exception as e:
         logger.error(f"Advisory generation failed: {e}")
         return _fallback_advisory(category, language)
+
+
+def _spoken(content: Optional[str]) -> str:
+    """The answer without qwen's <think> block. A block cut off before it closes leaves nothing to say."""
+    return re.sub(r"<think>.*?(</think>|\Z)", "", content or "", flags=re.S | re.I).split("</think>")[-1].strip()
 
 
 # Latin words allowed inside a Hindi advisory. Anything else Latin is a model
