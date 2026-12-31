@@ -52,6 +52,12 @@ USER_AGENT = "VayuVani/0.2 (Delhi air quality phone line; https://github.com/sha
 FILLER = re.compile(r"\b(near|nearby|area|the|in|at|delhi|new|sector|colony|ke paas|mein|main|ka|ki|के|पास|में|दिल्ली)\b")
 
 
+# Endings that dozens of Delhi places share: on their own they name nowhere.
+COMMON = {"nagar", "vihar", "marg", "road", "bagh", "place", "park", "enclave", "chowk", "puram", "fort", "garden",
+          "gaon", "kunj", "ganj", "phase", "block", "station", "metro", "market",
+          "नगर", "विहार", "मार्ग", "रोड", "बाग", "प्लेस", "चौक", "पुरम", "एन्क्लेव"}
+
+
 def _norm(text: str) -> str:
     t = unicodedata.normalize("NFC", text or "").lower().strip()
     t = re.sub(r"[^\w\sऀ-ॿ]", " ", t)
@@ -81,6 +87,20 @@ def build_index(stations: list[dict]) -> dict[str, tuple[str, float, float, str]
     return idx
 
 
+def _inside(part: str, whole: str) -> bool:
+    """Whole words only: "ito" is not in "capitol", nor "aya nagar" in "himalaya nagar"."""
+    return f" {part} " in f" {whole} " and not set(part.split()) <= COMMON
+
+
+def _alike(a: str, b: str) -> bool:
+    """Misheard spelling of one name. Word by word, so a shared "Nagar" cannot carry a different first word."""
+    ratio = lambda x, y: difflib.SequenceMatcher(None, x, y).ratio()
+    wa, wb = a.split(), b.split()
+    if len(wa) == len(wb):
+        return all(ratio(x, y) >= 0.7 for x, y in zip(wa, wb))
+    return ratio("".join(wa), "".join(wb)) >= 0.9
+
+
 def local(text: str, stations: list[dict]) -> Optional[dict]:
     idx = build_index(stations)
     q = _norm(text)
@@ -90,9 +110,9 @@ def local(text: str, stations: list[dict]) -> Optional[dict]:
             return {"label": n, "latitude": lat, "longitude": lon, "method": how}
     s = _strip(text)
     for key, (n, lat, lon, how) in idx.items():
-        if s and len(s) >= 4 and (s in key or key in s):
+        if s and len(s) >= 4 and (_inside(s, key) or _inside(key, s)):
             return {"label": n, "latitude": lat, "longitude": lon, "method": how + "-partial"}
-    hit = difflib.get_close_matches(s or q, list(idx), n=1, cutoff=0.8)
+    hit = [k for k in difflib.get_close_matches(s or q, list(idx), n=5, cutoff=0.8) if _alike(s or q, k)]
     if hit:
         n, lat, lon, how = idx[hit[0]]
         return {"label": n, "latitude": lat, "longitude": lon, "method": how + "-fuzzy"}

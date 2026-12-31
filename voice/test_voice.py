@@ -182,3 +182,23 @@ def test_webhook_imports_stay_stdlib():
             "print(','.join(bad)); sys.exit(1 if bad else 0)")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=__import__("os").path.dirname(__file__) + "/..")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+NAGARS = [{"name": f"{n}, Delhi - DPCC", "latitude": 28.47, "longitude": 77.11} for n in
+          ("Aya Nagar", "Nehru Nagar", "Vivek Vihar", "Ashok Vihar", "Jawaharlal Nehru Stadium", "Karni Singh Shooting Range")]
+
+
+@pytest.mark.parametrize("said", ["Kamla Nagar", "Malviya Nagar", "Himalaya Nagar", "Nagar", "Vihar", "Marg",
+                                  "Preet Vihar", "Ashok Nagar", "Capitol Point"])
+def test_a_shared_ending_is_not_the_same_place(said):
+    # The caller hears another area's air as their own, and a complaint goes to the wrong place.
+    assert geocode.local(said, STATIONS + NAGARS) is None
+
+
+@pytest.mark.parametrize("said,label", [
+    ("Aya Nagar", "Aya Nagar"), ("Aaya Nagar", "Aya Nagar"), ("anandvihar", "Anand Vihar"), ("Jahangir Puri", "Jahangirpuri"),
+    ("Mayur Vihar Phase 1", "Mayur Vihar"), ("Chandni", "Chandni Chowk"), ("Wazeerpur", "Wazirpur"),
+    ("Punjabi Bag", "Punjabi Bagh"), ("Vivek Bihar", "Vivek Vihar"), ("Dwarka Sector 21", "Dwarka"),
+    ("Connaught Palace", "Connaught Place"), ("आनंद विहर", "Anand Vihar"), ("Okhla Phase 2", "Okhla")])
+def test_misheard_names_still_match(said, label):
+    assert (geocode.local(said, STATIONS + NAGARS) or {}).get("label") == label
