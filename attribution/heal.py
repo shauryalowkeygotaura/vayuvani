@@ -6,6 +6,7 @@ sometimes delivers hours long after they were due. Both leave permanent gaps
 (12 to 15 Dec 2026: no rows at all), which bend every baseline that uses those
 days. The archive has the full day about three days later, so each run looks for
 thin days that old, refills them once, and says how far back to re-attribute.
+A day the archive mostly does not have yet is asked for again the next day.
 """
 
 import logging
@@ -47,17 +48,23 @@ def run(store, ckpt: Checkpoint, stations: dict, obs: pd.DataFrame, now: datetim
     """Refill thin days. Returns the first refilled hour (UTC), or None if nothing changed."""
     from .ingest import archive
 
-    done = list((ckpt.data.get("notes") or {}).get("healed_days") or [])
+    notes, today = ckpt.data.get("notes") or {}, now.date().isoformat()
+    done = list(notes.get("healed_days") or [])
+    tried = {d: at for d, at in (notes.get("heal_missing") or {}).items() if at == today}
     first = None
-    for day, short in thin_days(obs, stations, now, done).items():
+    for day, short in thin_days(obs, stations, now, done + list(tried)).items():
         rows, wind, stats = archive.fetch([{"id": s, **stations[s]} for s in short], day, day)
         if stats["failed"] > 0.1 * len(short):
             logger.warning(f"Heal {day}: {stats}, will retry next run")
             continue
         store.upsert("hourly_obs", rows)
         store.upsert("wind_obs", wind)
-        done.append(day.isoformat())
-        ckpt.note("healed_days", done[-60:])
+        if stats["missing"] > stats["found"]:
+            tried[day.isoformat()] = today
+            ckpt.note("heal_missing", tried)
+        else:
+            done.append(day.isoformat())
+            ckpt.note("healed_days", done[-60:])
         logger.info(f"Heal {day}: {len(rows)} station-hours back for {len(short)} stations ({stats})")
         if rows and first is None:
             first = min(r["hour"] for r in rows)
