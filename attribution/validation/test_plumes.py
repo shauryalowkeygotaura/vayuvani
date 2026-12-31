@@ -1,3 +1,6 @@
+import struct
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -85,3 +88,72 @@ def test_range_read_accepts_206_and_refuses_whole_file(monkeypatch):
     Reply.status_code = 200
     with pytest.raises(p.http.BadResponse):
         p._range("https://x", 0, 2)
+
+
+def tiff(west, north, width, height, dtype="u1", step=0.05):
+    """A tiled LZW GeoTIFF whose cells hold 1 + (column + row) % 90, as the archive writes them."""
+    tw, across, down = 32, -(-width // 32), -(-height // 32)
+    full = np.zeros((down * tw, across * tw), dtype)
+    full[:height, :width] = 1 + np.add.outer(np.arange(height), np.arange(width)) % 90
+    tiles = [encode(full[r * tw:(r + 1) * tw, c * tw:(c + 1) * tw].astype(np.dtype(dtype).newbyteorder("<")).tobytes())
+             for r in range(down) for c in range(across)]
+    n, head = len(tiles), 1024 + 8 * down * across
+    offs = np.cumsum([head] + [len(t) for t in tiles])[:-1]
+    size = np.dtype(dtype).itemsize
+    tags = [(256, 4, [width]), (257, 4, [height]), (258, 3, [8 * size]), (259, 3, [5]), (262, 3, [1]),
+            (277, 3, [1]), (317, 3, [1]), (322, 4, [tw]), (323, 4, [tw]), (324, 4, list(offs)),
+            (325, 4, [len(t) for t in tiles]), (339, 3, [3 if size == 4 else 1]),
+            (33550, 12, [step, step, 0.0]), (33922, 12, [0.0, 0.0, 0.0, west, north, 0.0])]
+    ifd, extra, at = struct.pack("<H", len(tags)), b"", 8 + 2 + 12 * len(tags) + 4
+    for num, kind, vals in tags:
+        raw = struct.pack(f"<{len(vals)}{ {3: 'H', 4: 'I', 12: 'd'}[kind]}", *vals)
+        if len(raw) > 4:
+            ref, extra = struct.pack("<I", at + len(extra)), extra + raw
+        else:
+            ref = raw.ljust(4, b"\0")
+        ifd += struct.pack("<HHI", num, kind, len(vals)) + ref
+    return (b"II*\0" + struct.pack("<I", 8) + ifd + b"\0" * 4 + extra).ljust(head, b"\0") + b"".join(tiles)
+
+
+BOX = (27.0, 30.0, 75.0, 79.0)
+
+
+def reader(monkeypatch, blob):
+    monkeypatch.setattr(p, "_range", lambda url, a, b: blob[a:b + 1])
+    return p.read_box("x", BOX)
+
+
+def test_image_that_covers_the_box_is_read_in_place(monkeypatch):
+    got, lats, lons = reader(monkeypatch, tiff(70.0, 35.0, 300, 300))
+    assert got.shape == (60, 80) and lats[0] == pytest.approx(29.975) and lons[0] == pytest.approx(75.025)
+    assert np.array_equal(got, 1 + np.add.outer(np.arange(100, 160), np.arange(100, 180)) % 90)
+
+
+@pytest.mark.parametrize("west,north,width,height", [
+    (17.9, 84.0, 1400, 200),    # 16 January 2022: the image stops far north of Delhi
+    (10.0, 35.0, 200, 300),     # stops west of the box
+    (70.0, 35.0, 300, 90),      # stops just north of it, inside the same row of tiles
+    (90.0, 35.0, 300, 300)])    # starts east of it
+def test_image_that_misses_the_box_is_all_empty(monkeypatch, west, north, width, height):
+    got, _, _ = reader(monkeypatch, tiff(west, north, width, height))
+    assert got.shape == (60, 80) and not got.any()  # quality 0 is dropped by fetch_day
+
+
+def test_image_that_covers_part_of_the_box_keeps_that_part(monkeypatch):
+    got, _, _ = reader(monkeypatch, tiff(77.0, 29.0, 300, 300, "f4"))
+    assert np.isnan(got[:20]).all() and np.isnan(got[:, :40]).all()
+    assert np.array_equal(got[20:, 40:], 1 + np.add.outer(np.arange(40), np.arange(40)) % 90)
+
+
+def test_quality_on_a_shifted_grid_is_matched_by_place(monkeypatch, tmp_path):
+    # 2 February 2023: the quality image starts elsewhere, so its window is one column wider.
+    lats, lons = 30.0 - 0.035 * np.arange(20), 75.0 + 0.035 * np.arange(30)
+    qlons = 75.0 - 0.012 + 0.035 * np.arange(31)
+    qa = np.where(np.arange(31) < 10, 100, 0).astype("u1") * np.ones((20, 1), "u1")
+    name = "COGT/x_20230202T065100_PRODUCT_nitrogendioxide_tropospheric_column_4326.tif"
+    monkeypatch.setattr(p.http, "get", lambda *a, **k: type("R", (), {"text": f"<Key>{name}</Key>"}))
+    monkeypatch.setattr(p, "read_box", lambda url: (qa, lats, qlons) if "qa_value" in url
+                        else (np.ones((20, 30), "f4"), lats, lons))
+    p.fetch_day(date(2023, 2, 2), "NO2", tmp_path)
+    with np.load(tmp_path / "NO2_2023-02-02.npz") as z:
+        assert np.isfinite(z["v0651"][:, :10]).all() and np.isnan(z["v0651"][:, 10:]).all()

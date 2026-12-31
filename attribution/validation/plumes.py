@@ -112,7 +112,10 @@ def _range(url, a, b):
 
 
 def read_box(url, box=BOX):
-    """The BOX window of a remote tiled LZW GeoTIFF: values, lats, lons."""
+    """The BOX window of a remote tiled LZW GeoTIFF: values, lats, lons.
+
+    Some orbits are saved as a partial image. Cells it does not cover are 0 (NaN for floats).
+    """
     import tifffile
 
     page = tifffile.TiffFile(io.BytesIO(_range(url, 0, 32767))).pages[0]
@@ -122,19 +125,21 @@ def read_box(url, box=BOX):
     step, west, north = tag["ModelPixelScaleTag"][0], *tag["ModelTiepointTag"][3:5]
     tw, th = tag["TileWidth"], tag["TileLength"]
     across = math.ceil(tag["ImageWidth"] / tw)
-    r0, r1 = int((north - box[1]) / step), int((north - box[0]) / step)
-    c0, c1 = int((box[2] - west) / step), int((box[3] - west) / step)
+    r0, r1 = math.floor((north - box[1]) / step), math.floor((north - box[0]) / step)
+    c0, c1 = math.floor((box[2] - west) / step), math.floor((box[3] - west) / step)
     dt = np.dtype("<f4") if tag["BitsPerSample"] == 32 else np.dtype("u1")
-    out = np.zeros((r1 - r0, c1 - c0), dt)
-    for tr in range(r0 // th, (r1 - 1) // th + 1):
-        for tc in range(c0 // tw, (c1 - 1) // tw + 1):
+    out = np.full((r1 - r0, c1 - c0), np.nan if dt.kind == "f" else 0, dt)
+    top, bottom = max(r0, 0), min(r1, tag["ImageLength"])
+    left, right = max(c0, 0), min(c1, tag["ImageWidth"])
+    for tr in range(top // th, (bottom - 1) // th + 1 if left < right and top < bottom else 0):
+        for tc in range(left // tw, (right - 1) // tw + 1):
             i = tr * across + tc
             a, n = tag["TileOffsets"][i], tag["TileByteCounts"][i]
-            rows = min(th, r1 - tr * th)
+            rows = min(th, bottom - tr * th)
             raw = lzw(_range(url, a, a + n - 1), rows * tw * dt.itemsize)
             tile = np.frombuffer(raw, dt, rows * tw).reshape(rows, tw)
-            ra, rb = max(r0, tr * th), min(r1, (tr + 1) * th)
-            ca, cb = max(c0, tc * tw), min(c1, (tc + 1) * tw)
+            ra, rb = max(top, tr * th), min(bottom, (tr + 1) * th)
+            ca, cb = max(left, tc * tw), min(right, (tc + 1) * tw)
             out[ra - r0:rb - r0, ca - c0:cb - c0] = \
                 tile[ra - tr * th:rb - tr * th, ca - tc * tw:cb - tc * tw]
     lats = north - (np.arange(r0, r1) + 0.5) * step
@@ -155,11 +160,13 @@ def fetch_day(day, gas, cache):
         start = re.search(r"_\d{8}T(\d{4})\d\d_", key).group(1)
         if not "0530" <= start <= "0830":  # orbits that can pass over Delhi in daylight
             continue
-        qa, _, _ = read_box(BUCKET + key.replace(var, "qa_value"))
+        qa, qlats, qlons = read_box(BUCKET + key.replace(var, "qa_value"))
         good = (qa >= min_qa) & (qa <= 100)
         if not good.any():
             continue
         val, lats, lons = read_box(BUCKET + key)
+        # The two images can start at different places: take the quality of the nearest cell.
+        good = good[np.ix_(np.abs(qlats - lats[:, None]).argmin(1), np.abs(qlons - lons[:, None]).argmin(1))]
         good &= np.isfinite(val) & (val > -1)
         save[f"v{start}"] = np.where(good, val, np.nan).astype("f4")
         save[f"a{start}"], save[f"o{start}"] = lats, lons
