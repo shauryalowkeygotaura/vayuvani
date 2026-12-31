@@ -62,11 +62,12 @@ def upwind_fires(fires: list[dict], wind: pd.DataFrame, at: pd.Timestamp) -> dic
     from Delhi toward the upwind fires.
     """
     w = wind.loc[(wind["hour"] <= at) & (wind["hour"] > at - pd.Timedelta(hours=24))] if not wind.empty else wind
+    unknown = {"upwind_dir_deg": None, "count": 0, "frp_sum": 0.0, "checked": False, "note": "no wind data"}
     if w is None or w.empty:
-        return {"upwind_dir_deg": None, "count": 0, "frp_sum": 0.0, "note": "no wind data"}
+        return unknown
     mean_dir, r, spd = vector_mean(w["wind_dir"], w["wind_speed"])
     if mean_dir is None:
-        return {"upwind_dir_deg": None, "count": 0, "frp_sum": 0.0, "note": "no wind data"}
+        return unknown
     recent = []
     for f in fires:
         t = pd.Timestamp(f["acq_time"])
@@ -117,7 +118,7 @@ def regional_profile(flagged: pd.DataFrame, hours, start: pd.Timestamp, fires_up
     n_st = int(rows["station_id"].nunique()) if not rows.empty else 0
     out: dict = {"n_stations": n_st, "mechanism": "unclear", "composition": {}, "ratios": {},
                  "wind_ms": None, "pbl_ratio": None, "stagnant": None, "transported": bool(transported),
-                 "upwind_fires": int(fires_up.get("count", 0) or 0)}
+                 "upwind_fires": int(fires_up.get("count", 0) or 0) if fires_up.get("checked", True) else None}
     if n_st < MIN_STATIONS_FOR_REGIONAL:
         return out
 

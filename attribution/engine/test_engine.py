@@ -188,3 +188,10 @@ def test_confidence_drops_without_second_signal():
                 wind={"sector": "E", "steadiness": 0.9}, n_hours=3, baseline_kind="same-hour-7d", pbl_drop=None)
     assert confidence.grade(shares={"industry": 0.8, "dust": 0.2}, **base, second_signal=True)[0] == "high"
     assert confidence.grade(shares={"industry": 0.8, "dust": 0.2}, **base, second_signal=False)[0] == "medium"
+
+
+def test_fires_are_unknown_without_wind_to_say_which_way_is_upwind():
+    hours = pd.date_range("2026-11-01", periods=3, freq="h", tz="UTC")
+    up = regional.upwind_fires([], pd.DataFrame(), hours[-1])
+    flagged = pd.DataFrame({"station_id": ["a"] * 3, "hour": hours})
+    assert regional.regional_profile(flagged, hours, hours[0], up, False)["upwind_fires"] is None
