@@ -66,7 +66,19 @@ def test_low_confidence_not_spoken(monkeypatch):
     monkeypatch.setattr(feeds, "load", lambda name, timeout=1.0: {"now.json": {"stations": STATIONS},
                                                                    "latest.json": {"attributions": low}}.get(name))
     out = service.get_air_quality("Anand Vihar", "en", allow_network=False)
-    assert "biomass" not in out["speech"] and "No unusual spike" in out["speech"]
+    assert "biomass" not in out["speech"] and "spiked" in out["speech"] and "No unusual" not in out["speech"]
+    out = service.get_air_quality("Anand Vihar", "hi", allow_network=False)
+    assert "असामान्य" not in out["speech"] and "स्रोत साफ़ नहीं" in out["speech"]
+
+
+@pytest.mark.parametrize("latest", [None, {"generated_at": (NOW - timedelta(hours=20)).isoformat(), "attributions": []}])
+def test_spikes_not_checked_is_not_no_spikes(monkeypatch, latest):
+    monkeypatch.setattr(feeds, "load", lambda name, timeout=1.0: {"now.json": {"stations": STATIONS},
+                                                                   "latest.json": latest}.get(name))
+    en = service.get_air_quality("Anand Vihar", "en", allow_network=False)
+    assert en["ok"] and "AQI 412" in en["speech"] and "No unusual spike" not in en["speech"]
+    assert "could not check" in en["speech"]
+    assert "असामान्य" not in service.get_air_quality("Anand Vihar", "hi", allow_network=False)["speech"]
 
 
 def test_air_quality_failures():
@@ -170,3 +182,23 @@ def test_webhook_imports_stay_stdlib():
             "print(','.join(bad)); sys.exit(1 if bad else 0)")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=__import__("os").path.dirname(__file__) + "/..")
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+NAGARS = [{"name": f"{n}, Delhi - DPCC", "latitude": 28.47, "longitude": 77.11} for n in
+          ("Aya Nagar", "Nehru Nagar", "Vivek Vihar", "Ashok Vihar", "Jawaharlal Nehru Stadium", "Karni Singh Shooting Range")]
+
+
+@pytest.mark.parametrize("said", ["Kamla Nagar", "Malviya Nagar", "Himalaya Nagar", "Nagar", "Vihar", "Marg",
+                                  "Preet Vihar", "Ashok Nagar", "Capitol Point"])
+def test_a_shared_ending_is_not_the_same_place(said):
+    # The caller hears another area's air as their own, and a complaint goes to the wrong place.
+    assert geocode.local(said, STATIONS + NAGARS) is None
+
+
+@pytest.mark.parametrize("said,label", [
+    ("Aya Nagar", "Aya Nagar"), ("Aaya Nagar", "Aya Nagar"), ("anandvihar", "Anand Vihar"), ("Jahangir Puri", "Jahangirpuri"),
+    ("Mayur Vihar Phase 1", "Mayur Vihar"), ("Chandni", "Chandni Chowk"), ("Wazeerpur", "Wazirpur"),
+    ("Punjabi Bag", "Punjabi Bagh"), ("Vivek Bihar", "Vivek Vihar"), ("Dwarka Sector 21", "Dwarka"),
+    ("Connaught Palace", "Connaught Place"), ("आनंद विहर", "Anand Vihar"), ("Okhla Phase 2", "Okhla")])
+def test_misheard_names_still_match(said, label):
+    assert (geocode.local(said, STATIONS + NAGARS) or {}).get("label") == label

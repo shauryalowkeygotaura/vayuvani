@@ -189,3 +189,18 @@ def test_shared_name_keeps_the_station_still_reporting():
                 "datetimeLast": {"utc": last}, "sensors": [{"id": i * 10, "parameter": {"name": "pm25", "units": "µg/m³"}}]}
     st = openaq.parse_locations([{"results": [loc(1, "2026-10-26T00:00:00Z"), loc(2, "2026-11-01T05:00:00Z")]}], now=NOW)
     assert [s["openaq_location_id"] for s in st] == [2]
+
+
+def test_every_fire_satellite_failing_is_not_a_day_without_fires(monkeypatch):
+    monkeypatch.setenv("FIRMS_MAP_KEY", "k")
+    down = {"VIIRS_SNPP_NRT", "MODIS_NRT"}
+
+    def get_text(url):
+        if any(s in url for s in down):
+            raise http.BadResponse("503")
+        return VIIRS
+
+    monkeypatch.setattr(firms.http, "get_text", get_text)
+    assert firms.fetch(sources=("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT"))       # one failing is only a warning
+    with pytest.raises(http.BadResponse):
+        firms.fetch(sources=("VIIRS_SNPP_NRT", "MODIS_NRT"))

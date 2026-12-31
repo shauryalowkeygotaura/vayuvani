@@ -70,7 +70,18 @@ async function share(title, url, button) {
   } catch { /* the reader closed the share sheet */ }
 }
 
+// The feeds are files: when the hourly job stops, "ok" and "stale: false" stay in them for ever.
+// 8 matches DOWN_HOURS in attribution/publish/today.py; 6 is its STALE_HOURS plus two hours between runs.
+const hoursOld = iso => (iso ? (Date.now() - new Date(iso)) / 3.6e6 : Infinity);
+const OLD_HOURS = 8, LATE_HOURS = 6;
+function liveHealth(h) {
+  if (!h || h.status === "down") return h;
+  const age = hoursOld(h.latest_measured);
+  return age > OLD_HOURS ? { ...h, status: "down" } : age > LATE_HOURS ? { ...h, status: "delayed" } : h;
+}
+
 function outageHTML(health) {
+  health = liveHealth(health);
   if (!health || health.status === "ok") return "";
   const t = health.latest_measured ? when(health.latest_measured) : L("unknown", "अज्ञात");
   return health.status === "down"

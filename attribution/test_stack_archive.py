@@ -1,6 +1,7 @@
 """The chimney archive: whole days only, written once, nothing personal."""
 
 import csv
+import json
 from datetime import datetime, timedelta, timezone
 
 from attribution.ingest import stack_archive as sa
@@ -45,3 +46,17 @@ def test_names_survive_a_unit_leaving_and_nothing_personal_is_kept(tmp_path):
     known = sa.load(str(tmp_path / "units.json"))
     assert known["DPCC-7"]["name"] == "Test Works" and known["DPCC-9"]["name"] == "Other"
     assert "A Person" not in (tmp_path / "units.json").read_text(encoding="utf-8")
+
+
+def test_a_board_that_went_silent_fails_the_run_after_saving(tmp_path):
+    live = units()
+    assert sa.silent(live, NOW) == []
+    assert sa.silent(live, NOW + timedelta(days=3)) == ["DPCC"]
+    both = {**live, "HSPCB-1": {"board": "HSPCB", "readings": {}}}      # its last readings already aged out
+    assert sa.silent(both, NOW) == ["HSPCB"]
+    state = tmp_path / "stacks.json"
+    state.write_text(json.dumps(both), encoding="utf-8")
+    assert sa.main(str(state), str(tmp_path / "out"), NOW) == 1
+    assert len(list((tmp_path / "out").glob("*.csv"))) == 5
+    state.write_text(json.dumps(live), encoding="utf-8")
+    assert sa.main(str(state), str(tmp_path / "out"), NOW) == 0

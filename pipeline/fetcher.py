@@ -10,8 +10,10 @@ import os
 import logging
 from typing import Optional
 import requests
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
+
+from attribution.ingest.units import to_standard
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -22,6 +24,7 @@ CPCB_BASE = "https://api.cpcbccr.nic.in/caaqms"
 # Delhi bounding box (generous)
 DELHI_LAT = 28.6139
 DELHI_LON = 77.2090
+SAME_READING = timedelta(hours=3)  # one row has one time: older sensor values are left out of it
 DELHI_RADIUS_M = 25000  # OpenAQ v3 max radius is 25km; we do two sweeps
 
 # OpenAQ parameter name → our column name
@@ -89,7 +92,8 @@ def fetch_openaq_delhi_locations() -> list[dict]:
     return all_locations
 
 
-def fetch_openaq_latest(location_id: int, sensor_map: dict[int, str] | None = None) -> Optional[dict]:
+def fetch_openaq_latest(location_id: int, sensor_map: dict[int, str] | None = None,
+                        units: dict[int, str] | None = None) -> Optional[dict]:
     """
     Fetch the most recent sensor readings for one location.
     sensor_map: {sensor_id -> param_name} built from the location's sensors list.
@@ -106,16 +110,18 @@ def fetch_openaq_latest(location_id: int, sensor_map: dict[int, str] | None = No
         results = data.get("results", [])
         if not results:
             return None
-        return _parse_openaq_latest(location_id, results, sensor_map or {})
+        return _parse_openaq_latest(location_id, results, sensor_map or {}, units or {})
     except requests.RequestException as e:
         logger.warning(f"OpenAQ latest fetch failed for location {location_id}: {e}")
         return None
 
 
-def _parse_openaq_latest(location_id: int, results: list, sensor_map: dict[int, str]) -> dict:
+def _parse_openaq_latest(location_id: int, results: list, sensor_map: dict[int, str],
+                         units: dict[int, str]) -> dict:
     """
     OpenAQ v3 /latest returns a list of {sensorsId, value, datetime}.
-    We use sensor_map (built from the location's sensors list) to resolve param names.
+    We use sensor_map (built from the location's sensors list) to resolve param names,
+    and units (sensor_id -> unit) to convert to the house units (CO in mg/m3).
     """
     parsed: dict = {
         "openaq_location_id": location_id,
@@ -130,30 +136,28 @@ def _parse_openaq_latest(location_id: int, results: list, sensor_map: dict[int, 
         "raw": results,
     }
 
-    timestamps = []
-    for entry in results:
+    def measured_at(entry) -> Optional[datetime]:
+        try:
+            return datetime.fromisoformat(((entry.get("datetime") or {}).get("utc") or "").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    timed = sorted(((t, e) for e in results if (t := measured_at(e))), key=lambda te: te[0])
+    newest = timed[-1][0] if timed else None
+    for t, entry in timed:             # oldest first, so the freshest sensor of a pollutant wins
+        if newest - t > SAME_READING:
+            continue
         sensor_id = entry.get("sensorsId")
         param_name = sensor_map.get(sensor_id, "").lower() if sensor_id else ""
         col = OPENAQ_PARAM_MAP.get(param_name)
         if col:
             value = entry.get("value")
-            # CO is reported in µg/m³ by OpenAQ — convert to mg/m³ for NAQI
-            if col == "co" and value is not None:
-                value = value / 1000.0
-            parsed[col] = value
+            if col != "nh3":           # to_standard has no ammonia rule
+                value = to_standard(col, value, units.get(sensor_id))
+            if value is not None:
+                parsed[col] = value
 
-        dt_str = entry.get("datetime", {}).get("utc")
-        if dt_str:
-            try:
-                timestamps.append(datetime.fromisoformat(dt_str.replace("Z", "+00:00")))
-            except ValueError:
-                pass
-
-    if timestamps:
-        parsed["timestamp"] = max(timestamps).isoformat()
-    else:
-        parsed["timestamp"] = datetime.now(timezone.utc).isoformat()
-
+    parsed["timestamp"] = (newest or datetime.now(timezone.utc)).isoformat()
     return parsed
 
 
@@ -170,12 +174,14 @@ def fetch_all_openaq_delhi() -> list[dict]:
             continue
         # Build sensor_id → param_name map from this location's sensor list
         sensor_map: dict[int, str] = {}
+        units: dict[int, str] = {}
         for s in loc.get("sensors", []):
             sid = s.get("id")
             pname = s.get("parameter", {}).get("name", "")
             if sid and pname:
                 sensor_map[sid] = pname
-        reading = fetch_openaq_latest(loc_id, sensor_map)
+                units[sid] = s["parameter"].get("units")
+        reading = fetch_openaq_latest(loc_id, sensor_map, units)
         if reading:
             # Attach location metadata
             coords = loc.get("coordinates", {})

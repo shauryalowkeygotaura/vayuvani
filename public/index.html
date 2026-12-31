@@ -88,8 +88,7 @@ const NEAR_KM = 15;
 const $ = id => document.getElementById(id);
 let feed, now, today, outlook, stations = [], chosen = store.get("kaun-station"), showAll = false, map, dots;
 
-const usable = s => s.now && s.now.aqi != null && !s.now.stale;
-const down = () => today?.health?.status === "down";
+const usable = s => s.now && s.now.aqi != null && !s.now.stale && hoursOld(s.now.latest_hour) <= OLD_HOURS;
 
 function why(c) {
   const wind = c.wind_ms != null ? L(`Wind averaged ${c.wind_ms} m/s`, `हवा की औसत रफ़्तार ${c.wind_ms} मीटर प्रति सेकंड रही`) : "";
@@ -106,7 +105,7 @@ function renderAnswer() {
   $("outage").hidden = !$("outage").innerHTML;
   const c = today?.city;
   if (!c) return;
-  const past = today.health.status !== "ok";
+  const past = liveHealth(today.health).status !== "ok";
   const r = c.ratio ?? 1;
   const level = r >= 1.15 ? L("dirtier than usual", "सामान्य से ज़्यादा गंदी") : r <= 0.87 ? L("cleaner than usual", "सामान्य से साफ़") : L("about as dirty as usual", "लगभग रोज़ जितनी गंदी");
   $("headline").textContent = L(`Delhi's air ${past ? "was" : "is"} ${level}`, `दिल्ली की हवा ${level} ${past ? "थी" : "है"}`);
@@ -116,7 +115,7 @@ function renderAnswer() {
     [L("Usual, week before", "उससे पहले के हफ़्ते का औसत"), c.pm25_usual, "µg/m³"],
     [L("Stations with a spike", "उछाल वाले स्टेशन"), c.stations_with_spike, L(`of ${c.stations}`, `/ ${c.stations}`)],
     [L("Fires upwind, last 48 h", "हवा की दिशा में आग, 48 घंटे"), c.upwind_fires, ""],
-  ];
+  ].filter(f => f[1] != null);   // not counted is not zero
   const smoke = { more: L("More than usual", "सामान्य से ज़्यादा"), usual: L("About usual", "लगभग सामान्य"), less: L("Less than usual", "सामान्य से कम"), little: L("Almost none", "लगभग नहीं") }[today.farm_smoke?.level];
   if (smoke) facts.push([L("Farm smoke arriving, against the past month", "खेतों की आग का धुआं, पिछले महीने के मुकाबले"), smoke, ""]);
   $("facts").innerHTML = facts.map(([k, v, u]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)} <small>${esc(u)}</small></dd></div>`).join("");
@@ -132,11 +131,11 @@ function mix(shares) {
 function sentence(s) {
   const bits = [], name = place(s.name);
   if (usable(s)) bits.push(L(`${name}: the air is ${catName(s.now.category).toLowerCase()}, AQI ${s.now.aqi}.`, `${name}: हवा ${catName(s.now.category)} है, एक्यूआई ${s.now.aqi}।`));
-  else if (s.fc?.modelled_now != null) bits.push(L(`${name}: there is no current reading. A weather model puts PM2.5 near ${s.fc.modelled_now}.`, `${name}: अभी की रीडिंग नहीं है। मौसम मॉडल के हिसाब से PM2.5 लगभग ${s.fc.modelled_now} है।`));
+  else if (s.fc?.modelled_now != null && hoursOld(outlook.generated_at) <= OLD_HOURS) bits.push(L(`${name}: there is no current reading. A weather model puts PM2.5 near ${s.fc.modelled_now}.`, `${name}: अभी की रीडिंग नहीं है। मौसम मॉडल के हिसाब से PM2.5 लगभग ${s.fc.modelled_now} है।`));
   else bits.push(L(`${name}: there is no current reading.`, `${name}: अभी की रीडिंग नहीं है।`));
   if (s.spike) bits.push(L(`Its last spike, ${span(s.spike.window_start, s.spike.window_end)}, took PM2.5 to ${Math.round(s.spike.peak_pm25)}. A possible source is ${sourceName(s.spike.top_source).toLowerCase()}, but that is an unverified guess.`,
     `पिछला उछाल ${span(s.spike.window_start, s.spike.window_end)} में PM2.5 ${Math.round(s.spike.peak_pm25)} तक पहुँचा। संभावित स्रोत ${sourceName(s.spike.top_source)}, पर यह बिना जाँचा अनुमान है।`));
-  else bits.push(L("No unusual spike in the last 48 measured hours.", "पिछले 48 घंटों में कोई असामान्य उछाल नहीं दिखा।"));
+  else if (usable(s)) bits.push(L("No unusual spike in the last 48 measured hours.", "पिछले 48 घंटों में कोई असामान्य उछाल नहीं दिखा।"));
   return bits.join(" ");
 }
 
@@ -225,6 +224,7 @@ function renderMap() {
 function renderSpikes() {
   const items = feed.attributions || [];
   $("spikesNote").textContent = items.length ? L("The spike is measured. The source is a guess from gases, wind and what is nearby.", "उछाल मापा गया है। स्रोत गैसों, हवा और आसपास की जगहों से लगाया गया अनुमान है।")
+    : !stations.some(usable) ? L("The stations are sending no current readings, so new spikes cannot be seen.", "स्टेशनों से अभी रीडिंग नहीं आ रही, इसलिए नए उछाल दिख नहीं सकते।")
     : L("No station went well above its usual level.", "कोई स्टेशन अपने सामान्य स्तर से बहुत ऊपर नहीं गया।");
   $("list").innerHTML = items.slice(0, showAll ? items.length : 6).map(a => `
     <article class="card">

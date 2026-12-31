@@ -71,6 +71,27 @@ def test_heal_retries_after_failed_downloads(tmp_path, monkeypatch):
     assert not (ckpt.data.get("notes") or {}).get("healed_days")
 
 
+def test_a_day_the_archive_does_not_have_yet_is_not_marked_healed(tmp_path, monkeypatch):
+    stations, calls = {s: {"openaq_location_id": i} for i, s in enumerate("abcd", 1)}, []
+
+    def late(sts, start, end, cache=None):      # every file is a 404 until the 21st
+        calls.append(start)
+        found = len(sts) if clock[0] > NOW else 0
+        return [], [], {"found": found, "missing": len(sts) - found, "failed": 0}
+
+    monkeypatch.setattr(archive, "fetch", late)
+    path, clock = str(tmp_path / "c.json"), [NOW]
+    first = heal.MAX_DAYS
+    heal.run(Store(), Checkpoint(path), stations, pd.DataFrame(), NOW)
+    assert len(calls) == first and not (Checkpoint(path).data.get("notes") or {}).get("healed_days")
+    heal.run(Store(), Checkpoint(path), stations, pd.DataFrame(), NOW + timedelta(hours=1))
+    assert len(calls) == len(set(calls))        # not asked again within the day, and newer days get their turn
+    clock[0] = NOW + timedelta(days=1)
+    calls.clear()
+    heal.run(Store(), Checkpoint(path), stations, pd.DataFrame(), clock[0])
+    assert calls and set(calls) <= {date.fromisoformat(d) for d in Checkpoint(path).data["notes"]["healed_days"]}
+
+
 def test_dead_stations_cost_no_requests(monkeypatch):
     since = NOW - timedelta(hours=6)
     base = {"name": "X", "sensors": {"pm25": [{"id": 1, "units": "µg/m³"}]}}

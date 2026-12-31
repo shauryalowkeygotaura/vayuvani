@@ -78,13 +78,14 @@ def summary(obs: pd.DataFrame, wind: pd.DataFrame, records: list[dict]) -> Optio
                 mixing = _ratio(w["pbl_height"].mean(), prev["pbl_height"].mean())
 
     recent = [r for r in records if pd.Timestamp(r["window_end"]) > day0]
-    fires = 0
+    counts = []          # only spikes whose fires were really counted
     transported = 0
     for r in recent:
         cause = r.get("cause")
         cause = json.loads(cause) if isinstance(cause, str) else cause or {}
         reg = cause.get("regional") or {}
-        fires = max(fires, int(reg.get("upwind_fires") or 0))
+        if reg.get("upwind_fires") is not None:
+            counts.append(int(reg["upwind_fires"]))
         transported += bool(reg.get("transported"))
     ratio = pm_day / pm_week if pm_week else None
     trapped = (speed is not None and speed < CALM_MS) or (mixing is not None and mixing < LOW_MIXING)
@@ -104,7 +105,7 @@ def summary(obs: pd.DataFrame, wind: pd.DataFrame, records: list[dict]) -> Optio
         "stations": int(len(both)), "stations_with_spike": len({r["station_id"] for r in recent}),
         "wind_ms": None if speed is None else round(speed, 1),
         "mixing_ratio": None if mixing is None else round(mixing, 2),
-        "upwind_fires": fires, "why": why,
+        "upwind_fires": max(counts, default=None), "why": why,
     }
 
 

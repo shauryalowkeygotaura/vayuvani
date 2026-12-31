@@ -27,6 +27,7 @@ from .store import LocalStore, get_store
 logger = logging.getLogger("kaun")
 
 EXIT_AUTH, EXIT_RATE = 1, 75
+FIRES_FRESH_HOURS = 12   # each satellite passes about twice a day: past this, stored fires miss whole passes
 
 
 def _floor_hour(dt: datetime) -> datetime:
@@ -106,11 +107,9 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
     obs = merge_sources(oa_rows, cp_rows)
     obs = [r for r in obs if begin <= r["hour"] < until]
     store.upsert("hourly_obs", obs)
-    if not archive:
-        for r in obs:
-            if any(r.get(p) is not None for p in POLLUTANTS):
-                newest[r["station_id"]] = max(newest.get(r["station_id"], ""), r["hour"].isoformat())
-        ckpt.note("station_newest", newest)
+    # Hours an outage held back: older than this run's window, newer than anything the station had sent.
+    measured = [r for r in obs if any(r.get(p) is not None for p in POLLUTANTS)]
+    late = [r["hour"] for r in measured if r["hour"] < since and r["hour"].isoformat() > newest.get(r["station_id"], "~")]
 
     if archive:
         w = wind.fetch_archive(all_stations, since.strftime("%Y-%m-%d"), (until - timedelta(hours=1)).strftime("%Y-%m-%d"))
@@ -125,9 +124,24 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
         fires = firms.fetch(day_range=min(5, max(1, (until - since).days)), date=since.strftime("%Y-%m-%d"),
                             sources=firms.ARCHIVE_SOURCES)
     else:
-        fires = firms.fetch(box=FARM_BBOX, radius_km=None)
-    store.upsert("fire_points", fires)
-    return {"stations": len(all_stations), "obs": len(obs), "wind": len(w), "fires": len(fires)}
+        try:
+            fires = firms.fetch(box=FARM_BBOX, radius_km=None)
+            ckpt.note("fires_checked", until.isoformat())
+        except (http.AuthError, http.RateLimited):
+            raise
+        except http.ExternalError as e:   # the measured feeds must not wait for the satellites
+            logger.error(f"Fires skipped: {e}")
+            fires = None
+    store.upsert("fire_points", fires or [])
+    if not archive:   # last, so a run that stops on wind or fires asks for the same late hours again
+        for r in measured:
+            newest[r["station_id"]] = max(newest.get(r["station_id"], ""), r["hour"].isoformat())
+        ckpt.note("station_newest", newest)
+    seen = (ckpt.data.get("notes") or {}).get("fires_checked")
+    known = archive or bool(seen and until - datetime.fromisoformat(seen) <= timedelta(hours=FIRES_FRESH_HOURS))
+    return {"stations": len(all_stations), "obs": len(obs), "wind": len(w),
+            "fires": None if fires is None else len(fires), "fires_known": known,
+            "late_from": min(late).isoformat() if late else None}
 
 
 def _frame(rows: list[dict], col: str = "hour") -> pd.DataFrame:
@@ -165,7 +179,7 @@ def load_frames(store, now: datetime) -> tuple[dict, pd.DataFrame, pd.DataFrame]
     return stations, obs, wind
 
 
-def attribute(store, now: datetime, since: datetime, frames: tuple = None) -> list[dict]:
+def attribute(store, now: datetime, since: datetime, frames: tuple = None, fires_known: bool = True) -> list[dict]:
     from .engine import attribute as engine
 
     stations, obs, wind = frames or load_frames(store, now)
@@ -179,7 +193,7 @@ def attribute(store, now: datetime, since: datetime, frames: tuple = None) -> li
     fires = [f for f in fires if f.get("dist_km") is None or float(f["dist_km"]) <= FIRE_RADIUS_KM]
     from .ingest import landuse
     recs = engine.run(obs, wind, fires, stations, since=pd.Timestamp(since),
-                      landuse=landuse.load(store))
+                      landuse=landuse.load(store), fires_known=fires_known)
     store.upsert("attributions", recs)
     return recs
 
@@ -193,7 +207,7 @@ def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tupl
     paths = feed.write(feed.build(rows, stations, now=now, run_meta=run_meta), root=root)
     paths.append(now_feed.write(now_feed.build(obs, stations, now=now), root=root))
     city = today.build(obs, wind, rows, stations, now=now)
-    city["farm_smoke"] = _farm_smoke(store, now)
+    city["farm_smoke"] = _farm_smoke(store, now, (run_meta.get("ingest") or {}).get("fires_known", True))
     paths.append(today.write(city, root=root))
     if REGION["id"] == regions.DEFAULT:
         paths += _heat(store, now, run_meta, root)
@@ -210,12 +224,12 @@ def publish(store, now: datetime, run_meta: dict, root: str = None, frames: tupl
     return paths
 
 
-def _farm_smoke(store, now: datetime):
-    """Is more farm smoke arriving than usual? None when the upper wind is unavailable."""
+def _farm_smoke(store, now: datetime, fires_known: bool = True):
+    """Is more farm smoke arriving than usual? None when the upper wind or the fire feed is unavailable."""
     from .engine import smoke
     from .ingest import aloft
 
-    if REGION["id"] != regions.DEFAULT:
+    if REGION["id"] != regions.DEFAULT or not fires_known:
         return None
     try:
         wind = aloft.fetch(past_days=smoke.USUAL_DAYS + 4)
@@ -323,8 +337,10 @@ def hourly(args) -> int:
         healed = _heal(store, ckpt, frames, now)
         if healed:
             frames = load_frames(store, now)
-        recs = attribute(store, now, min(fresh, healed or fresh), frames)
-        # Spikes found in refilled days belong on the board, not in an agency's inbox weeks late.
+        late = meta["ingest"].get("late_from")
+        recs = attribute(store, now, min(fresh, healed or fresh, datetime.fromisoformat(late) if late else fresh), frames,
+                         fires_known=meta["ingest"].get("fires_known", True))
+        # Spikes found in refilled or late hours belong on the board, not in an agency's inbox weeks late.
         recs = [r for r in recs if pd.Timestamp(r["window_end"]) >= pd.Timestamp(fresh)]
         meta["attributions_this_run"] = len(recs)
         ckpt.set("attribute", until)

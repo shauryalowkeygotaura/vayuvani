@@ -55,6 +55,17 @@ def test_summary_compares_same_stations_and_reads_calm_air():
     assert today.summary(grid(IDS[:3]), wind, []) is None   # three stations are not a city
 
 
+def test_fires_nobody_counted_are_not_zero_fires():
+    obs = grid()
+    wind = obs[["station_id", "hour"]].assign(wind_speed=0.8, pbl_height=300.0)
+    assert today.summary(obs, wind, [])["upwind_fires"] is None                       # no spike, so no count was made
+    r = rec()
+    r["cause"]["regional"]["upwind_fires"] = 0
+    assert today.summary(obs, wind, [r])["upwind_fires"] == 0
+    r["cause"]["regional"]["upwind_fires"] = None
+    assert today.summary(obs, wind, [r])["upwind_fires"] is None
+
+
 # --- board ---
 
 def test_board_takes_only_routable_medium_or_high():
