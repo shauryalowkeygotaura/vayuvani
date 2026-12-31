@@ -208,6 +208,7 @@ The checkpoint lives in `.kaun_state/checkpoint.json`, carried between runs by `
 - **Firecrackers** have no class; they show up as fine-mode combustion with SO2.
 - **CPCB via data.gov.in:** whether `pollutant_avg` is a concentration or a sub-index was not verified.
   The runner cross-checks against OpenAQ every run and drops CPCB rows if the median PM2.5 ratio is outside 0.7-1.4.
+  With no overlapping hours it goes by the last ratio it measured, and drops the rows if there is none.
 - Facts used: DSS = IITM, 10 km grid, 2021 inventory, suspended by CAQM in late 2025. CSE stubble share 4.9% (2025 season),
   15.5% (2024). Diwali 2025 = Mon 20 Oct 2025
   ([The Week](https://www.theweek.in/news/india/2025/10/21/delhi-wakes-up-to-toxic-air-after-diwali-night-aqi-in-very-poor-category.html)).

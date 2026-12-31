@@ -21,7 +21,7 @@ import pandas as pd
 
 from . import http, regions
 from .checkpoint import Checkpoint
-from .config import DEFAULT_LOOKBACK_HOURS, FARM_BBOX, FIRE_RADIUS_KM, MAX_BACKFILL_HOURS, NMF_WINDOW_DAYS, REGION, STATE_DIR
+from .config import DEFAULT_LOOKBACK_HOURS, FARM_BBOX, FIRE_RADIUS_KM, MAX_BACKFILL_HOURS, NMF_WINDOW_DAYS, POLLUTANTS, REGION, STATE_DIR
 from .store import LocalStore, get_store
 
 logger = logging.getLogger("kaun")
@@ -70,18 +70,32 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
     from .ingest import cpcb, firms, openaq, wind
 
     stations = openaq.fetch_locations()
+    # OpenAQ delivers an outage's hours when it ends: ask each station from its own last hour.
+    newest = {} if archive else dict((ckpt.data.get("notes") or {}).get("station_newest") or {})
+    for s in stations:
+        if s["id"] in newest and s["last"] > since:   # still silent stations are not asked at all
+            s["since"] = max(datetime.fromisoformat(newest[s["id"]]), until - timedelta(hours=MAX_BACKFILL_HOURS))
+    begin = min([since] + [s["since"] for s in stations if s.get("since")])
     oa_rows, station_wind = openaq.fetch_hourly(stations, since, until)
 
-    cp_rows, cp_stations = ([], []) if archive else cpcb.fetch()
+    try:
+        cp_rows, cp_stations = ([], []) if archive else cpcb.fetch()
+    except http.ExternalError as e:   # optional source: its key or host failing must not stop OpenAQ's hours
+        logger.error(f"CPCB skipped: {e}")
+        cp_rows, cp_stations = [], []
     if cp_rows:
         ratio = cpcb.cross_check(cp_rows, oa_rows)
-        ckpt.note("cpcb_pm25_ratio_vs_openaq", ratio)
+        if ratio is None:   # OpenAQ is down: go by the last run that could compare
+            ratio = (ckpt.data.get("notes") or {}).get("cpcb_pm25_ratio_vs_openaq")
+        else:
+            ckpt.note("cpcb_pm25_ratio_vs_openaq", ratio)
         if ratio is not None and not (0.7 <= ratio <= 1.4):
             logger.error(f"CPCB pm25/OpenAQ median ratio {ratio:.2f}: feed is not plain concentrations; "
                          f"CPCB rows dropped this run")
             cp_rows, cp_stations = [], []
         elif ratio is None:
-            logger.warning("CPCB: no overlapping station-hours with OpenAQ to cross-check units")
+            logger.error("CPCB: units never cross-checked against OpenAQ; CPCB rows dropped this run")
+            cp_rows, cp_stations = [], []
     known = {s["id"] for s in stations}
     all_stations = stations + [s for s in cp_stations if s["id"] not in known]
 
@@ -90,14 +104,21 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
          "openaq_location_id": s.get("openaq_location_id"), "active": True, "region": REGION["id"]}
         for s in all_stations])
     obs = merge_sources(oa_rows, cp_rows)
-    obs = [r for r in obs if since <= r["hour"] < until]
+    obs = [r for r in obs if begin <= r["hour"] < until]
     store.upsert("hourly_obs", obs)
+    if not archive:
+        for r in obs:
+            if any(r.get(p) is not None for p in POLLUTANTS):
+                newest[r["station_id"]] = max(newest.get(r["station_id"], ""), r["hour"].isoformat())
+        ckpt.note("station_newest", newest)
 
     if archive:
         w = wind.fetch_archive(all_stations, since.strftime("%Y-%m-%d"), (until - timedelta(hours=1)).strftime("%Y-%m-%d"))
     else:
-        w = wind.fetch(all_stations, past_days=max(1, (until - since).days + 1))
-    w = merge_wind(station_wind, [r for r in w if since <= r["hour"] < until])
+        w = wind.fetch(all_stations, past_days=max(1, (until - begin).days + 1))
+    # Older hours only for the stations just refetched: elsewhere they would replace stored mast wind.
+    own = {s["id"]: min(since, s.get("since") or since) for s in stations}
+    w = merge_wind(station_wind, [r for r in w if own.get(r["station_id"], since) <= r["hour"] < until])
     store.upsert("wind_obs", w)
 
     if archive:

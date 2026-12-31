@@ -283,3 +283,68 @@ def test_supabase_upsert_sends_uniform_keys_per_request():
     for batch in posts:
         assert len({frozenset(r) for r in batch}) == 1
     assert sorted(r["station_id"] for b in posts for r in b) == ["a", "b", "c"]
+
+
+def _ingest_env(monkeypatch, oa_rows, cpcb_fetch, stations=()):
+    from attribution.ingest import cpcb, firms, openaq, wind
+    monkeypatch.setattr(openaq, "fetch_locations", lambda: [dict(s) for s in stations])
+    monkeypatch.setattr(openaq, "fetch_hourly", lambda *a: (oa_rows, []))
+    monkeypatch.setattr(cpcb, "fetch", cpcb_fetch)
+    monkeypatch.setattr(wind, "fetch", lambda *a, **k: [])
+    monkeypatch.setattr(firms, "fetch", lambda *a, **k: [])
+
+
+U = datetime(2026, 12, 26, 6, tzinfo=timezone.utc)
+
+
+def test_optional_cpcb_source_cannot_kill_the_run(tmp_path, monkeypatch):
+    def dead():
+        raise http.AuthError("403 from data.gov.in")
+    h = U - timedelta(hours=2)
+    _ingest_env(monkeypatch, [{"station_id": "a", "hour": h, "pm25": 90.0}], dead)
+    store = LocalStore(str(tmp_path / "db"))
+    got = run.ingest(store, Checkpoint(str(tmp_path / "c.json")), U - timedelta(hours=6), U)
+    assert got["obs"] == 1
+
+
+def test_cpcb_units_never_checked_are_not_stored(tmp_path, monkeypatch):
+    # OpenAQ is down, so nothing can show whether pollutant_avg is ug/m3 or a sub-index.
+    h = U - timedelta(hours=2)
+    rows = [{"station_id": "a", "hour": h, "pm25": 310.0, "source": "cpcb"}]
+    st = [{"id": "a", "name": "A", "latitude": 28.6, "longitude": 77.2}]
+    store, ck = LocalStore(str(tmp_path / "db")), Checkpoint(str(tmp_path / "c.json"))
+    _ingest_env(monkeypatch, [], lambda: (rows, st))
+    assert run.ingest(store, ck, U - timedelta(hours=6), U)["obs"] == 0
+    # Checked good once, the fallback works through a later outage.
+    _ingest_env(monkeypatch, [{"station_id": "a", "hour": h, "pm25": 300.0}], lambda: (rows, st))
+    run.ingest(store, ck, U - timedelta(hours=6), U)
+    _ingest_env(monkeypatch, [], lambda: (rows, st))
+    assert run.ingest(store, ck, U - timedelta(hours=6), U)["obs"] == 1
+    # Checked bad, it stays out.
+    _ingest_env(monkeypatch, [{"station_id": "a", "hour": h, "pm25": 130.0}], lambda: (rows, st))
+    run.ingest(store, ck, U - timedelta(hours=6), U)
+    _ingest_env(monkeypatch, [], lambda: (rows, st))
+    assert run.ingest(store, ck, U - timedelta(hours=6), U)["obs"] == 0
+
+
+def test_hours_delivered_after_an_outage_are_fetched(tmp_path, monkeypatch):
+    # The feed stopped 20 h ago; runs carried on, so the window is only 4 h. Now the station is back.
+    from attribution.ingest import openaq
+    real, asked = openaq.fetch_hourly, []
+    _ingest_env(monkeypatch, [{"station_id": "a", "hour": U - timedelta(hours=20), "pm25": 90.0}],
+                lambda: ([], []))
+    store, ck = LocalStore(str(tmp_path / "db")), Checkpoint(str(tmp_path / "c.json"))
+    run.ingest(store, ck, U - timedelta(hours=24), U - timedelta(hours=16))
+
+    def sensor(sid, since, until):
+        asked.append(since)
+        return {"results": [{"value": 80, "period": {"datetimeFrom": {"utc": (U - timedelta(hours=i, minutes=30)).isoformat()}}}
+                            for i in range(1, 30) if U - timedelta(hours=i, minutes=30) >= since]}
+    st = {"id": "a", "name": "A", "latitude": 28.6, "longitude": 77.2, "last": U,
+          "sensors": {"pm25": [{"id": 1, "units": "µg/m³"}]}}
+    _ingest_env(monkeypatch, [], lambda: ([], []), [st])
+    monkeypatch.setattr(openaq, "fetch_hourly", real)
+    monkeypatch.setattr(openaq, "_fetch_sensor", sensor)
+    monkeypatch.setattr(openaq.time, "sleep", lambda s: None)
+    got = run.ingest(store, ck, U - timedelta(hours=4), U)
+    assert asked == [U - timedelta(hours=20)] and got["obs"] >= 19
