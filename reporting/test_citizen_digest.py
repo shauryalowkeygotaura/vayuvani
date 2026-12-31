@@ -26,6 +26,15 @@ def test_cluster_needs_three_distinct_callers(tmp_path):
     assert citizen.enqueue_clusters(store=s, now=NOW, attributions=[]) == []   # idempotent
 
 
+def test_same_calls_are_not_queued_again_when_the_first_ages_out(tmp_path):
+    s = LocalStore(str(tmp_path))
+    s.upsert("citizen_reports", [report(1, minutes=23 * 60)] + [report(i, lat=28.556, minutes=60) for i in (2, 3, 4)])
+    assert len(citizen.enqueue_clusters(store=s, now=NOW, attributions=[])) == 1
+    assert citizen.enqueue_clusters(store=s, now=NOW + timedelta(hours=2), attributions=[]) == []
+    s.upsert("citizen_reports", [report(i, minutes=-26 * 60) for i in (5, 6, 7)])      # still burning the next day
+    assert len(citizen.enqueue_clusters(store=s, now=NOW + timedelta(hours=27), attributions=[])) == 1
+
+
 def test_single_report_corroborated_by_station(tmp_path):
     s = LocalStore(str(tmp_path))
     s.upsert("citizen_reports", [report(1), report(2, ptype="other"), report(3, ptype="dust", lat=28.7)])

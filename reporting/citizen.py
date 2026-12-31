@@ -8,6 +8,7 @@ last 24 h. A cluster is reportable when:
   - >= 1 report AND a Kaun attribution within CORROBORATE_KM / 6 h agrees on
     the source class (e.g. "burning" call + biomass_burning spike).
 One caller repeating themselves never counts twice (hashed number).
+A place is queued once per type per WINDOW_H, so the same calls never make two reports.
 "other" reports are never auto-routed: there is no owning agency.
 """
 
@@ -22,7 +23,7 @@ from attribution.labels import CITIZEN_TYPE_TO_SOURCE
 from attribution.store import get_store
 
 from .agencies import agencies_for
-from .queue import APPROVE_URL, existing_ids
+from .queue import APPROVE_URL
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,14 @@ def _corroborating(c: list[dict], attributions: list[dict]) -> Optional[dict]:
     return None
 
 
+def _already_queued(c: list[dict], queued: list[dict]) -> bool:
+    """The item id is built from the first call, which ages out of the window while later calls stay in it."""
+    return any(q.get("top_source") == CITIZEN_TYPE_TO_SOURCE[c[0]["pollution_type"]]
+               and _km((float(r["latitude"]), float(r["longitude"])),
+                       (float(q["latitude"]), float(q["longitude"]))) <= CLUSTER_KM
+               for q in queued for r in c)
+
+
 def _nearest_station(report: dict, stations: list[dict]) -> Optional[str]:
     """Name of the nearest station, which tells which state the report is in."""
     p = (float(report["latitude"]), float(report["longitude"]))
@@ -102,7 +111,10 @@ def enqueue_clusters(store=None, now: Optional[datetime] = None, attributions: O
                if r.get("pollution_type") in CITIZEN_TYPE_TO_SOURCE and _ts(r.get("timestamp"))]
     if attributions is None:
         attributions = store.select("attributions", {"window_start": f"gte.{(now - timedelta(hours=30)).isoformat()}"})
-    seen = existing_ids(store)
+    items = store.select("complaint_queue")
+    seen = {str(q.get("attribution_id")) for q in items}
+    queued = [q for q in items if q.get("kind") == "citizen" and q.get("latitude") is not None
+              and (made := _ts(q.get("created_at"))) and now - made <= timedelta(hours=WINDOW_H)]
     stations = store.select("kaun_stations") if reports else []
     rows = []
     for c in clusters(reports):
@@ -115,7 +127,7 @@ def enqueue_clusters(store=None, now: Optional[datetime] = None, attributions: O
         first = min(_ts(r["timestamp"]) for r in c)
         key = f"citizen|{ptype}|{round(float(c[0]['latitude']), 2)}|{round(float(c[0]['longitude']), 2)}|{first:%Y-%m-%d}"
         item_id = hashlib.sha1(key.encode()).hexdigest()[:16]
-        if item_id in seen:
+        if item_id in seen or _already_queued(c, queued):
             continue
         places = sorted({r.get("neighborhood") or "?" for r in c})
         conf = "high" if corr and n >= 2 else "medium"
