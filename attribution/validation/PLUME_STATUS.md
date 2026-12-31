@@ -1,3 +1,5 @@
+**Out of date.** Results are now in PLUME_REPORT.md and PLUME_REPORT_2.md. Kept as the record of the first attempt.
+
 # Plume test status: NOT SCORED
 
 No plume result exists yet, for or against any plant.
