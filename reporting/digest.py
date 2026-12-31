@@ -15,7 +15,9 @@ One email per agency per day, never one per spike. Guard rails:
   rerun cannot double-send).
 - Kill switch: KAUN_REPORTS_PAUSED=1 stops all sending.
 - Pre-flight: auto mode without SMTP credentials fails loudly.
-Every send is recorded (report_digests + complaint_queue.status = sent).
+Every send is recorded (report_digests + complaint_queue.status = sent). The
+report_digests row is written before the email goes out, so a database error
+can lose a digest but can never repeat one.
 """
 
 import argparse
@@ -63,8 +65,7 @@ def smtp_config() -> Optional[dict]:
     return cfg
 
 
-def _agencies(row) -> list[str]:
-    a = row.get("agencies")
+def _list(a) -> list[str]:
     if isinstance(a, str):
         try:
             a = json.loads(a)
@@ -73,9 +74,14 @@ def _agencies(row) -> list[str]:
     return list(a or [])
 
 
+def _agencies(row) -> list[str]:
+    return _list(row.get("agencies"))
+
+
 def _sendable(row: dict, now: datetime) -> bool:
     st = row.get("status")
-    if st == "approved" and row.get("approved_by"):
+    # "held" keeps approved_by: an approval made before the address was verified still counts.
+    if st in ("approved", "held") and row.get("approved_by"):
         return True
     if st in ("pending", "held") and auto_mode():
         return row.get("confidence") == "high" or row.get("kind") == "citizen"
@@ -158,9 +164,11 @@ def run(store=None, now: Optional[datetime] = None, dry_run: bool = False, outbo
     if auto_mode() and not dry_run and not paused() and cfg is None:
         raise SystemExit("KAUN_AUTO_SEND=1 but SMTP_HOST/SMTP_USER/SMTP_PASSWORD are not set. "
                          "Add them as repo secrets (e.g. Gmail: smtp.gmail.com, port 465, an app password).")
-    rows = [r for r in store.select("complaint_queue") if _fresh(r, now) and _sendable(r, now)]
-    done = {(d["agency"], d["day"]) for d in store.select("report_digests", {"day": f"eq.{day}"})
-            if d.get("status") == "sent"}
+    past = [d for d in store.select("report_digests") if d.get("status") == "sent"]
+    done = {(d["agency"], d["day"]) for d in past if d["day"] == day}
+    mailed = {i for d in past for i in _list(d.get("items"))}  # queue rows can miss their "sent" update
+    rows = [r for r in store.select("complaint_queue")
+            if _fresh(r, now) and _sendable(r, now) and r["attribution_id"] not in mailed]
     sent_today = len(done)
     by_agency: dict[str, list[dict]] = {}
     for r in rows:
@@ -192,16 +200,21 @@ def run(store=None, now: Optional[datetime] = None, dry_run: bool = False, outbo
         if sent_today >= MAX_DIGESTS_PER_DAY:
             summary["skipped"].append({"agency": agency, "reason": "daily digest cap reached"})
             continue
-        msg_id = sender(cfg, to, subject, body)
-        sent_today += 1
         digest_id = hashlib.sha1(f"{addressed}|{day}".encode()).hexdigest()[:16]
-        store.upsert("report_digests", [{
-            "id": digest_id, "agency": addressed, "day": day, "recipients": to, "items": ids,
-            "subject": subject, "message_id": msg_id, "status": "sent", "sent_at": now.isoformat()}])
+        record = {"id": digest_id, "agency": addressed, "day": day, "recipients": to, "items": ids,
+                  "subject": subject, "message_id": None, "status": "sent", "sent_at": now.isoformat()}
+        store.upsert("report_digests", [record])
+        try:
+            record["message_id"] = sender(cfg, to, subject, body)
+        except Exception:
+            store.upsert("report_digests", [{**record, "status": "failed", "sent_at": None}])
+            raise
+        sent_today += 1
         done.add((addressed, day))
         for i in ids:
             store.update("complaint_queue", {"attribution_id": i},
                          {"status": "sent", "sent_at": now.isoformat(), "digest_id": digest_id})
+        store.upsert("report_digests", [record])
         summary["sent"].append({"agency": addressed, "for": agency, "items": len(ids), "to": to})
     logger.info(f"Digest {day}: {json.dumps(summary)}")
     return summary

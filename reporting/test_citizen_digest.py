@@ -89,6 +89,55 @@ def test_auto_mode_caps_and_no_double_send(tmp_path, monkeypatch):
     assert len(sent) == 1 and out["skipped"][0]["reason"] == "already sent today"
 
 
+def _smtp(monkeypatch):
+    monkeypatch.setattr(digest, "smtp_config", lambda: {"SMTP_HOST": "h", "SMTP_USER": "u", "SMTP_PASSWORD": "p",
+                                                        "SMTP_PORT": 465, "REPORT_FROM": "u"})
+
+
+def test_database_error_after_sending_does_not_send_again(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAUN_AUTO_SEND", "1")
+    _smtp(monkeypatch)
+    s, sent = LocalStore(str(tmp_path)), []
+    _queue(s)
+    real = s.upsert
+
+    def snd(c, to, sub, body):
+        sent.append(to)
+        monkeypatch.setattr(s, "upsert", lambda *a, **k: (_ for _ in ()).throw(ConnectionError("db down")))
+        return "<id>"
+
+    kw = dict(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=VERIFIED, sender=snd)
+    try:
+        digest.run(**kw)
+    except ConnectionError:
+        pass
+    monkeypatch.setattr(s, "upsert", real)
+    digest.run(**kw)
+    digest.run(**{**kw, "now": NOW + timedelta(days=1)})
+    assert len(sent) == 1
+
+
+def test_failed_send_is_retried(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAUN_AUTO_SEND", "1")
+    _smtp(monkeypatch)
+    s = LocalStore(str(tmp_path))
+    _queue(s)
+    kw = dict(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=VERIFIED)
+    with pytest.raises(OSError):
+        digest.run(sender=lambda *a: (_ for _ in ()).throw(OSError("smtp down")), **kw)
+    assert digest.run(sender=lambda *a: "<id>", **kw)["sent"]
+
+
+def test_approval_survives_being_held(tmp_path, monkeypatch):
+    monkeypatch.delenv("KAUN_AUTO_SEND", raising=False)
+    _smtp(monkeypatch)
+    s = LocalStore(str(tmp_path))
+    _queue(s, status="approved")
+    kw = dict(store=s, now=NOW, outbox=str(tmp_path / "o"), sender=lambda *a: "<id>")
+    assert digest.run(contacts={}, **kw)["held"]                       # address not verified yet
+    assert digest.run(contacts=VERIFIED, **kw)["sent"]
+
+
 def test_auto_mode_unverified_holds(tmp_path, monkeypatch):
     monkeypatch.setenv("KAUN_AUTO_SEND", "1")
     s = LocalStore(str(tmp_path))
