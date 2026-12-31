@@ -49,5 +49,5 @@ international rates.
 
 ## Privacy
 
-Caller numbers are never stored raw: `citizen_reports.caller_number` holds a 16-char salted SHA-256, used
+Caller numbers are never stored raw: `citizen_reports.caller_number` holds a 16-char SHA-256 keyed with `VAPI_SERVER_SECRET`, used
 only to count distinct callers.

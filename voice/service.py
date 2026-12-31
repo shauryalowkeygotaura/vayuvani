@@ -16,6 +16,7 @@ Standard library only.
 """
 
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -150,9 +151,11 @@ def report_pollution(location: str, pollution_type: str, details: str = "", lang
         return {"ok": False, "speech": _sorry(lang, "place")}
     row = {
         "call_id": (call_id or "")[:80] or None,
-        # Privacy: never store the raw number; a salted hash still lets the
-        # cron spot one caller filing ten reports.
-        "caller_number": hashlib.sha256(f"vayuvani|{caller}".encode()).hexdigest()[:16] if caller else None,
+        # Privacy: never store the raw number; a keyed hash still lets the
+        # cron spot one caller filing ten reports. The key must be secret: with
+        # a salt from this public repo, trying every phone number recovers it.
+        "caller_number": hmac.new(os.getenv("VAPI_SERVER_SECRET", "").encode(), str(caller).encode(),
+                                  hashlib.sha256).hexdigest()[:16] if caller else None,
         "neighborhood": place["label"][:120],
         "latitude": place["latitude"], "longitude": place["longitude"],
         "pollution_type": ptype,

@@ -99,6 +99,15 @@ def test_report_whitelists_type_and_hashes_number(monkeypatch):
     assert saved["pollution_type"] == "burning" and "धन्यवाद" in out["speech"]
 
 
+def test_caller_hash_depends_on_a_secret(monkeypatch):
+    saved = []
+    monkeypatch.setattr(service, "_supabase_insert", lambda t, row, timeout=1.5: saved.append(row["caller_number"]) or True)
+    for key in ("one", "two", "two"):
+        monkeypatch.setenv("VAPI_SERVER_SECRET", key)
+        service.report_pollution("Okhla", "burning", caller="+919999999999", allow_network=False)
+    assert saved[0] != saved[1] and saved[1] == saved[2]
+
+
 def test_report_db_down_is_honest(monkeypatch):
     monkeypatch.setattr(service, "_supabase_insert", lambda *a, **k: False)
     out = service.report_pollution("Okhla", "dust", "", "en", allow_network=False)
