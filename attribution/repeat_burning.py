@@ -33,7 +33,7 @@ NEAR_KM, AGAIN_DAYS, MIN_YEARS = 0.75, 3, 2       # the distance and day count t
 FOLD_KM = 1.0                                     # closer than this to a higher place: same entry
 BORDER_KM = 1.0
 PIN_KM = 0.5
-RULE = ("1) most years with burning on 3 or more days within 750 m, 2) most such days in the last 12 months, "
+RULE = ("1) most full years (December to November) with burning on 3 or more days within 750 m, 2) most such days in the last 12 months, "
         "3) most such days in all years, 4) south to north")
 PROCESS = {"works", "kiln", "chimney", "plant", "industrial"}
 BOARDS = {"Haryana": "HSPCB", "Uttar Pradesh": "UPPCB", "Rajasthan": "RSPCB"}
@@ -101,8 +101,9 @@ def year_of(day: str) -> str:
     return f"Dec {y - 1} to Nov {y}"
 
 
-def count(lat: float, lon: float, fires: list[dict], since: str) -> dict:
-    """Dates are UTC, as FIRMS prints them: a pass at 1:30 am in India carries the date before."""
+def count(lat: float, lon: float, fires: list[dict], since: str, full: int) -> dict:
+    """full: the last December to November year that has ended; a part year never adds to years_burning."""
+    # Dates are UTC, as FIRMS prints them: a pass at 1:30 am in India carries the date before.
     xy = places._xy([f["latitude"] for f in fires], [f["longitude"] for f in fires]) - places._xy([lat], [lon])
     rows = [fires[i] for i in np.flatnonzero(np.hypot(*xy.T) <= NEAR_KM)]
     day = lambda f: f["acq_time"].strftime("%Y-%m-%d")
@@ -110,7 +111,7 @@ def count(lat: float, lon: float, fires: list[dict], since: str) -> dict:
     years = Counter(year_of(d) for d in days)
     night, light = ({day(f) for f in rows if f.get("daynight") == k} for k in "ND")
     months = Counter(d[5:7] for d in days)
-    return {"years_burning": sum(n >= AGAIN_DAYS for n in years.values()), "days_last_12_months": sum(d >= since for d in days),
+    return {"years_burning": sum(n >= AGAIN_DAYS for y, n in years.items() if int(y[-4:]) <= full), "days_last_12_months": sum(d >= since for d in days),
             "days_total": len(days), "days_by_year": dict(sorted(years.items(), key=lambda x: x[0][-4:])),
             "days_by_month": dict(sorted(months.items())), "days_seen_at_night": len(night), "days_seen_in_daytime": len(light),
             "when": "night" if len(night) > 2 * len(light) else "day" if len(light) > 2 * len(night) else "both", "dates": days}
@@ -214,7 +215,7 @@ def build(fires_path: str) -> dict:
     first = min(f["acq_time"] for f in now)
     old = [f for f in pickle.loads(Path(fires_path).read_bytes())["ncr"] if f["confidence"] != "low" and f["acq_time"] < first]
     since = first.strftime("%Y-%m-%d")
-    rows = [{"lat": p["lat"], "lon": p["lon"], **count(p["lat"], p["lon"], old + now, since)} for p in places.group(now)]
+    rows = [{"lat": p["lat"], "lon": p["lon"], **count(p["lat"], p["lon"], old + now, since, end.year - 1 + (end.month == 12))} for p in places.group(now)]
     ranked = rank(rows)
     spots = [p for p in json.loads(PINS.read_text(encoding="utf-8"))["pins"] if pins.is_fire(p)]
     towns, sc = settlements(), scenes(first.date(), end)
