@@ -1,0 +1,49 @@
+code,name,kind,list,lat,lon,source,started,delhi_km,source1,off1_km,source2,off2_km,note
+P01,Faridabad gas station,gas power,CEA daily report,28.346,77.36,1,,32,GPPD 28.3452 77.3615,0.2,OpenStreetMap 28.3455 77.3599,0.1,
+P02,Firozabad industrial areas,industrial area,CPCB polluted areas,27.1566,78.3961,1,,197,Wikipedia 27.1566 78.3961,0.0,,,"inside a city of 500,000 or more"
+P03,placebo,placebo,random draw,28.081,77.233,0,,58,,,,,38 km from the nearest big city
+P04,Panipat power station,coal power,CEA daily report,29.4,76.88,1,,94,GPPD 29.3975 76.8763,0.5,OpenStreetMap 29.3969 76.8798,0.3,"refinery, petrochemicals and fertiliser plant within 12 km count as the same place"
+P05,Mathura refinery,refinery,Climate TRACE refineries,27.38,77.686,1,,143,Climate TRACE 27.3785 77.6866,0.2,OpenStreetMap 27.3811 77.6862,0.1,
+P06,placebo,placebo,random draw,27.772,75.707,0,,175,,,,,150 km from the nearest big city
+P07,placebo,placebo,random draw,29.86,77.396,0,,139,,,,,18 km from the nearest big city
+P08,Meerut industrial areas,industrial area,CPCB polluted areas,28.98,77.71,1,,62,Wikipedia 28.98 77.71,0.0,,,"inside a city of 500,000 or more"
+P09,Neemrana and Ghiloth,industrial area,OpenStreetMap,28.025,76.398,1,,104,"Wikipedia, Neemrana 27.9889 76.3883",4.1,"OpenStreetMap, Ghiloth 28.0599 76.4105",4.0,centre of the two
+P10,Indraprastha and Pragati-I gas stations,gas power,CEA daily report,28.617,77.251,1,,2,GPPD 28.6146 77.2528,0.3,OpenStreetMap 28.6168 77.2524,0.1,
+P11,Khurja power station,coal power,CEA daily report,28.162,77.91,1,yes,83,OpenStreetMap 28.1601 77.9127,0.3,Wikipedia 28.1668 77.9032,0.9,no output until 2024-25
+P12,Hisar stainless steel works,steel,Climate TRACE steel,29.127,75.773,1,,153,Climate TRACE 29.1271 75.7728,0.0,"Wikipedia, the city only 29.15 75.7",7.5,"second source is the city, not the works"
+P13,Noida industrial areas,industrial area,CPCB polluted areas,28.57,77.32,1,,10,Wikipedia 28.57 77.32,0.0,,,"inside a city of 500,000 or more"
+P14,Faridabad industrial areas,industrial area,CPCB polluted areas,28.4211,77.3078,1,,22,Wikipedia 28.4211 77.3078,0.0,,,"inside a city of 500,000 or more"
+P15,Manesar,industrial area,OpenStreetMap,28.367,76.905,1,,42,OpenStreetMap 28.3672 76.9207,1.5,Wikipedia 28.3553 76.9327,3.0,
+P16,placebo,placebo,random draw,27.623,77.114,0,,110,,,,,90 km from the nearest big city
+P17,Roorkee and Bhagwanpur,industrial area,OpenStreetMap,29.942,77.814,1,,158,OpenStreetMap 29.9422 77.8138,0.0,Wikipedia 29.9417 77.8138,0.0,
+P18,Kashipur gas stations and paper mills,"gas power, paper",CEA daily report,29.148,78.969,1,,180,"GPPD, Gama 29.1411 78.9632",0.9,"OpenStreetMap, Sravanthi 29.1551 78.9753",1.0,boxes leave the held maps
+P19,"Rajiv Gandhi station, Khedar (Hisar)",coal power,CEA daily report,29.349,75.862,1,,157,OpenStreetMap 29.3491 75.8627,0.1,Wikipedia 29.3472 75.8599,0.3,GPPD is 1.0 km off
+P20,placebo,placebo,random draw,28.808,76.509,0,,74,,,,,64 km from the nearest big city
+P21,Kotputli cement works,cement kiln,Climate TRACE cement,27.667,76.13,1,,150,Climate TRACE 27.6668 76.1306,0.1,OpenStreetMap 27.6667 76.1297,0.0,
+P22,Sabhapur cement works (Delhi border),cement,Climate TRACE cement,28.75,77.242,1,,16,Climate TRACE 28.7499 77.242,0.0,,,one source only
+P23,Moradabad industrial areas,industrial area,CPCB polluted areas,28.8319,78.7764,1,,153,Wikipedia 28.8319 78.7764,0.0,,,"inside a city of 500,000 or more"
+P24,Agra industrial areas,industrial area,CPCB polluted areas,27.18,78.02,1,,176,Wikipedia 27.18 78.02,0.0,,,"inside a city of 500,000 or more"
+P25,Bawal,industrial area,OpenStreetMap,28.075,76.58,1,,87,OpenStreetMap 28.0714 76.5809,0.4,Wikipedia 28.08 76.58,0.6,
+P26,placebo,placebo,random draw,29.167,76.945,0,,68,,,,,68 km from the nearest big city
+P27,Bawana gas station (Pragati-III),gas power,CEA daily report,28.796,77.071,1,,26,GPPD 28.7962 77.0706,0.0,OpenStreetMap 28.7965 77.0717,0.1,
+P28,Kundli and Rai,industrial area,OpenStreetMap,28.9,77.105,1,,34,"OpenStreetMap, Rai 28.9305 77.0901",3.7,"OpenStreetMap, Kundli 28.8697 77.1198",3.6,centre of the two
+P29,Gajraula,industrial area,CPCB polluted areas,28.836,78.244,1,,102,OpenStreetMap 28.8361 78.2453,0.1,Wikipedia 28.8347 78.2439,0.1,
+P30,Yamunanagar power station and paper mill,coal power,CEA daily report,30.108,77.326,1,,166,GPPD 30.1081 77.3257,0.0,OpenStreetMap 30.1054 77.3264,0.3,paper mill 4 km away
+P31,Ghaziabad industrial areas,industrial area,CPCB polluted areas,28.67,77.42,1,,20,Wikipedia 28.67 77.42,0.0,,,"inside a city of 500,000 or more"
+P32,placebo,placebo,random draw,28.608,76.659,0,,56,,,,,40 km from the nearest big city
+P33,Jharli: Indira Gandhi and Mahatma Gandhi stations,coal power,CEA daily report,28.49,76.36,1,,86,GPPD midpoint 28.4875 76.3632,0.4,OpenStreetMap midpoint 28.4867 76.3626,0.4,"two plants 2.4 km apart, one place"
+P34,placebo,placebo,random draw,29.28,78.483,0,,143,,,,,57 km from the nearest big city
+P35,Haridwar industrial estate,industrial area,CPCB polluted areas,29.957,78.075,1,,170,OpenStreetMap 29.9581 78.078,0.3,Nominatim 29.9531 78.0831,0.9,
+P36,Aligarh industrial areas,industrial area,CPCB polluted areas,27.8883,78.0731,1,,115,Wikipedia 27.8883 78.0731,0.0,,,"inside a city of 500,000 or more"
+P37,placebo,placebo,random draw,27.962,78.601,0,,152,,,,,53 km from the nearest big city
+P38,Harduaganj power station,coal power,CEA daily report,28.016,78.131,1,,110,GPPD 28.0179 78.1326,0.3,OpenStreetMap 28.0128 78.1328,0.4,
+P39,placebo,placebo,random draw,29.012,78.011,0,,88,,,,,30 km from the nearest big city
+P40,Kosi Kalan,industrial area,OpenStreetMap,27.788,77.436,1,,93,OpenStreetMap 27.7925 77.4368,0.5,Wikipedia 27.7833 77.4333,0.6,
+P41,Dadri coal and gas stations,coal and gas power,CEA daily report,28.6,77.61,1,,37,GPPD 28.603 77.6078,0.4,OpenStreetMap 28.5927 77.6157,1.0,
+P42,Sikandrabad (Bulandshahr-Khurja),industrial area,CPCB polluted areas,28.45,77.695,1,,49,Wikipedia 28.4512 77.6955,0.1,"OpenStreetMap, the tehsil 28.4171 77.7353",5.4,
+P43,"Bhiwadi, Tapukara and Khushkhera",industrial area,CPCB polluted areas,28.162,76.814,1,,64,"OpenStreetMap, Bhiwadi 28.2039 76.8374",5.2,"OpenStreetMap, Khushkhera 28.1206 76.7901",5.1,centre of the two; Wikipedia puts Bhiwadi 3 km east
+P44,placebo,placebo,random draw,29.057,75.976,0,,132,,,,,123 km from the nearest big city
+P45,Babrala fertiliser plant,fertiliser,OpenStreetMap,28.29,78.425,1,,122,OpenStreetMap 28.2897 78.425,0.0,"Nominatim, the town only 28.2652 78.4054",3.3,"second source is the town, not the plant"
+P46,placebo,placebo,random draw,27.727,78.434,0,,153,,,,,40 km from the nearest big city
+P47,Muzaffarnagar paper and steel mills,industrial area,Climate TRACE paper,29.47,77.785,1,,109,Climate TRACE 29.4714 77.7855,0.2,"OpenStreetMap, Bhopa Road 29.4702 77.7746",1.0,"town of 495,000 beside it"
+P48,Jawaharpur power station,coal power,CEA daily report,27.498,78.827,1,yes,199,OpenStreetMap 27.499 78.8287,0.2,Wikipedia 27.4966 78.8268,0.2,"no output in 2023-24, mostly shut in 2025-26; boxes leave the held maps"
