@@ -26,4 +26,5 @@ Every number links to the report that produced it. Checked 26 Dec 2026.
 ## Not tested
 
 - Beating DSS. The farm-smoke ranking follows its printed daily shares (0.69 on 48 days), which is agreement with a model, not proof.
+- DSS's daily Delhi share. A check against monitors stopped early: the stations used as "upwind" are dirty themselves. ([DSS_SHARE_REPORT](../attribution/validation/DSS_SHARE_REPORT.md))
 - Any season other than winter.
