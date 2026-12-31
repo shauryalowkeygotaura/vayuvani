@@ -1,0 +1,17 @@
+event,suspect,start,end,scope,pollution_triggered,dates_checked_in,url,note
+odd_even_2016_jan,private cars,2016-01-01,2016-01-15,Delhi,no,search summary,https://journals.sagepub.com/doi/10.3141/2627-02,Announced ahead
+odd_even_2016_apr,private cars,2016-04-15,2016-04-30,Delhi,no,search summary,https://journals.sagepub.com/doi/10.3141/2627-02,Announced ahead
+badarpur_closure,coal power plant,2018-10-15,,south-east Delhi,no,search summary,https://cea.nic.in/wp-content/uploads/2020/04/badarpur.pdf,Last unit (no. 5) stopped 20:30 on 15 Oct 2018. Permanent. Output in the weeks before is not known here
+construction_ban_2018,construction,2018-11-01,2018-11-12,Delhi NCR,yes,search summary,https://cdn.cseindia.org/epca/EPCA-press-note12018.pdf,Ordered for 1-10 Nov; extended to 12 Nov: https://www.india.com/news/epca-extends-ban-on-construction-and-truck-entry-in-delhi-till-nov-12-3422790/
+brick_kilns_2018,brick kilns,2018-11-01,2018-11-10,Delhi NCR,yes,search summary,https://cdn.cseindia.org/epca/EPCA-press-note12018.pdf,Overlaps construction ban and Diwali (7 Nov). End date after 10 Nov not found
+truck_ban_2018,trucks,2018-11-08,2018-11-12,Delhi borders,yes,search summary,https://www.business-standard.com/article/pti-stories/epca-lifts-ban-on-entry-of-heavy-vehicles-into-delhi-118111301121_1.html,Sources differ on the end: 11 to 13 Nov. Starts the day after Diwali
+odd_even_2019,private cars,2019-11-04,2019-11-15,Delhi,no,search summary,https://www.deccanherald.com/national/north-and-central/odd-even-scheme-back-in-delhi-from-november-4-to-15-761090.html,Announced 13 Sep 2019 but placed in the smoke season
+lockdown_delhi_2020,traffic construction and most industry,2020-03-23,,Delhi,no,search summary,https://www.business-standard.com/article/pti-stories/delhi-to-be-locked-down-from-6-am-monday-kejriwal-120032200850_1.html,From 06:00. National lockdown from 25 Mar 2020; eased in steps
+thermal_units_2021,six of 11 coal plants within 300 km,2021-11-17,2021-11-30,300 km around Delhi,yes,search summary,https://icis.com/explore/resources/news/2021/11/17/10706461/india-shuts-six-coal-based-power-plants-near-new-delhi-on-pollution,Truck and construction bans to 21 Nov began together. Start is the report date
+truck_ban_2021,trucks,2021-11-17,2021-11-21,Delhi borders,yes,search summary,https://www.asiafinancial.com/thermal-plants-closed-trucks-cant-enter-delhi-toi,Start is the report date; later extended
+grap3_2024_nov,construction and older diesel,2024-11-14,2024-12-05,Delhi NCR,yes,search summary,https://pib.gov.in/PressReleasePage.aspx?PRID=2084490,GRAP stage 3
+grap4_2024_nov,trucks and construction,2024-11-17,2024-12-05,Delhi NCR,yes,search summary,https://pib.gov.in/PressReleasePage.aspx?PRID=2084490,GRAP stage 4. Revoked with AQI at 165
+grap4_2024_dec,trucks and construction,2024-12-16,2024-12-24,Delhi NCR,yes,search summary,https://www.newsonair.gov.in/caqm-revokes-stage-iv-of-grap-in-delhi-ncr-as-air-quality-shows-improvement,GRAP stage 4
+grap3_2025_nov,construction and older diesel,2025-11-11,,Delhi NCR,yes,search summary,https://caqm.nic.in/WriteReadData/LINKS/5389499f-084f-4e36-8f5c-73c3ce3bd4fe.pdf,GRAP stage 3. End date not confirmed
+grap4_2025_dec,trucks and construction,2025-12-13,2025-12-24,Delhi NCR,yes,search summary,https://www.newsonair.gov.in/grap-stage-iv-restrictions-revoked-in-ncr-with-immediate-effect,GRAP stage 4
+grap4_2026_jan,trucks and construction,2026-01-17,2026-01-20,Delhi NCR,yes,search summary,https://www.thestatesman.com/tag/grap-measures-revoked,GRAP stage 4
