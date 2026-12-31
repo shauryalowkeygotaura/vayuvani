@@ -1,0 +1,9 @@
+date,delhi_share_pct,kind,note,source
+2022-01-23,27.3,forecast_day1,sum of the 8 Delhi rows; page saved 2022-01-23 19:09 UTC,https://ews.tropmet.res.in/dss/DSSmean.php (Common Crawl CC-MAIN-2022-05)
+2022-01-24,32.4,forecast_day2,same page,same
+2022-01-25,30.6,forecast_day3,same page,same
+2022-01-26,31.0,forecast_day4,same page,same
+2026-12-31,33.5,forecast_day1,sum of the 8 Delhi rows; page read 2026-12-31,https://ews.tropmet.res.in/dss/
+2027-01-01,37.9,forecast_day2,same page,https://ews.tropmet.res.in/dss/
+2027-01-02,38.4,forecast_day3,same page,https://ews.tropmet.res.in/dss/
+2027-01-03,38.8,forecast_day4,same page,https://ews.tropmet.res.in/dss/
