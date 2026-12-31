@@ -73,6 +73,14 @@ def test_air_quality_failures():
     assert not service.get_air_quality("Xyzzyville", "en", allow_network=False)["ok"]
 
 
+def test_old_feed_is_not_spoken_as_current(monkeypatch):
+    # The hourly job died a day ago: every `stale` flag in the file still says False.
+    old = [dict(s, latest_hour=(NOW - timedelta(hours=24)).isoformat()) for s in STATIONS]
+    monkeypatch.setattr(feeds, "load", lambda name, timeout=1.0: {"now.json": {"stations": old}}.get(name))
+    out = service.get_air_quality("Anand Vihar", "en", allow_network=False)
+    assert not out["ok"] and "412" not in out["speech"] and "not available" in out["speech"]
+
+
 def test_air_quality_fast():
     t = time.perf_counter()
     for _ in range(50):
@@ -89,6 +97,15 @@ def test_report_whitelists_type_and_hashes_number(monkeypatch):
     assert saved["caller_number"] != "+919999999999" and len(saved["caller_number"]) == 16
     out = service.report_pollution("Okhla", "burning", "", "hi", allow_network=False)
     assert saved["pollution_type"] == "burning" and "धन्यवाद" in out["speech"]
+
+
+def test_caller_hash_depends_on_a_secret(monkeypatch):
+    saved = []
+    monkeypatch.setattr(service, "_supabase_insert", lambda t, row, timeout=1.5: saved.append(row["caller_number"]) or True)
+    for key in ("one", "two", "two"):
+        monkeypatch.setenv("VAPI_SERVER_SECRET", key)
+        service.report_pollution("Okhla", "burning", caller="+919999999999", allow_network=False)
+    assert saved[0] != saved[1] and saved[1] == saved[2]
 
 
 def test_report_db_down_is_honest(monkeypatch):
@@ -122,6 +139,19 @@ def test_vapi_secret(monkeypatch):
     monkeypatch.setenv("VAPI_SERVER_SECRET", "s3cret")
     assert vapi.handle(_msg([]), {})[0] == 401
     assert vapi.handle(_msg([]), {"X-Vapi-Secret": "s3cret"})[0] == 200
+
+
+def test_complaints_need_the_webhook_secret(monkeypatch):
+    saved = []
+    monkeypatch.setattr(service, "_supabase_insert", lambda t, row, timeout=1.5: saved.append(row) or True)
+    c = {"id": "t1", "function": {"name": "report_pollution",
+                                  "arguments": {"location": "Okhla", "pollution_type": "burning", "language": "en"}}}
+    monkeypatch.delenv("VAPI_SERVER_SECRET", raising=False)
+    code, out = vapi.handle(_msg([c]), {}, allow_network=False)
+    assert code == 200 and saved == [] and "could not" in out["results"][0]["result"]
+    monkeypatch.setenv("VAPI_SERVER_SECRET", "s3cret")
+    vapi.handle(_msg([c]), {"X-Vapi-Secret": "s3cret"}, allow_network=False)
+    assert len(saved) == 1
 
 
 def test_vapi_tool_crash_still_answers(monkeypatch):

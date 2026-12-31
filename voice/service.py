@@ -16,11 +16,12 @@ Standard library only.
 """
 
 import hashlib
+import hmac
 import json
 import math
 import os
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from advisory.fallbacks import fallback_advisory
@@ -29,6 +30,7 @@ from attribution.publish.voice import answer as kaun_answer
 from . import feeds, geocode
 
 MAX_STATION_KM = 12.0
+MAX_READING_AGE_H = 8  # same as DOWN_HOURS in attribution/publish/today.py (that module needs pandas)
 POLLUTANT_EN = {"pm25": "fine dust, PM2.5", "pm10": "dust, PM10", "no2": "nitrogen dioxide",
                 "so2": "sulphur dioxide", "co": "carbon monoxide", "o3": "ozone"}
 POLLUTANT_HI = {"pm25": "बारीक धूल, पीएम 2.5", "pm10": "धूल, पीएम 10", "no2": "नाइट्रोजन डाइऑक्साइड",
@@ -49,10 +51,20 @@ def _lang(language: Optional[str]) -> str:
     return "hi" if (language or "").lower().startswith("hi") else "en"
 
 
+def _too_old(station: dict) -> bool:
+    """The feed's own `stale` flag is frozen when the feed is written: if the hourly job stops, it stays False."""
+    try:
+        t = datetime.fromisoformat(str(station.get("latest_hour")).replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    t = t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) - t > timedelta(hours=MAX_READING_AGE_H)
+
+
 def nearest_station(lat: float, lon: float, now_feed: dict) -> Optional[tuple[dict, float]]:
     best = None
     for s in (now_feed or {}).get("stations", []):
-        if s.get("aqi") is None or s.get("stale") or s.get("latitude") is None:
+        if s.get("aqi") is None or s.get("stale") or s.get("latitude") is None or _too_old(s):
             continue
         d = _km(lat, lon, float(s["latitude"]), float(s["longitude"]))
         if best is None or d < best[1]:
@@ -79,7 +91,9 @@ def get_air_quality(location: str, language: str = "en", allow_network: bool = T
     if not place:
         return {"ok": False, "speech": _sorry(lang, "place")}
     hit = nearest_station(place["latitude"], place["longitude"], now_feed)
-    if not hit or hit[1] > MAX_STATION_KM:
+    if not hit:  # no station anywhere has a current reading
+        return {"ok": False, "speech": _sorry(lang, "data"), "place": place}
+    if hit[1] > MAX_STATION_KM:
         return {"ok": False, "speech": _sorry(lang, "far"), "place": place}
     st, dist = hit
     station = geocode.station_short_name(st["name"])
@@ -119,6 +133,11 @@ def _supabase_insert(table: str, row: dict, timeout: float = 1.5) -> bool:
         return False
 
 
+def not_recorded(language: str) -> str:
+    return ("माफ़ कीजिए, अभी शिकायत दर्ज नहीं हो पाई। कृपया थोड़ी देर बाद फिर कोशिश करें।" if _lang(language) == "hi"
+            else "Sorry, I could not record the report right now. Please try again shortly.")
+
+
 def report_pollution(location: str, pollution_type: str, details: str = "", language: str = "en",
                      call_id: Optional[str] = None, caller: Optional[str] = None,
                      allow_network: bool = True) -> dict:
@@ -132,9 +151,11 @@ def report_pollution(location: str, pollution_type: str, details: str = "", lang
         return {"ok": False, "speech": _sorry(lang, "place")}
     row = {
         "call_id": (call_id or "")[:80] or None,
-        # Privacy: never store the raw number; a salted hash still lets the
-        # cron spot one caller filing ten reports.
-        "caller_number": hashlib.sha256(f"vayuvani|{caller}".encode()).hexdigest()[:16] if caller else None,
+        # Privacy: never store the raw number; a keyed hash still lets the
+        # cron spot one caller filing ten reports. The key must be secret: with
+        # a salt from this public repo, trying every phone number recovers it.
+        "caller_number": hmac.new(os.getenv("VAPI_SERVER_SECRET", "").encode(), str(caller).encode(),
+                                  hashlib.sha256).hexdigest()[:16] if caller else None,
         "neighborhood": place["label"][:120],
         "latitude": place["latitude"], "longitude": place["longitude"],
         "pollution_type": ptype,
@@ -144,9 +165,8 @@ def report_pollution(location: str, pollution_type: str, details: str = "", lang
     saved = _supabase_insert("citizen_reports", row)
     if lang == "hi":
         speech = (f"धन्यवाद। {place['label']} की आपकी शिकायत दर्ज हो गई है। जांच के बाद यह संबंधित विभाग को भेजी जाएगी।"
-                  if saved else "माफ़ कीजिए, अभी शिकायत दर्ज नहीं हो पाई। कृपया थोड़ी देर बाद फिर कोशिश करें।")
+                  if saved else not_recorded(lang))
     else:
         speech = (f"Thank you. Your report for {place['label']} is recorded. It will be checked and sent to the "
-                  f"responsible department." if saved else
-                  "Sorry, I could not record the report right now. Please try again shortly.")
+                  f"responsible department." if saved else not_recorded(lang))
     return {"ok": saved, "speech": speech, "place": place, "pollution_type": ptype}

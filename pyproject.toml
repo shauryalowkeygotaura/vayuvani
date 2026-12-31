@@ -5,6 +5,6 @@ description = "Delhi air quality by phone, with hourly source attribution (Kaun?
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
-testpaths = ["pipeline", "attribution", "voice", "reporting", "api"]
+testpaths = ["pipeline", "attribution", "voice", "reporting", "api", "advisory"]
 python_files = ["test_*.py"]
 addopts = "-q"

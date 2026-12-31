@@ -8,15 +8,20 @@ Sources disagree on toolCallList vs toolCalls and on name/arguments nesting
 accepted. Response: {"results": [{"toolCallId", "result"}]}, result a single
 line string, one entry per tool call.
 
-Auth: if VAPI_SERVER_SECRET is set, the X-Vapi-Secret header must match.
+Auth: if VAPI_SERVER_SECRET is set, the X-Vapi-Secret header must match. Without
+it, air quality still answers (public data) but complaints are refused: anyone
+could post three made-up callers and have a report sent to an agency.
 """
 
 import hmac
 import json
+import logging
 import os
 from typing import Any
 
 from . import service
+
+logger = logging.getLogger(__name__)
 
 TOOLS = {"get_air_quality", "report_pollution"}
 
@@ -47,6 +52,9 @@ def run_tool(name: str, args: dict, message: dict, allow_network: bool = True) -
         out = service.get_air_quality(str(args.get("location", "")), str(args.get("language", "en")),
                                       allow_network=allow_network)
     elif name == "report_pollution":
+        if not os.getenv("VAPI_SERVER_SECRET"):
+            logger.error("report_pollution refused: set VAPI_SERVER_SECRET in Vercel and on the VAPI tools")
+            return service.not_recorded(str(args.get("language", "en")))
         out = service.report_pollution(
             str(args.get("location", "")), str(args.get("pollution_type", "other")),
             str(args.get("details", "")), str(args.get("language", "en")),

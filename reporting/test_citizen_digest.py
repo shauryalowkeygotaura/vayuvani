@@ -26,6 +26,15 @@ def test_cluster_needs_three_distinct_callers(tmp_path):
     assert citizen.enqueue_clusters(store=s, now=NOW, attributions=[]) == []   # idempotent
 
 
+def test_same_calls_are_not_queued_again_when_the_first_ages_out(tmp_path):
+    s = LocalStore(str(tmp_path))
+    s.upsert("citizen_reports", [report(1, minutes=23 * 60)] + [report(i, lat=28.556, minutes=60) for i in (2, 3, 4)])
+    assert len(citizen.enqueue_clusters(store=s, now=NOW, attributions=[])) == 1
+    assert citizen.enqueue_clusters(store=s, now=NOW + timedelta(hours=2), attributions=[]) == []
+    s.upsert("citizen_reports", [report(i, minutes=-26 * 60) for i in (5, 6, 7)])      # still burning the next day
+    assert len(citizen.enqueue_clusters(store=s, now=NOW + timedelta(hours=27), attributions=[])) == 1
+
+
 def test_single_report_corroborated_by_station(tmp_path):
     s = LocalStore(str(tmp_path))
     s.upsert("citizen_reports", [report(1), report(2, ptype="other"), report(3, ptype="dust", lat=28.7)])
@@ -78,6 +87,55 @@ def test_auto_mode_caps_and_no_double_send(tmp_path, monkeypatch):
     assert "f" * 16 not in sent[0]                                   # medium never auto-sent
     out = digest.run(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=VERIFIED, sender=snd)
     assert len(sent) == 1 and out["skipped"][0]["reason"] == "already sent today"
+
+
+def _smtp(monkeypatch):
+    monkeypatch.setattr(digest, "smtp_config", lambda: {"SMTP_HOST": "h", "SMTP_USER": "u", "SMTP_PASSWORD": "p",
+                                                        "SMTP_PORT": 465, "REPORT_FROM": "u"})
+
+
+def test_database_error_after_sending_does_not_send_again(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAUN_AUTO_SEND", "1")
+    _smtp(monkeypatch)
+    s, sent = LocalStore(str(tmp_path)), []
+    _queue(s)
+    real = s.upsert
+
+    def snd(c, to, sub, body):
+        sent.append(to)
+        monkeypatch.setattr(s, "upsert", lambda *a, **k: (_ for _ in ()).throw(ConnectionError("db down")))
+        return "<id>"
+
+    kw = dict(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=VERIFIED, sender=snd)
+    try:
+        digest.run(**kw)
+    except ConnectionError:
+        pass
+    monkeypatch.setattr(s, "upsert", real)
+    digest.run(**kw)
+    digest.run(**{**kw, "now": NOW + timedelta(days=1)})
+    assert len(sent) == 1
+
+
+def test_failed_send_is_retried(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAUN_AUTO_SEND", "1")
+    _smtp(monkeypatch)
+    s = LocalStore(str(tmp_path))
+    _queue(s)
+    kw = dict(store=s, now=NOW, outbox=str(tmp_path / "o"), contacts=VERIFIED)
+    with pytest.raises(OSError):
+        digest.run(sender=lambda *a: (_ for _ in ()).throw(OSError("smtp down")), **kw)
+    assert digest.run(sender=lambda *a: "<id>", **kw)["sent"]
+
+
+def test_approval_survives_being_held(tmp_path, monkeypatch):
+    monkeypatch.delenv("KAUN_AUTO_SEND", raising=False)
+    _smtp(monkeypatch)
+    s = LocalStore(str(tmp_path))
+    _queue(s, status="approved")
+    kw = dict(store=s, now=NOW, outbox=str(tmp_path / "o"), sender=lambda *a: "<id>")
+    assert digest.run(contacts={}, **kw)["held"]                       # address not verified yet
+    assert digest.run(contacts=VERIFIED, **kw)["sent"]
 
 
 def test_auto_mode_unverified_holds(tmp_path, monkeypatch):
