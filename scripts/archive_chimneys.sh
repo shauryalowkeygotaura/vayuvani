@@ -7,7 +7,7 @@ git worktree add -q --detach "$work"
 # ls-remote exits 2 only when the branch is missing: a network error must not start an empty archive.
 code=0; git ls-remote --exit-code --heads origin "$branch" >/dev/null || code=$?
 case $code in
-  0) git fetch -q --depth=1 origin "$branch" && git -C "$work" checkout -q --detach FETCH_HEAD ;;
+  0) git -C "$work" fetch -q --depth=1 origin "$branch" && git -C "$work" checkout -q --detach FETCH_HEAD ;;
   2) git -C "$work" checkout -q --orphan "$branch" && git -C "$work" rm -rfq . ;;
   *) exit "$code" ;;
 esac
