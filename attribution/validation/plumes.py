@@ -160,11 +160,13 @@ def fetch_day(day, gas, cache):
         start = re.search(r"_\d{8}T(\d{4})\d\d_", key).group(1)
         if not "0530" <= start <= "0830":  # orbits that can pass over Delhi in daylight
             continue
-        qa, _, _ = read_box(BUCKET + key.replace(var, "qa_value"))
+        qa, qlats, qlons = read_box(BUCKET + key.replace(var, "qa_value"))
         good = (qa >= min_qa) & (qa <= 100)
         if not good.any():
             continue
         val, lats, lons = read_box(BUCKET + key)
+        # The two images can start at different places: take the quality of the nearest cell.
+        good = good[np.ix_(np.abs(qlats - lats[:, None]).argmin(1), np.abs(qlons - lons[:, None]).argmin(1))]
         good &= np.isfinite(val) & (val > -1)
         save[f"v{start}"] = np.where(good, val, np.nan).astype("f4")
         save[f"a{start}"], save[f"o{start}"] = lats, lons

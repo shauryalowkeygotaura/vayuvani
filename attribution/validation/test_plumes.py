@@ -1,4 +1,5 @@
 import struct
+from datetime import date
 
 import numpy as np
 import pytest
@@ -142,3 +143,17 @@ def test_image_that_covers_part_of_the_box_keeps_that_part(monkeypatch):
     got, _, _ = reader(monkeypatch, tiff(77.0, 29.0, 300, 300, "f4"))
     assert np.isnan(got[:20]).all() and np.isnan(got[:, :40]).all()
     assert np.array_equal(got[20:, 40:], 1 + np.add.outer(np.arange(40), np.arange(40)) % 90)
+
+
+def test_quality_on_a_shifted_grid_is_matched_by_place(monkeypatch, tmp_path):
+    # 2 February 2023: the quality image starts elsewhere, so its window is one column wider.
+    lats, lons = 30.0 - 0.035 * np.arange(20), 75.0 + 0.035 * np.arange(30)
+    qlons = 75.0 - 0.012 + 0.035 * np.arange(31)
+    qa = np.where(np.arange(31) < 10, 100, 0).astype("u1") * np.ones((20, 1), "u1")
+    name = "COGT/x_20230202T065100_PRODUCT_nitrogendioxide_tropospheric_column_4326.tif"
+    monkeypatch.setattr(p.http, "get", lambda *a, **k: type("R", (), {"text": f"<Key>{name}</Key>"}))
+    monkeypatch.setattr(p, "read_box", lambda url: (qa, lats, qlons) if "qa_value" in url
+                        else (np.ones((20, 30), "f4"), lats, lons))
+    p.fetch_day(date(2023, 2, 2), "NO2", tmp_path)
+    with np.load(tmp_path / "NO2_2023-02-02.npz") as z:
+        assert np.isfinite(z["v0651"][:, :10]).all() and np.isnan(z["v0651"][:, 10:]).all()
