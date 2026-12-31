@@ -132,6 +132,19 @@ def test_vapi_secret(monkeypatch):
     assert vapi.handle(_msg([]), {"X-Vapi-Secret": "s3cret"})[0] == 200
 
 
+def test_complaints_need_the_webhook_secret(monkeypatch):
+    saved = []
+    monkeypatch.setattr(service, "_supabase_insert", lambda t, row, timeout=1.5: saved.append(row) or True)
+    c = {"id": "t1", "function": {"name": "report_pollution",
+                                  "arguments": {"location": "Okhla", "pollution_type": "burning", "language": "en"}}}
+    monkeypatch.delenv("VAPI_SERVER_SECRET", raising=False)
+    code, out = vapi.handle(_msg([c]), {}, allow_network=False)
+    assert code == 200 and saved == [] and "could not" in out["results"][0]["result"]
+    monkeypatch.setenv("VAPI_SERVER_SECRET", "s3cret")
+    vapi.handle(_msg([c]), {"X-Vapi-Secret": "s3cret"}, allow_network=False)
+    assert len(saved) == 1
+
+
 def test_vapi_tool_crash_still_answers(monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("x")

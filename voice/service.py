@@ -132,6 +132,11 @@ def _supabase_insert(table: str, row: dict, timeout: float = 1.5) -> bool:
         return False
 
 
+def not_recorded(language: str) -> str:
+    return ("माफ़ कीजिए, अभी शिकायत दर्ज नहीं हो पाई। कृपया थोड़ी देर बाद फिर कोशिश करें।" if _lang(language) == "hi"
+            else "Sorry, I could not record the report right now. Please try again shortly.")
+
+
 def report_pollution(location: str, pollution_type: str, details: str = "", language: str = "en",
                      call_id: Optional[str] = None, caller: Optional[str] = None,
                      allow_network: bool = True) -> dict:
@@ -157,9 +162,8 @@ def report_pollution(location: str, pollution_type: str, details: str = "", lang
     saved = _supabase_insert("citizen_reports", row)
     if lang == "hi":
         speech = (f"धन्यवाद। {place['label']} की आपकी शिकायत दर्ज हो गई है। जांच के बाद यह संबंधित विभाग को भेजी जाएगी।"
-                  if saved else "माफ़ कीजिए, अभी शिकायत दर्ज नहीं हो पाई। कृपया थोड़ी देर बाद फिर कोशिश करें।")
+                  if saved else not_recorded(lang))
     else:
         speech = (f"Thank you. Your report for {place['label']} is recorded. It will be checked and sent to the "
-                  f"responsible department." if saved else
-                  "Sorry, I could not record the report right now. Please try again shortly.")
+                  f"responsible department." if saved else not_recorded(lang))
     return {"ok": saved, "speech": speech, "place": place, "pollution_type": ptype}
