@@ -72,16 +72,24 @@ def ingest(store, ckpt: Checkpoint, since: datetime, until: datetime, archive: b
     stations = openaq.fetch_locations()
     oa_rows, station_wind = openaq.fetch_hourly(stations, since, until)
 
-    cp_rows, cp_stations = ([], []) if archive else cpcb.fetch()
+    try:
+        cp_rows, cp_stations = ([], []) if archive else cpcb.fetch()
+    except http.ExternalError as e:   # optional source: its key or host failing must not stop OpenAQ's hours
+        logger.error(f"CPCB skipped: {e}")
+        cp_rows, cp_stations = [], []
     if cp_rows:
         ratio = cpcb.cross_check(cp_rows, oa_rows)
-        ckpt.note("cpcb_pm25_ratio_vs_openaq", ratio)
+        if ratio is None:   # OpenAQ is down: go by the last run that could compare
+            ratio = (ckpt.data.get("notes") or {}).get("cpcb_pm25_ratio_vs_openaq")
+        else:
+            ckpt.note("cpcb_pm25_ratio_vs_openaq", ratio)
         if ratio is not None and not (0.7 <= ratio <= 1.4):
             logger.error(f"CPCB pm25/OpenAQ median ratio {ratio:.2f}: feed is not plain concentrations; "
                          f"CPCB rows dropped this run")
             cp_rows, cp_stations = [], []
         elif ratio is None:
-            logger.warning("CPCB: no overlapping station-hours with OpenAQ to cross-check units")
+            logger.error("CPCB: units never cross-checked against OpenAQ; CPCB rows dropped this run")
+            cp_rows, cp_stations = [], []
     known = {s["id"] for s in stations}
     all_stations = stations + [s for s in cp_stations if s["id"] not in known]
 
