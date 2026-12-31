@@ -180,3 +180,12 @@ def test_traffic_prior_peaks():
     morning = traffic.prior(datetime(2026, 11, 1, 4, tzinfo=timezone.utc))   # 09:30 IST
     night = traffic.prior(datetime(2026, 11, 1, 21, tzinfo=timezone.utc))    # 02:30 IST
     assert morning > 0.9 and night < 0.4
+
+
+def test_shared_name_keeps_the_station_still_reporting():
+    # A site re-registered on OpenAQ: the old entry stopped 6 days ago, the new one is live.
+    def loc(i, last):
+        return {"id": i, "name": "Anand Vihar, Delhi - DPCC", "coordinates": {"latitude": 28.6, "longitude": 77.3},
+                "datetimeLast": {"utc": last}, "sensors": [{"id": i * 10, "parameter": {"name": "pm25", "units": "µg/m³"}}]}
+    st = openaq.parse_locations([{"results": [loc(1, "2026-10-26T00:00:00Z"), loc(2, "2026-11-01T05:00:00Z")]}], now=NOW)
+    assert [s["openaq_location_id"] for s in st] == [2]

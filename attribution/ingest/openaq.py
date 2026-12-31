@@ -105,7 +105,7 @@ def parse_locations(payloads: list[dict], now: Optional[datetime] = None) -> lis
             })
     # Two live locations can share a slug (renamed sites): keep the fresher one.
     uniq: dict[str, dict] = {}
-    for st in out:
+    for st in sorted(out, key=lambda s: s["last"], reverse=True):
         uniq.setdefault(st["id"], st)
     return list(uniq.values())
 
