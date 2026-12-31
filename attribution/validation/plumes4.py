@@ -6,6 +6,7 @@ Rules in PLUME_RULES_4.md. Places in reference/plume_places.csv; the scorer sees
     python -m attribution.validation.plumes4 wind ROOT NEW          (round 2's winds are reused)
     python -m attribution.validation.plumes4 days ROOT NEW          (counts usable days, shows no NO2 value)
     python -m attribution.validation.plumes4 score ROOT NEW OUT.json
+    python -m attribution.validation.plumes4 follow ROOT NEW GENERATION.csv OUT.json CODE ...  (round 3 test)
 
 ROOT holds the map folders of rounds 2 and 3 (read only). NEW holds the new winds.
 """
@@ -277,6 +278,38 @@ def score(root, new):
     return out
 
 
+STATION = {"Rajiv Gandhi station, Khedar (Hisar)": "RAJIV GANDHI TPS",
+           "Yamunanagar power station and paper mill": "YAMUNA NAGAR TPS"}
+
+
+def follow(root, new, generation, code):
+    """Round 3's test for one passing place: does its plume follow its published output? Nine winters."""
+    rows = places()
+    r = next(x for x in rows if x["code"] == code)
+    cut, days = bands(r["at"], rows), {}
+    t.PLANTS = {code: [STATION[r["name"]]]}
+    for y in t.YEARS:
+        store = new / f"wind_{code}_{y}.json"
+        if not store.exists():
+            a, b = t.span(y)
+            h = http.get_json(p.ARCHIVE, params={
+                "latitude": r["at"][0], "longitude": r["at"][1], "start_date": str(a), "end_date": str(b),
+                "timezone": "UTC", "hourly": "wind_speed_100m,wind_direction_100m",
+                "wind_speed_unit": "ms"}, timeout=90)["hourly"]
+            store.write_text(json.dumps({d[:10]: [s, w] for d, s, w in zip(
+                h["time"], h["wind_speed_100m"], h["wind_direction_100m"])
+                if d[11:13] == "08" and s is not None and w is not None}))
+        wind = json.loads(store.read_text())
+        got = q.daily(q.near(load([t.folder(root, y)]), r["at"]), r["at"], wind, lambda w: keeps(cut, w))
+        days.update({d: (c, wind[d][0]) for d, c in got.items()})
+    out = t.output(generation)
+    use = sorted(d for d in days if d in out[code])
+    c, wind = (np.array([days[d][k] for d in use]) for k in (0, 1))
+    res = t.judge(use, c, wind, code, out)
+    res["size"] = t.size(use, c, wind, np.array([out[code][d] for d in use]))
+    return res
+
+
 def count(root, new):
     """Usable days left for each judged place after its filter, before any NO2 value is printed."""
     rows = places()
@@ -302,5 +335,9 @@ if __name__ == "__main__":
         fetch_wind(Path(sys.argv[2]), Path(sys.argv[3]))
     elif verb == "days":
         count(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif verb == "follow":
+        got_ = [follow(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], c_) for c_ in sys.argv[6:]]
+        print(json.dumps(got_, indent=1))
+        Path(sys.argv[5]).write_text(json.dumps(got_, indent=0))
     else:
         Path(sys.argv[4]).write_text(json.dumps(score(Path(sys.argv[2]), Path(sys.argv[3])), indent=0))
