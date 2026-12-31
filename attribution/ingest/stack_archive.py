@@ -4,7 +4,8 @@ Keep every factory chimney reading, one CSV per UTC day.
 stacks.py drops readings after KEEP_DAYS, and the boards' public pages show only the newest one, so a
 reading not saved here is gone. Run daily by .github/workflows/chimney-archive.yml:
     python -m attribution.ingest.stack_archive STATE_JSON OUT_DIR
-A missed run is caught up by the next one, up to five days back.
+A missed run is caught up by the next one, up to five days back. A board with no new reading for
+SILENT_DAYS fails the run, after saving: "none new" must not hide a collector that stopped.
 """
 
 import csv
@@ -19,6 +20,7 @@ from .stacks import KEEP_DAYS, load
 logger = logging.getLogger(__name__)
 
 SETTLE_DAYS = 2      # boards post some readings late: a day is written once, when it is this old
+SILENT_DAYS = 2
 FIELDS = ["unit", "chimney", "gas", "at", "value", "limit"]
 ABOUT = ("board", "name", "address", "type", "region")
 
@@ -57,10 +59,26 @@ def archive(units: dict, out: str, now: datetime) -> list[str]:
     return written
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    state, folder = sys.argv[1:3]
+def silent(units: dict, now: datetime) -> list[str]:
+    """Boards we know units of, whose newest reading is older than SILENT_DAYS."""
+    newest: dict[str, str] = {}
+    for u in units.values():
+        at = [r[-1][0] for r in u.get("readings", {}).values() if r]
+        newest[u.get("board", "?")] = max([newest.get(u.get("board", "?"), ""), *at])
+    return sorted(b for b, at in newest.items() if at < (now - timedelta(days=SILENT_DAYS)).isoformat())
+
+
+def main(state: str, folder: str, now: datetime) -> int:
     found = load(state)
     if not found:
         raise SystemExit(f"{state} is missing or empty: no chimney readings to keep")
-    logger.info(f"days written: {archive(found, folder, datetime.now(timezone.utc)) or 'none new'}")
+    logger.info(f"days written: {archive(found, folder, now) or 'none new'}")
+    quiet = silent(found, now)
+    if quiet:
+        logger.error(f"no chimney reading for {SILENT_DAYS} days from: {', '.join(quiet)}")
+    return 1 if quiet else 0
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    sys.exit(main(*sys.argv[1:3], datetime.now(timezone.utc)))
