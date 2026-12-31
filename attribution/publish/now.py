@@ -46,7 +46,8 @@ def station_naqi(rows: pd.DataFrame, now: datetime) -> dict:
         reason = f"insufficient data ({len(present)} pollutants with enough hours)"
     else:
         res = calculate(**{p: means[p] for p in present})
-    last = rows.dropna(subset=["pm25"]).tail(1) if "pm25" in rows else rows.tail(0)
+    # Rows can hold only humidity and temperature: those must not make dead analysers look current.
+    rows = rows.loc[rows[[p for p in WINDOWS if p in rows]].notna().any(axis=1)]
     last_hour = rows["hour"].max()
     latest = {}
     if not rows.empty:

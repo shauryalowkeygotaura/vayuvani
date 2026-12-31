@@ -35,3 +35,12 @@ def test_stale_and_city_summary():
     assert out["stale"]
     feed = now_feed.build(frame(pm25=90.0, pm10=200.0, no2=40.0), {"a": {"name": "A", "latitude": 1, "longitude": 2}}, now=NOW)
     assert feed["city"]["stations_reporting"] == 1 and feed["stations"][0]["name"] == "A"
+
+
+def test_weather_rows_do_not_make_a_dead_station_fresh():
+    # The analysers stopped 6 h ago; the humidity and temperature sensors on the same mast did not.
+    df = pd.concat([frame(pm25=150.0, pm10=250.0, no2=60.0).iloc[6:],
+                    frame(hours=6, rh=70.0, temp=14.0)], ignore_index=True)
+    out = now_feed.station_naqi(df, NOW)
+    assert out["stale"] and out["latest_hour"] == (NOW - timedelta(hours=6)).isoformat()
+    assert out["latest"]["pm25"] == 150.0
