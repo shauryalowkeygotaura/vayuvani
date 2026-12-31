@@ -169,3 +169,7 @@ roofs pass on many days. Useful by-product: 472 spots seen on 3+ days sit a medi
 - 100 m counts as better only if its Spearman is at least 0.10 higher and the 95% interval of the difference
   (days resampled 5,000 times) is above zero. Otherwise "no difference shown", and 925 hPa stays.
 - This can never rescue a failed A3.
+
+Truth collected 2026-12-31, before scoring: 20 days. All figures were read from search extracts of the articles, not the
+pages themselves. Days with only a forecast made the day before or earlier are left out, because it is not that day's
+share (23 and 24 Oct, 9, 19 and 20 Nov). Truth was picked before any 2023 smoke estimate existed.
