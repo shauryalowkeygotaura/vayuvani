@@ -14,3 +14,4 @@ supabase==2.9.1
 apscheduler==3.10.4
 python-dateutil==2.9.0
 groq>=0.11
+tifffile>=2024.1   # attribution/validation/plumes.py: reads satellite image headers
