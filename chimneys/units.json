@@ -1,0 +1,1276 @@
+{
+"DPCC-131": {
+"address": "12,AURANGZEB ROAD, DELHI",
+"board": "DPCC",
+"name": "CLARIDGES HOTEL PVT. LTD.",
+"region": "EIA",
+"type": "Hotel"
+},
+"DPCC-137": {
+"address": "Asset No- 1, Near IGI Airport, Hospitality District, Delhi-110064",
+"board": "DPCC",
+"name": "JUNIPER HOTELS PRIVATE LIMITED(HYATT AEROCITY HOTEL)",
+"region": "EE EIA",
+"type": "Hotel(EIA)"
+},
+"DPCC-145": {
+"address": "46, SSI Industrial Area New Delhi- 110033",
+"board": "DPCC",
+"name": "Biotic Waste Solutions Pvt. Ltd.",
+"region": "WMC-I",
+"type": "Bio Medical Waste"
+},
+"DPCC-165": {
+"address": "2, Sardar Patel Marg, Diplomatic Enclave",
+"board": "DPCC",
+"name": "Taj Palace Hotel",
+"region": "EIA",
+"type": "Hotel (3 Star and Above)"
+},
+"DPCC-228": {
+"address": "Sector-5, Pocket N-1, Bawana Industrial Area, Behind Pragathi Power plant, New Delhi",
+"board": "DPCC",
+"name": "Delhi MSW Solutions Ltd - WTE",
+"region": "WMC-II",
+"type": "Waste to Energy"
+},
+"DPCC-253": {
+"address": "Pragati Power Station, I.P Estate Ring Road New Delhi 110002",
+"board": "DPCC",
+"name": "Pragati Power Station",
+"region": "WMC-II",
+"type": "Power Plant"
+},
+"DPCC-267": {
+"address": "Gas Turbine power station, Indraprastha Power Generation Co. Ltd ( A GOVT OF NCT of DELHI UNDERTAKING), I P Estate Ring Road New Delhi 110002",
+"board": "DPCC",
+"name": "Indraprastha Power Generation Co. Ltd",
+"region": "WMC-II",
+"type": "Power Plant"
+},
+"DPCC-308": {
+"address": "PRAGATI POWER STATION-III, SECTOR-5 INDUSTRIAL AREA BAWANA DELHI-110039.",
+"board": "DPCC",
+"name": "Pragati - III Combined Cycle Power Project, Bawana",
+"region": "WMC-II",
+"type": "Power Plant"
+},
+"DPCC-393": {
+"address": "B-2604, DSIIDC, Narela Industrial Area",
+"board": "DPCC",
+"name": "Kwality Threads",
+"region": "CMC-V",
+"type": "Textile, Dyeing And Bleach"
+},
+"DPCC-460": {
+"address": "adjacent to vertianery hospital behind DDA flats ghazipur delhi -110096",
+"board": "DPCC",
+"name": "east delhi waste processing company pvt. ltd.",
+"region": "WMC-II",
+"type": "waste to energy"
+},
+"DPCC-508": {
+"address": "Adjacent to Waste to Energy Plant and Pragati Power Plant, Near J.J colony, Sector 5, Bawana, Delhi - 110039",
+"board": "DPCC",
+"name": "Re Sustainability IWM Solutions Limited",
+"region": "WMC-II",
+"type": "Common Hazardous Waste"
+},
+"DPCC-588": {
+"address": "Old NMDC Compost Plant, Behind CPRI, Mathura Road, New Delhi 110025",
+"board": "DPCC",
+"name": "Timarpur-Okhla Waste Management Company Limited",
+"region": "CMC-X",
+"type": "Waste to Energy Plant"
+},
+"DPCC-609": {
+"address": "46-47, SSI Industrial Area New Delhi- 110033",
+"board": "DPCC",
+"name": "Biotic Waste Solutions Private Limited",
+"region": "WMC-II",
+"type": "Bio Medical Waste"
+},
+"DPCC-610": {
+"address": "Adjacent OTC Tehkhand Depot, Maa Anandmai Marg, Tehkhand, New Delhi-110020",
+"board": "DPCC",
+"name": "Tehkhand Waste to Electricity Project Limited",
+"region": "WMC-II",
+"type": "Waste to Energy Plant"
+},
+"DPCC-621": {
+"address": "B-36, Lawrence Road Industrial Area, Lawrence Road Industrial Area, Delhi-110035",
+"board": "DPCC",
+"name": "SHAKUN CONSUMER PRODUCTS (P) LTD",
+"region": "CMC-III",
+"type": "Others - manufacturing"
+},
+"DPCC-623": {
+"address": "Plot No. 148, Pocket-L, Sector-5, Bawana Industrial Area, DSIDC, Delhi-110036.",
+"board": "DPCC",
+"name": "M/s Gudmax Enterprises",
+"region": "CMC-V",
+"type": "Metal Pocessing"
+},
+"DPCC-627": {
+"address": "DELHI JAL BOARD,SEWAGE TREATMENT PLANT NILOTHI,Nangloi Industrial Area,Delhi-110041",
+"board": "DPCC",
+"name": "SMS WATER GRACE BMW PVT. LTD.",
+"region": "WMC-II",
+"type": "CBWTF"
+},
+"DPCC-629": {
+"address": "B-3, PHASE-I, BADLI INDUSTRIAL AREA,DELHI-I I 0042, Badli Industrial Area, Delhi -110042",
+"board": "DPCC",
+"name": "RADHA RANI METAL INDUSTRIES",
+"region": "CMC-VI",
+"type": "Metal Processing"
+},
+"DPCC-630": {
+"address": "Plot No. H-1291, DSIIDC Narela Industrial Area",
+"board": "DPCC",
+"name": "Renusha Plumbing Private Limited",
+"region": "CMC-V",
+"type": "Others - Electroplating Chemical"
+},
+"DPCC-631": {
+"address": "14-B, Moti Nagar DLF Industrial Area, Najafgarh Road, Moti Nagar",
+"board": "DPCC",
+"name": "Indofix International Pvt. Ltd.",
+"region": "CMC-I",
+"type": "Others - Metal Processing"
+},
+"DPCC-639": {
+"address": "KHASRA NO. 22/3, GALI NO. 9, SAMAIPUR INDUSTRIAL AREA, DELHI, Samai Pur Badli, Delhi - 110042",
+"board": "DPCC",
+"name": "GANESH METAL",
+"region": "CMC-V",
+"type": "Metal Processing"
+},
+"DPCC-647": {
+"address": "M-9, Kh No.37, Vishnu Gali New Mandoli Redevelopment Area , Delhi - 110093",
+"board": "DPCC",
+"name": "Shubham Enterprises",
+"region": "CMC-VI",
+"type": "Copper And Aluminium"
+},
+"DPCC-662": {
+"address": "B-36, Lawrence Road Industrial Area, Lawrence Road Industrial Area, Delhi-110035",
+"board": "DPCC",
+"name": "SHAKUN CONSUMER PRODUCTS (P) LTD",
+"region": "CMC-I",
+"type": "Others Others - manufacturing"
+},
+"DPCC-665": {
+"address": "Plot-47, Pocket -1,Sector-2,DSIIDC,Industrial Area,Bawana, Delhi-110039",
+"board": "DPCC",
+"name": "YUVRAJ ENGINEERING WORKS",
+"region": "CMC-V",
+"type": "Metal Processing"
+},
+"DPCC-666": {
+"address": "Kh. No. 21/20 & 21/21, Gali No.4, Samaipur Industrial Area, Delhi-110042, Samai Pur Badli, Delhi - 110042",
+"board": "DPCC",
+"name": "KUSUMAKAR GUPTA AND SONS PVT. LTD",
+"region": "CMC-V",
+"type": "Metal Processing"
+},
+"DPCC-667": {
+"address": "Saurashtra Manufacturing Corporation C 79 Mayapuri Industrial Area Phase II New Delhi - 110064",
+"board": "DPCC",
+"name": "Saurashtra Manufacturing Corporation",
+"region": "CMC-XIII",
+"type": "Foundry"
+},
+"DPCC-668": {
+"address": "B-141, PH-1, Mayapuri industrial area ,Delhi-110064,MAYAPURI Delhi 110064",
+"board": "DPCC",
+"name": "GANESH FOUNDRY WORK",
+"region": "CMC-XIII",
+"type": "Foundry"
+},
+"DPCC-674": {
+"address": "A-42/3, Mayapuri Ind. Area , Phase -1 , New Delhi -110064",
+"board": "DPCC",
+"name": "Orient Bath Pvt Ltd",
+"region": "CMC-XIII",
+"type": "Lubricating oils and grease"
+},
+"DPCC-675": {
+"address": "A-39, MAYAPURI INDUSTRIAL AREA, PHASEI, NEW DELHI-110064, Mayapuri Industrial Area, Delhi - 110064",
+"board": "DPCC",
+"name": "KRISHNA FOUNDARY & WORKSHOP",
+"region": "CMC-XIII",
+"type": "Foundry"
+},
+"DPCC-676": {
+"address": "S-80, PHASE I BADLI INDS.ESTATE DELHI, DELHI, New Delhi, Delhi, 110042",
+"board": "DPCC",
+"name": "PREMIER BRAZING ALLOYS",
+"region": "CMC-VIII",
+"type": "Metal Processing"
+},
+"DPCC-680": {
+"address": "PLOT NO. 156 , Pocket H Sec. 5 DSIIDC Bawana IND Area Delhi- 110039,Bawana Industrial Area,Delhi -110039",
+"board": "DPCC",
+"name": "Bombay Mechanical Works",
+"region": "CMC-IX",
+"type": "Other Metal Processing"
+},
+"DPCC-681": {
+"address": "S-90,Phase-1, Badli Industrial Estate,Delhi-110042",
+"board": "DPCC",
+"name": "Metal Rolling Enterprises",
+"region": "CMC-VII",
+"type": "Metal Processing"
+},
+"DPCC-682": {
+"address": "K-7, Kh. No. 31, Phase-1, Vishnu Gali, New Mandoli Industrial Area",
+"board": "DPCC",
+"name": "Swastik India",
+"region": "CMC-VI",
+"type": "Others Metal Processing"
+},
+"DPCC-683": {
+"address": "C-86, Mayapuri Industrial Area Phase II New Delhi 110064",
+"board": "DPCC",
+"name": "Gianis Foods Private Limited",
+"region": "CMC-XIII",
+"type": "Food Dairy and Beverages"
+},
+"DPCC-684": {
+"address": "Kh. No. 64, Krishna Gali, New Mandoli Ind. Area, Delhi-110093",
+"board": "DPCC",
+"name": "Rakshita Metals",
+"region": "CMC-VI",
+"type": "Other - Casting"
+},
+"DPCC-685": {
+"address": "L-9 Kh No-79, Hanuman Gali, New Mandoli Industrial Area, Saboli, Delhi- 110093",
+"board": "DPCC",
+"name": "R K Metal",
+"region": "CMC-VI",
+"type": "Other Casting"
+},
+"DPCC-686": {
+"address": "Plot No. 11, Khasra 12/13, New Mandoli Industrial Area Delhi 110093",
+"board": "DPCC",
+"name": "Avon Alloys Pvt. Ltd.",
+"region": "CMC-VI",
+"type": "Other Casting"
+},
+"DPCC-687": {
+"address": "Kh No.- 35,36 Plot No I-1,2,I-3 Vishnu Gali New Mandoli Industrial Area Delhi 110093",
+"board": "DPCC",
+"name": "Lalan Metals",
+"region": "CMC-VI",
+"type": "Other Casting"
+},
+"DPCC-690": {
+"address": "PLOT NO. 258 POCKET -F SECTOR-5 DSIIDC BAWANA INDUSTRIAL AREA BDELHI -110039",
+"board": "DPCC",
+"name": "DAYAL SOLDERS",
+"region": "CMC-IX",
+"type": "Other Metal Processing"
+},
+"DPCC-692": {
+"address": "J 2/D khasra No 30 Vishnu Gali New Mandoli Industrial Area Delhi 110093",
+"board": "DPCC",
+"name": "A B Diecasting Industries",
+"region": "CMC-VI",
+"type": "Other DieCasting"
+},
+"DPCC-693": {
+"address": "D-174, PHASE-II, MAYAPURI INDUSTRIAL AREA, NEW DELHI-110064",
+"board": "DPCC",
+"name": "Shree Ji Enterprise",
+"region": "CMC-XIII",
+"type": "Aluminium"
+},
+"DPCC-696": {
+"address": "Pocket-O, Plot No.-92, Sector-5, DSIIDC, Industrial Area, Bawana",
+"board": "DPCC",
+"name": "Tapodhani Industries",
+"region": "CMC-IX",
+"type": "Iron and Steel"
+},
+"DPCC-697": {
+"address": "A-2, S.M.A Industrial Area , G.T. Karnal Road",
+"board": "DPCC",
+"name": "Marc Sanitation Pvt. Ltd.",
+"region": "CMC-V",
+"type": "Others Electroplating Chemical"
+},
+"DPCC-698": {
+"address": "K-1, Khasra no.30, Vishnu Gali, New Mandoli, Industrial Area, Delhi 110093",
+"board": "DPCC",
+"name": "Khushi Metals",
+"region": "CMC-VI",
+"type": "Other DieCasting"
+},
+"DPCC-700": {
+"address": "P-13, Khasra No. 48, Mahavir Gali, New Mandoli Industrial Area, Shahdara",
+"board": "DPCC",
+"name": "JMP India",
+"region": "CMC-III",
+"type": "Others - Metal Processing"
+},
+"DPCC-705": {
+"address": "D-228, SECTOR - 2 , BAWANA INDUSTRIAL AREA DELHI - 39 , BAWANA INDUSTRIAL AREA DELHI - 110039",
+"board": "DPCC",
+"name": "Durga Engineering Works",
+"region": "CMC-IX",
+"type": "Other Metal Processing"
+},
+"DPCC-722": {
+"address": "PLOT NO. 24/15, KH NO. 80, GALI NO.12, RAILWAY ROAD, SAMAIPUR INDUSTRIAL AREA, DELHI-110042, Samai Pur Badli, Delhi - 110042",
+"board": "DPCC",
+"name": "KESHAV METALS",
+"region": "CMC-V",
+"type": "Metal Processing"
+},
+"DPCC-731": {
+"address": "PLOT NO. 108, POCKET-A, SECTOR-1, DSIIDC, BAWANA INDUSTRIAL, AREA, DELHI-110039",
+"board": "DPCC",
+"name": "Tarro industries",
+"region": "CMC-IX",
+"type": "Others Yarn Textile processing"
+},
+"DPCC-732": {
+"address": "PROPERTY NO.130,PVT,NO-130A,GULABI BAGH INDUSTRIAL AREA,DELHI-110007",
+"board": "DPCC",
+"name": "D.B.S Alloys",
+"region": "CMC-V",
+"type": "Foundry"
+},
+"DPCC-733": {
+"address": "D-2, S.M.A. INDUSTRIAL AREA SMA INDUSTRIAL AREA DELHI 110033",
+"board": "DPCC",
+"name": "PRABHAT SANITARYWARE PRIVATE LIMITED",
+"region": "CMC-V",
+"type": "Others Industrial Manufacturing"
+},
+"DPCC-734": {
+"address": "i-2283 dsiidc industrial area narela, 110040",
+"board": "DPCC",
+"name": "spencer dyeing",
+"region": "CMC-IX",
+"type": "yarn Textile Processing"
+},
+"DPCC-735": {
+"address": "B-2364 NARELA INDUSTRIAL AR",
+"board": "DPCC",
+"name": "M/S SIKAR HOSIERY FINISHER",
+"region": "CMC-IX",
+"type": "Others Yarn Textile processing"
+},
+"DPCC-736": {
+"address": "B 2628 dsiidc narela industrial area",
+"board": "DPCC",
+"name": "Shivam textile processors",
+"region": "CMC-IX",
+"type": "Yarn Textile Processing"
+},
+"DPCC-738": {
+"address": "A-67,Wazirpur Industrial Area, Wazirpur Industrial Area Delhi 110052",
+"board": "DPCC",
+"name": "SHILPA STEEL INDUSTRIES",
+"region": "CMC-II",
+"type": "Aluminium"
+},
+"DPCC-739": {
+"address": "M-39 AND M-40, SECTOR-I, DSIIDC BAWANA INDUSTRIAL AREA, NEW DELHI-110039",
+"board": "DPCC",
+"name": "FLORA STEELS PVT. LTD",
+"region": "CMC-IX",
+"type": "Others"
+},
+"DPCC-740": {
+"address": "F 90/34 OKHLA INDUSTRIAL AREA PHASE -1",
+"board": "DPCC",
+"name": "KEYMAN LOCKING DEVICES",
+"region": "CMC-XI",
+"type": "Others Manufacturing"
+},
+"DPCC-741": {
+"address": "T-1/108, MANGOL PURI INDUSTRIAL AREA,",
+"board": "DPCC",
+"name": "Khanna Food & Chemicals Industries",
+"region": "CMC-II",
+"type": "Chemical"
+},
+"DPCC-743": {
+"address": "E-45/4 Okhla Industrial Area Phase -II, New Delhi-110020, Okhla Industrial Area, Delhi -110020",
+"board": "DPCC",
+"name": "Security System ( unit II )",
+"region": "CMC-IX",
+"type": "Others Manufacturing"
+},
+"DPCC-755": {
+"address": "PLOT NO. 04, KH.NO. 69, NEW MANDOLI INDUSTRIAL AREA, DELHI-110093",
+"board": "DPCC",
+"name": "BALA JI TRADERS",
+"region": "CMC-VI",
+"type": "Metal Processing"
+},
+"DPCC-757": {
+"address": "E-417,SECTOR-5,DSIIDC BAWANA,DELHI-110039",
+"board": "DPCC",
+"name": "SAVERA ENTERPRISES",
+"region": "CMC-III",
+"type": "Metal Processing"
+},
+"DPCC-768": {
+"address": "KH. NO.69,KRISHNA GALI NEW MANDOLI INDUSTRIAL AREA,DELHI-110093",
+"board": "DPCC",
+"name": "R K METAL",
+"region": "CMC-VI",
+"type": "Copper"
+},
+"DPCC-769": {
+"address": "M-23, Khasra No. 29, Mahavir Gali, New Mandoli Industrial Area,New Mandoli, Delhi -110093",
+"board": "DPCC",
+"name": "Bhagya Enterprises",
+"region": "CMC-VI",
+"type": "Copper"
+},
+"DPCC-770": {
+"address": "KHASRA NO 833/65, POLE NO 2033-2034. NEW MANDOLI INDUSTRIAL AREA,New Mandoli,. Delhi 110093",
+"board": "DPCC",
+"name": "ASHISH GARG",
+"region": "CMC-VI",
+"type": "Copper"
+},
+"DPCC-775": {
+"address": "KH. NO.69,KRISHNA GALI NEW MANDOLI INDUSTRIAL AREA,DELHI-110093",
+"board": "DPCC",
+"name": "NISHANT BANSAL",
+"region": "CMC-VI",
+"type": "Copper"
+},
+"DPCC-797": {
+"address": "J-2/A. J-2/B, J-2/C, KHASRA NO -30, NEW MANDOLI IND AREA, DELHI 110093, New Mandoli, Delhi -110093",
+"board": "DPCC",
+"name": "KESHAV METAL",
+"region": "CMC-XI",
+"type": "Copper"
+},
+"DPCC-798": {
+"address": "J-2/A. J-2/B, J-2/C, KHASRA NO -30, NEW MANDOLI IND AREA, DELHI 110093, New Mandoli, Delhi -110093",
+"board": "DPCC",
+"name": "KALIKA METAL",
+"region": "CMC-III",
+"type": "Copper"
+},
+"DPCC-799": {
+"address": "Plot No 10, Block A, Badli Industrial Area, Phase-3, Badli",
+"board": "DPCC",
+"name": "GURDIAL SINGH AND SONS",
+"region": "CMC-VII",
+"type": "Others Manufacturing"
+},
+"DPCC-809": {
+"address": "Plot No.286 and 287, Pocket-D, Sector-3, DSIIDC, Bawana Industrial Area",
+"board": "DPCC",
+"name": "RDNK Industries Pvt Ltd.",
+"region": "CMC-IX",
+"type": "Others Metal Processing"
+},
+"DPCC-810": {
+"address": "A-140, Ground floor, Wazirpur Industrial Area, Delhi 110052, Wazirpur Industrial Area, Delhi - 110052",
+"board": "DPCC",
+"name": "Kling Alloys",
+"region": "CMC-VII",
+"type": "Zinc"
+},
+"DPCC-820": {
+"address": "C-89, SECTOR-2, DSIIDC, BAWANA INDUSTRIAL AREA, NEW DELHI- 110039",
+"board": "DPCC",
+"name": "PURI ENTERPRISES",
+"region": "CMC-IX",
+"type": "Aluminium"
+},
+"DPCC-827": {
+"address": "PLOT NO 119 POCKET D SECTOR 4 DSIDC BAWANA DELHI 110039, Bawana Industrial Area, Delhi - 110039",
+"board": "DPCC",
+"name": "DEVSARIA IMPEX PVT. LTD.",
+"region": "CMC-IX",
+"type": "Others Alloy Processing"
+},
+"DPCC-830": {
+"address": "Mangolpuri, Indl. Area, Ph-I, Mangolpuri Industrial Area, Delhi - 110083",
+"board": "DPCC",
+"name": "MOTHER DAIRY FRUIT & VEGETABLE PVT. LTD",
+"region": "CMC-II",
+"type": "Others"
+},
+"DPCC-849": {
+"address": "C-44/3, Phase II, Okhla Industrial Area, New Delhi 110020",
+"board": "DPCC",
+"name": "Kabir Hosiery Works Private Limited",
+"region": "CMC-XI",
+"type": "Textile"
+},
+"DPCC-858": {
+"address": "Ground Floor, Plot No. 3, Kh. No. 10/16/2, 10/16/3, 10/17, Industrial Area, Jawahar Nagar, Johripur Delhi 110094",
+"board": "DPCC",
+"name": "A B Diecasting Industries (Unit 2)",
+"region": "CMC-VI",
+"type": "Other DieCasting"
+},
+"DPCC-860": {
+"address": "A-38, RAJASTHANI UDYOG NAGAR G T KARNAL ROAD, JAHANGIRPURI, DELHI-110033",
+"board": "DPCC",
+"name": "SHIV STEEL INDUSTRIES",
+"region": "CMC-VII",
+"type": "Other Metal Processing"
+},
+"DPCC-869": {
+"address": "Plot No.-209, Pocket-C, Sector-3, DSIIDC Industrial Area, Bawana Delhi-110039",
+"board": "DPCC",
+"name": "Balaji Industries",
+"region": "CMC-VII",
+"type": "Other Metal processing"
+},
+"DPCC-870": {
+"address": "B-36/3-B, FIRST AND SECOND FLOOR, GTK ROAD INDUSTRIAL AREA, DELHI-110033",
+"board": "DPCC",
+"name": "JKJ JEWELLERS (HCM)",
+"region": "CMC-V",
+"type": "Others Manufacturing"
+},
+"DPCC-871": {
+"address": "C-118 NARAINA INDUSTRIAL AREA PHASE 1, NEW DELHI 110028",
+"board": "DPCC",
+"name": "MANU PLASTICS",
+"region": "CMC-IV",
+"type": "Others Auto Ancillery"
+},
+"DPCC-872": {
+"address": "A-98/3, WAZIRPUR INDUSTRIAL AREA,DELHI-110052",
+"board": "DPCC",
+"name": "B.K ENTERPRISES",
+"region": "CMC-VII",
+"type": "Other Metal processing"
+},
+"DPCC-873": {
+"address": "G-96, SEC-5, DSIDC INDL. AREA, BAWANA, Bawana Industrial Area, Delhi - 110039",
+"board": "DPCC",
+"name": "DSP AUTOMOTIVE",
+"region": "CMC-V",
+"type": "Other Manufacturing"
+},
+"DPCC-874": {
+"address": "D-7/2-3, Okhla Industrial Area, Phase-I",
+"board": "DPCC",
+"name": "LAMBA STEEL AND ALLOYS PVT LTD",
+"region": "CMC-XII",
+"type": "Others Metal Processing"
+},
+"DPCC-875": {
+"address": "PLOT NO. 171, SECTOR - 5 , POCKET - K, DSIIDC BAWANA INDUSTRIAL AREA , DELHI",
+"board": "DPCC",
+"name": "R. K. CASTING WORKS",
+"region": "CMC-XIII",
+"type": "Others Aluminium"
+},
+"HSPCB-1032": {
+"address": "Plot No. 487, 488 Phase II HSIIDC, Barhi Sonipat",
+"board": "HSPCB",
+"name": "Vardhman Creation Pvt. Ltd.",
+"region": "Sonipat",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1042": {
+"address": "Village Jawahara Sub Tehsil Khanpur, Sonipat",
+"board": "HSPCB",
+"name": "Silky Overseas",
+"region": "Sonipat",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1077": {
+"address": "village softa, district palwal",
+"board": "HSPCB",
+"name": "Kwality Limited",
+"region": "Palwal",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-1124": {
+"address": "Village- Khanpur, Tehsil- Matenhail",
+"board": "HSPCB",
+"name": "Jhajjar Power Limited",
+"region": "Bahadurgarh",
+"type": "THERMAL POWER PLANT"
+},
+"HSPCB-1138": {
+"address": "14/5, Mile Stone, Mathura Road, Sector-31, Faridabad",
+"board": "HSPCB",
+"name": "Shri Jagdamba Dyeing Mills",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1161": {
+"address": "Plot No. 207 & 208, Sector 58",
+"board": "HSPCB",
+"name": "STL Global Limited",
+"region": "Ballabhgarh",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1166": {
+"address": "P No. 73, Sector -25, Faridabad",
+"board": "HSPCB",
+"name": "Karma Tex Prints Private Limited",
+"region": "Ballabhgarh",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1174": {
+"address": "Plot No 5 sector 7 IMT Manesar",
+"board": "HSPCB",
+"name": "A A Friction Materials Pvt Ltd",
+"region": "Gurgaon South",
+"type": "MANUFACTURING"
+},
+"HSPCB-1246": {
+"address": "Plot No.- 290, Udyog Vihar, Phase-II, Gurugram-122015,Haryana",
+"board": "HSPCB",
+"name": "M/s Intertek India Private Ltd",
+"region": "Gurgaon North",
+"type": "Common Waste Hazardous Incinerators (Pharmaceutical formulation and for R & D purpose ( For sustained release/ extended release of drugs only and not for commer"
+},
+"HSPCB-1283": {
+"address": "Dudhola Sikandarpur Road, Near Gaunchhi Drain, Palwal",
+"board": "HSPCB",
+"name": "Pantone Textiles Mills Private Limited",
+"region": "Palwal",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1286": {
+"address": "14/6 MiIe Stone, Mathura Road, Faridabad",
+"board": "HSPCB",
+"name": "Karma Processors Pvt. Ltd.",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1291": {
+"address": "Village Joshi Chauhan Sonipat",
+"board": "HSPCB",
+"name": "TRDP Happy World Pvt. Ltd.",
+"region": "Sonipat",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-1299": {
+"address": "21/4 Milestone Delhi Mathura Road",
+"board": "HSPCB",
+"name": "Good Year India Ltd.",
+"region": "Ballabhgarh",
+"type": "RUBBER"
+},
+"HSPCB-1306": {
+"address": "Khatoni No.116/132 vill. Dhundola SIKANDERPUR ROAD PALWAL",
+"board": "HSPCB",
+"name": "S G INDUSTRIES",
+"region": "Palwal",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1310": {
+"address": "Village Dhatir, Dudhola-Dhatir Road, Distt Palwal",
+"board": "HSPCB",
+"name": "Shahi Dyeing Private Limited",
+"region": "Palwal",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1333": {
+"address": "22/2, GT Road,village Bahalgarh, Tehsil Rai, Distt. Sonepat, Haryana",
+"board": "HSPCB",
+"name": "Chaudhary Chemical Industries",
+"region": "Sonipat",
+"type": "CHEMICALS"
+},
+"HSPCB-1336": {
+"address": "Village- Mohla, Faridabad, Haryana, Ballabgarh, Haryana-121004",
+"board": "HSPCB",
+"name": "Shivam Devansh Fab Pvt Ltd",
+"region": "Ballabhgarh",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1347": {
+"address": "58 k.m .Stone .Delhi Jaipur Highway Village Binola Gurgaon HR",
+"board": "HSPCB",
+"name": "Shivam Autotech Limited",
+"region": "Gurgaon South",
+"type": "AUTOMOBILES"
+},
+"HSPCB-1358": {
+"address": "PLOT NO.30-31, VILLAGE NAWADA FATEHPUR, GURGAON",
+"board": "HSPCB",
+"name": "ASK AUTOMOTIVE PVT. LTD. UNIT-II",
+"region": "Gurgaon South",
+"type": "AUTOMOBILES"
+},
+"HSPCB-1378": {
+"address": "PLOT NO 182, SEC-5, IMT Manesar",
+"board": "HSPCB",
+"name": "CENTURY METAL RECYCLING PVT LTD",
+"region": "Gurgaon South",
+"type": "ALLOY PROCESSING"
+},
+"HSPCB-138": {
+"address": "135,DLF INDUSTRIAL AREA",
+"board": "HSPCB",
+"name": "S.K DYEING & FINISHING MILLS",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-1380": {
+"address": "Plot-19, Sector-5, IMT Manesar, Gurgaon",
+"board": "HSPCB",
+"name": "BorgWarner Emission Systems",
+"region": "Gurgaon South",
+"type": "AUTOMOBILES"
+},
+"HSPCB-1410": {
+"address": "Village- Piyala, PO- Asaoti, Tehsil - Ballabgarh, Faridabad 2",
+"board": "HSPCB",
+"name": "AVI-OIL INDIA [P] LTD",
+"region": "Ballabhgarh",
+"type": "PETROCHEMICAL"
+},
+"HSPCB-1412": {
+"address": "Sonepat Rohtak Road, Kharkhoda, -131402",
+"board": "HSPCB",
+"name": "Bhabani Pigments Pvt. Ltd",
+"region": "Sonipat",
+"type": "DYE AND DYE INTERMEDIATE"
+},
+"HSPCB-1422": {
+"address": "Plot No-496, 497, Phase-I, HSIIDC Rai Distt Sonepat",
+"board": "HSPCB",
+"name": "Heritage Foods Limited",
+"region": "Sonipat",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-1442": {
+"address": "VPO Nathupur, District- Sonepat, Haryana",
+"board": "HSPCB",
+"name": "Indogulf Cropsciences Ltd. (new unit Tech. Plant)",
+"region": "Sonipat",
+"type": "PESTICIDES"
+},
+"HSPCB-1443": {
+"address": "38/6, Delhi-Jaipur Road National Highway-8",
+"board": "HSPCB",
+"name": "JTEKT India Limited (Formerly Known as Sona Koya Steering System Ltd)",
+"region": "Gurgaon South",
+"type": "AUTOMOBILES"
+},
+"HSPCB-1451": {
+"address": "Delhi Jaipur Highway, Kherki Daula, Gurgaon",
+"board": "HSPCB",
+"name": "Haldiram Manufacturing Co Pvt Ltd.",
+"region": "Gurgaon South",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-1494": {
+"address": "51/4 KM Stone, Delhi, Mathura Road, Village and P.O Baghola",
+"board": "HSPCB",
+"name": "Knorr Bremse India Pvt. Ltd.",
+"region": "Palwal",
+"type": "METAL PROCESSING"
+},
+"HSPCB-1503": {
+"address": "440, MIE, JHAJJAR",
+"board": "HSPCB",
+"name": "Rupali Arts",
+"region": "Bahadurgarh",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-154": {
+"address": "Village- Jharli, Distt- Jhajjar, Haryana, 124125",
+"board": "HSPCB",
+"name": "IGSTPP ARAVALI POWER COMPANY PRIVATE LTD",
+"region": "Bahadurgarh",
+"type": "POWER PLANT"
+},
+"HSPCB-1570": {
+"address": "Village-Jhanswa, Sub-tehsil- Salhawas, Tehsil- Matannail,JHAJJAR,124146,Haryana",
+"board": "HSPCB",
+"name": "Wonder Cement Limited",
+"region": "Bahadurgarh",
+"type": "CEMENT"
+},
+"HSPCB-1577": {
+"address": "KHASRA NO. 160202, KHEWAT NO. 339, VILL. BARHANA, TEH. BERI",
+"board": "HSPCB",
+"name": "S.Y. INDUSTRIES",
+"region": "Bahadurgarh",
+"type": "LEAD PROCESSING"
+},
+"HSPCB-16": {
+"address": "Village & PO Nathupur, Dist. Sonipat",
+"board": "HSPCB",
+"name": "Crystal Crop Protection Ltd Technical Plant",
+"region": "Sonipat",
+"type": "PESTICIDES"
+},
+"HSPCB-1613": {
+"address": "Khewra Road, Bahalgarh, Sonepat",
+"board": "HSPCB",
+"name": "Mahesh Wood Products Pvt. Ltd.",
+"region": "Sonipat",
+"type": "TOBACCO"
+},
+"HSPCB-1643": {
+"address": "Kh. No. 131//16/3,Vill. Bahrana, Teh. Beri, Distt. Jhajjar ?Haryana",
+"board": "HSPCB",
+"name": "Yash Raj Industries",
+"region": "Bahadurgarh",
+"type": "LEAD PROCESSING"
+},
+"HSPCB-1674": {
+"address": "Palwal, Haryana-121102",
+"board": "HSPCB",
+"name": "THE PALWAL CO OPRATIVE SUGAR MILLS LTD",
+"region": "Palwal",
+"type": "SUGAR"
+},
+"HSPCB-1707": {
+"address": "Plot No.260, Sector-7, IMT Manesar, Distt-Gurgaon, Haryana",
+"board": "HSPCB",
+"name": "Ambika Knits Pvt Ltd",
+"region": "Gurgaon South",
+"type": "Textile"
+},
+"HSPCB-1737": {
+"address": "Milk Plant Ballabgarh",
+"board": "HSPCB",
+"name": "The Ballabgarh Coop Milk Producers Union Limited",
+"region": "Ballabhgarh",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-1746": {
+"address": "Ballor Road ,Village-Lowa Kala, Bahadurgarh , Dist- Jhajjar , Hayryana",
+"board": "HSPCB",
+"name": "Om Hari Om Enterprises",
+"region": "Bahadurgarh",
+"type": "LEAD ACID BATTERY- RECYCLEARS"
+},
+"HSPCB-1749": {
+"address": "KHEAWAT 171, KHASRA NO. 7//16/2,17,18/1, 23/2,24/1, VILL. KHAIRPUR, TEH. BAHADURGARH, DISTT. JHAJJAR, HARYANA",
+"board": "HSPCB",
+"name": "CHIRAG INDUSTRIES",
+"region": "Bahadurgarh",
+"type": "LEAD PROCESSING"
+},
+"HSPCB-1761": {
+"address": "J.K. Cement Works, Jharli Village - Jharli Tehsil - Matanhail",
+"board": "HSPCB",
+"name": "JK Cement Works, Jharli",
+"region": "Bahadurgarh",
+"type": "CEMENT"
+},
+"HSPCB-1782": {
+"address": "Dhaturi,Murthal",
+"board": "HSPCB",
+"name": "Jaishil Sulphur and Chemical Industries",
+"region": "Sonipat",
+"type": "PESTICIDES"
+},
+"HSPCB-1805": {
+"address": "Jhajjar Road, Vill-Noona Majra, Distt. Jhajjar Haryana",
+"board": "HSPCB",
+"name": "M/s SSF Polymers Ltd",
+"region": "Bahadurgarh",
+"type": "Cotton coated fabrics including printing and lamination(Rexene)"
+},
+"HSPCB-1813": {
+"address": "Village- Bajitpur, Tehsil- Matanhail, Distt.- Jhajjar, Haryana 124142",
+"board": "HSPCB",
+"name": "JK Lakshmi Cement Ltd - Cement Grinding Unit",
+"region": "Bahadurgarh",
+"type": "Cement Grinding Unit"
+},
+"HSPCB-186": {
+"address": "Industrial , Plot-1, Sector-28, Faridabad",
+"board": "HSPCB",
+"name": "Shahi Export Pvt Ltd",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-189": {
+"address": "Vitalife,Gurgaon,Haryana",
+"board": "HSPCB",
+"name": "VitaLife Laboratories (A Division of Arch Pharmalabs ltd.)",
+"region": "Gurgaon South",
+"type": "PHARMACEUTICALS"
+},
+"HSPCB-20": {
+"address": "Vill. Nathupur, Sonipat",
+"board": "HSPCB",
+"name": "Jain Electroplast Pvt Ltd",
+"region": "Sonipat",
+"type": "OTHERS"
+},
+"HSPCB-224": {
+"address": "Village Nathupur, Distt Sonepat",
+"board": "HSPCB",
+"name": "Celestial Industries Private Limited-Nathupur",
+"region": "Sonipat",
+"type": "Industry or process involving metal surface treatment or process such as pickling/ electroplating/paint stripping/ heat treatment using cyanide bath/ phosphatin"
+},
+"HSPCB-225": {
+"address": "Village Libaspur, Bahalgarh, Distt. Sonipat",
+"board": "HSPCB",
+"name": "Celestial Industries Pvt Ltd-Libaspur",
+"region": "Sonipat",
+"type": "Industry or process involving metal surface treatment or process such as pickling/ electroplating/paint stripping/ heat treatment using cyanide bath/ phosphatin"
+},
+"HSPCB-254": {
+"address": "32 MILE STONE G.T, KARNAL ROAD,PIAU MANIYARI KUNDLI",
+"board": "HSPCB",
+"name": "M/S FIEM INDUSTRIES LTD",
+"region": "Sonipat",
+"type": "AUTOMOBILES"
+},
+"HSPCB-29": {
+"address": "47th Milestone Delhi Jaipur Highway Manesar, Gurgaon",
+"board": "HSPCB",
+"name": "Perfetti Van Melle India Pvt Ltd",
+"region": "Gurgaon South",
+"type": "DG Set of capacity of 5 MVA and above"
+},
+"HSPCB-290": {
+"address": "Village Jasana, Faridabad, 121101 India, Faridabad, Haryana-121101",
+"board": "HSPCB",
+"name": "Golden Eagle Waste Management Company",
+"region": "Faridabad",
+"type": "COMMON BIO MEDICAL WASTE"
+},
+"HSPCB-294": {
+"address": "38th Mile Stone, Jaipur Highway, Behrampur Road, Gurgaon",
+"board": "HSPCB",
+"name": "Elegant Dyeing and Processing Ltd.",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-295": {
+"address": "Village Dhaturi Sonipat",
+"board": "HSPCB",
+"name": "Paruthi Engineers Pvt. Ltd. Unit 2",
+"region": "Sonipat",
+"type": "Industry or process involving metal surface treatment or process such as pickling/planting/electroplating/paint stripping/heat treatment/phosphating or finishin"
+},
+"HSPCB-298": {
+"address": "Plot no-725, Pace City-II, Sector-37, Industrial Area",
+"board": "HSPCB",
+"name": "Biotic Waste Limited",
+"region": "Gurgaon South",
+"type": "COMMON BIO MEDICAL WASTE"
+},
+"HSPCB-301": {
+"address": "Plot no.495 phase-2 Barhi industrial area HSIIDC",
+"board": "HSPCB",
+"name": "Shree Sidhi Vinayak texcolours Pvt. Ltd.",
+"region": "Sonipat",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-302": {
+"address": "PLOT NO. 76B, PHASE-IV, SECTOR-57, HSIIDC IND. AREA, KUNDLI, SONIPAT",
+"board": "HSPCB",
+"name": "HPL Electric And Power Ltd",
+"region": "Sonipat",
+"type": "ELECTROPLATING"
+},
+"HSPCB-304": {
+"address": "Behrampur Road, Village Khandsa, Gurgaon.(Haryana)",
+"board": "HSPCB",
+"name": "Jain Textile Industries",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-305": {
+"address": "PLOT NO. 406, HSIIDC, BARHI INDUSTRIAL AREA, PHASE - 1, DISTT. SONIPAT, HARYANA",
+"board": "HSPCB",
+"name": "Jyoti Dhaga Udyog Pvt. Ltd.",
+"region": "Sonipat",
+"type": "DYE AND DYE INTERMEDIATE"
+},
+"HSPCB-317": {
+"address": "Behrampur Road, Khandsa Gurgaon -122001.",
+"board": "HSPCB",
+"name": "Bliss Impex",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-319": {
+"address": "38 KM Stone NH 8 929/2 Behrampur Road Khandsa Gurgaon(HR)",
+"board": "HSPCB",
+"name": "Jasmine Knitting Industries Pvt. Ltd.",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-32": {
+"address": "Khasra No. 17/17/4, Village Nathupur, Distt. Sonepat",
+"board": "HSPCB",
+"name": "Prius Auto Industries",
+"region": "Sonipat",
+"type": "OTHERS"
+},
+"HSPCB-322": {
+"address": "Plot No.: 9-11, Maruti Industrial Area, Sector-18, Gurgaon North",
+"board": "HSPCB",
+"name": "Munjal Showa Ltd Sector-18",
+"region": "Gurgaon North",
+"type": "METAL SURFACE TREATMENT"
+},
+"HSPCB-323": {
+"address": "Plot No.: 26E & 26F, Sector-3, IMT Manesar, Gurgaon South",
+"board": "HSPCB",
+"name": "Munjal Showa Ltd.",
+"region": "Gurgaon South",
+"type": "Industry or process involving metal surface treatment or process such as pickling/planting/electroplating/paint stripping/heat treatment/phosphating or finishin"
+},
+"HSPCB-326": {
+"address": "Mile Stone, Delhi Jaipur Highway, Vill-Khandsa",
+"board": "HSPCB",
+"name": "Gabriel India Ltd.",
+"region": "Gurgaon South",
+"type": "Industry or process involving metal surface treatment or process such as pickling/planting/electroplating/paint stripping/heat treatment/phosphating or finishin"
+},
+"HSPCB-328": {
+"address": "Plot No. 37, Sector - 4, IMT Manesar, Gurgaon",
+"board": "HSPCB",
+"name": "Crew B O S Products Limited",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-331": {
+"address": "Village Sanpeda Sonepat, Sonipat",
+"board": "HSPCB",
+"name": "Manav Agri Foods Pvt. Ltd.",
+"region": "Sonipat",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-337": {
+"address": "408 Phase 1, HSIIDC Barhi Gannaur Sonepat",
+"board": "HSPCB",
+"name": "DB Steels Pvt. Ltd.",
+"region": "Sonipat",
+"type": "IRON AND STEEL"
+},
+"HSPCB-348": {
+"address": "43 KM STONE, GT ROAD-BAHALGARH -SONEPAT (HR)",
+"board": "HSPCB",
+"name": "LT FOODS LTD.",
+"region": "Sonipat",
+"type": "PARBOILED RICE MILL"
+},
+"HSPCB-358": {
+"address": "Plot No 321 HSIIDC PH IV Sector 57 Kundli, Sonipat",
+"board": "HSPCB",
+"name": "S L Fasteners Pvt. Ltd.",
+"region": "Sonipat",
+"type": "Industry or process involving metal surface treatment or process such as pickling/planting/electroplating/paint stripping/heat treatment/phosphating or finishin"
+},
+"HSPCB-361": {
+"address": "Khasra No. 608 & 609, Khandsa Road, Gurgaon, Gurgaon North",
+"board": "HSPCB",
+"name": "The Malt Company (India) Pvt. Ltd.",
+"region": "Gurgaon North",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-366": {
+"address": "38 KM Stone Delhi Jaipur Highway Behrampur Road Khandsa Gurgaon Haryana 122001",
+"board": "HSPCB",
+"name": "Wilhelm Textiles India Private Limited",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-388": {
+"address": "Village Chidana Tehsil Gohana District Sonepat",
+"board": "HSPCB",
+"name": "Riba Textiles Ltd.",
+"region": "Sonipat",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-391": {
+"address": "Plot No. 67, Murthal Industrial narea, Murthal, Distt. Sonipat",
+"board": "HSPCB",
+"name": "B.K. Anand Foods. P. Ltd.",
+"region": "Sonipat",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-393": {
+"address": "Plot No.3 Sector 25 Faridabad",
+"board": "HSPCB",
+"name": "Haryana Texprints Overseas Ltd.",
+"region": "Ballabhgarh",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-394": {
+"address": "Khasra No. 55 69 Village Gadaipur Tehsil Pataudi, Gurgaon South",
+"board": "HSPCB",
+"name": "PMV Maltings Pvt. Ltd.",
+"region": "Gurgaon South",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-395": {
+"address": "Village- Mujedi, PO - Nimka",
+"board": "HSPCB",
+"name": "Faridabad Gas Power Station",
+"region": "Ballabhgarh",
+"type": "THERMAL POWER PLANT"
+},
+"HSPCB-400": {
+"address": "38 KM Stone, Delhi-Jaipur Highway, Gurgaon",
+"board": "HSPCB",
+"name": "Rico Auto Industries Ltd.",
+"region": "Gurgaon South",
+"type": "AUTOMOBILE MANUFACTURING (INTEGRATED FACILITIES)"
+},
+"HSPCB-464": {
+"address": "13/3,Mathura Road,Faridabad",
+"board": "HSPCB",
+"name": "Bronze Powder Pvt Ltd",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-465": {
+"address": "Plot No.21, DLF Industrial Area,Phase-1,Faridabad",
+"board": "HSPCB",
+"name": "Anupam Tex Processors Pvt Ltd",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-469": {
+"address": "Main Mathura Road,Faridabad",
+"board": "HSPCB",
+"name": "Creative Dyeing & Printing Mills Pvt Ltd",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-470": {
+"address": "Main Mathura Road,Faridabad",
+"board": "HSPCB",
+"name": "Creative Dyeing & Printing Mills Pvt Ltd",
+"region": "Faridabad",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-553": {
+"address": "PLOT NO:- 276-277, UDYOG VIHAR PHASE-II DUNDAHERA ,",
+"board": "HSPCB",
+"name": "ENRICH AGRO FOOD PRODUCTS PRIVATE LIMITED",
+"region": "Gurgaon North",
+"type": "FOOD DAIRY AND BEVERAGE"
+},
+"HSPCB-569": {
+"address": "Behrampur Road, Khandsa Gurgaon",
+"board": "HSPCB",
+"name": "Ashnoor Textile Mills Ltd",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-592": {
+"address": "DAMDAMA LAKE ROAD, VPO- BHONDSI",
+"board": "HSPCB",
+"name": "LAUREL ORGANICS LIMITED",
+"region": "Gurgaon North",
+"type": "PHARMACEUTICALS"
+},
+"HSPCB-595": {
+"address": "PLOT NO. 197, SECTOR 37, GURUGRAM, HARYANA.PIN-122001",
+"board": "HSPCB",
+"name": "MATRIX CLOTHING PVT. LTD -SECTOR 37",
+"region": "Gurgaon South",
+"type": "TEXTILE DYEING AND BLEACH"
+},
+"HSPCB-599": {
+"address": "Plot No. 66,71 & 72, Sonipat, Murthal Road, Sonipat-131039",
+"board": "HSPCB",
+"name": "SABMILLER INDIA LIMITED",
+"region": "Sonipat",
+"type": "Fermentation industry including manufacture of yeast, bear, distillation of alcohol (Extra Neutral Alcohol) having discharge > 100 KLD"
+},
+"HSPCB-634": {
+"address": "Village-Chhainsa, Mohna Road, Tehsil-Ballabgarh, Disrict-Faridabad",
+"board": "HSPCB",
+"name": "Star Wire (India) Limited (Plant II) Mohna Road",
+"region": "Ballabhgarh",
+"type": "IRON AND STEEL"
+},
+"HSPCB-635": {
+"address": "21/4, Mathura Road, Ballabgarh, Faridabad",
+"board": "HSPCB",
+"name": "Star Wire (India) Limited Mathura Road",
+"region": "Ballabhgarh",
+"type": "IRON AND STEEL"
+},
+"HSPCB-727": {
+"address": "66 KM Stone, NH 8, Delhi Jaipur Highway, Village-Sidhrawali, Distt. Gurgaon",
+"board": "HSPCB",
+"name": "Atotech India Private Limited",
+"region": "Gurgaon South",
+"type": "CHEMICALS"
+},
+"HSPCB-776": {
+"address": "370-372,HSIIDC Industrial Estate,Phase IV,Kundli, Sonipat",
+"board": "HSPCB",
+"name": "Jain Brothers Sanitation Pvt. Ltd.",
+"region": "Sonipat",
+"type": "Pickling"
+},
+"HSPCB-778": {
+"address": "Plot No. 39,phase -IV,sector -57,Industrial Estate Kundli,Sonepat,Haryana-131028",
+"board": "HSPCB",
+"name": "Classic Gravure Pvt. Ltd",
+"region": "Sonipat",
+"type": "Industry or process involving metal surface treatment or process such as pickling/planting/electroplating/paint stripping/heat treatment/phosphating or finishin"
+},
+"HSPCB-838": {
+"address": "Vill Kali, Ballabgarh Distt Faridabad, Haryana",
+"board": "HSPCB",
+"name": "Alchem International",
+"region": "Ballabhgarh",
+"type": "PHARMACEUTICALS"
+},
+"HSPCB-850": {
+"address": "Plat No-914, MIE Part A ,Bahadurgarh",
+"board": "HSPCB",
+"name": "R S Enterprises",
+"region": "Bahadurgarh",
+"type": "Industries engaged in recycling / reprocessing/ recovery/reuse of Hazardous Waste under schedule iv of HW( M, H& TBM) rules, 2008 - Items namely - Spent cleared"
+},
+"HSPCB-925": {
+"address": "Vill Kali, Ballabgarh Distt Faridabad, Haryana",
+"board": "HSPCB",
+"name": "Alchem International",
+"region": "Ballabhgarh",
+"type": "PHARMACEUTICALS"
+},
+"HSPCB-927": {
+"address": "PLOT NO.6-8, SECTOR-25, BALLABGARH",
+"board": "HSPCB",
+"name": "HPL ADDITIVES LIMITED(6-8)",
+"region": "Ballabhgarh",
+"type": "CHEMICALS"
+},
+"HSPCB-928": {
+"address": "PLOT NO.72, SECTOR-25, BALLABGARH",
+"board": "HSPCB",
+"name": "HPL ADDITIVES LIMITED.72",
+"region": "Ballabhgarh",
+"type": "CHEMICALS"
+},
+"HSPCB-929": {
+"address": "VILLAGE-DUDHAULA, PRITHLA-DHATIR ROAD",
+"board": "HSPCB",
+"name": "HPL ADDITIVES LTD.",
+"region": "Ballabhgarh",
+"type": "CHEMICALS"
+},
+"HSPCB-993": {
+"address": "14 / 4 Delhi Mathura Road Faridabad",
+"board": "HSPCB",
+"name": "Mitra Industries Pvt. Ltd.",
+"region": "Faridabad",
+"type": "Surgical and medical products including prophylactics and latex"
+}
+}
